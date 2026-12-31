@@ -4,9 +4,9 @@
 
 **开发预览版 · 扩展 0.28.0 · 源码服务端 0.28.0** 的命令、设置、状态栏和进度提示跟随每个 VS Code 窗口的显示语言。通过 **配置显示语言** 切换中文、英语、西班牙语、葡萄牙语、日语或德语。未支持的语言回退到英语。
 
-One Code 提供 Web 代码视图和 [One Code 扩展](vscode-client)。VS Code 只需安装一个跨平台轻量 VSIX，包含 16 种语言的编辑器资源。服务端优先复用本机安装，缺少时再下载。Windows、macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。最后一个工作区或只读快照断开 30 秒后，服务自动退出，下次使用时按需启动。
+One Code 提供 Web 代码视图和 [One Code 扩展](vscode-client)。VS Code 只需安装一个跨平台轻量 VSIX，包含 17 种语言的编辑器资源。服务端优先复用本机安装，缺少时再下载。Windows、macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。最后一个工作区或只读快照断开 30 秒后，服务自动退出，下次使用时按需启动。
 
-**Zig、Lua 和 Dart 预览**需要 0.28.0 开发版服务端。扩展下载的 0.27.3 只覆盖原来 13 种语言。要试用这三种新语言，请在 One Code 的 `dev` 分支执行 `./install.sh --server-only` 再安装扩展，或使用“关联已安装的服务端”选择独立安装的 0.28.0。
+**Zig、Lua、Dart 和 Groovy 预览**需要 0.28.0 开发版服务端。扩展下载的 0.27.3 只覆盖原来 13 种语言。要试用这四种新语言，请在 One Code 的 `dev` 分支执行 `./install.sh --server-only` 再安装扩展，或使用“关联已安装的服务端”选择独立安装的 0.28.0。
 
 **智能体** · [通过 ACP 接入 Codex 或 Claude Code](acp/README.zh-CN.md)。在同一个扩展里手动启动适配器，发送问题或选区，逐次确认工具请求。
 
@@ -64,7 +64,7 @@ cd one-code
 
 | 操作 | 安装内容 |
 | --- | --- |
-| `./install.sh` | 一个跨平台轻量 VSIX，默认启用 16 种语言 |
+| `./install.sh` | 一个跨平台轻量 VSIX，默认启用 17 种语言 |
 | `./install.sh go java kotlin` | 同一个扩展，初始只启用上述三种语言 |
 | `./install.sh --server-only` | 直接安装或更新共享程序，无需 VS Code |
 
@@ -108,6 +108,10 @@ git pull --ff-only
 | [`php`](extensions/php) | PHP |
 | [`shellscript`](extensions/shellscript) | Shell，.sh 和 .bash |
 | [`scala`](extensions/scala) | Scala 和 sbt，含基础高亮 |
+| [`zig`](extensions/zig) | `.zig`，含语法高亮和代码片段 |
+| [`lua`](extensions/lua) | `.lua`，使用 VS Code 内置语法高亮 |
+| [`dart`](extensions/dart) | `.dart`，含语法高亮和代码片段 |
+| [`groovy`](extensions/groovy) | `.groovy`、`.gvy`、`.gy`、`.gsh` 和 `Jenkinsfile`，Gradle 的 `.gradle` 文件单独计入构建索引 |
 
 在受信任的工作区对函数声明或引用按 **F2**，输入新名称，用 **Shift+Enter** 预览修改。同步编辑由 VS Code 应用。启用多种语言仍然只连接一个服务。生成代码、动态调用和复杂重载的覆盖有限，见[逐语言实测与限制](https://github.com/polymorphicat/one-lsp/blob/dev/docs/language-features.md)。
 

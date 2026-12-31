@@ -25,6 +25,7 @@ const packages = {
   zig: ['zigfn','zigtest'],
   lua: ['luafn','luamod'],
   dart: ['dartcls','dartmain'],
+  groovy: ['gclass','gmethod'],
 };
 
 test('one standalone extension and the scoped packages share one publisher', () => {

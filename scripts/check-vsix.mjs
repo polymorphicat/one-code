@@ -66,7 +66,7 @@ for (const [path, dep] of Object.entries(JSON.parse(source('package-lock.json'))
 }
 assert(!names.some(p => /\/node_modules\/(?:@shikijs|@polymorphicat\/one-code)\//.test(p)));
 const languages = pkg.contributes.configuration.properties['one-lsp.bundledLanguages'];
-assert.equal(languages.items.enum.length,16);
+assert.equal(languages.items.enum.length,17);
 assert.deepEqual(languages.default,selection ? selection.split(' ') : languages.items.enum);
 for (const id of languages.items.enum) assert(pkg.contributes.snippets.some(s=>s.language===id));
 for (const key of ['languages','grammars','snippets']) {

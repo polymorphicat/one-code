@@ -1,5 +1,6 @@
 const { basename } = require('node:path');
 
+const { hasJVM } = require('./activation');
 const { translator } = require('./i18n');
 
 const states = {
@@ -22,7 +23,7 @@ const states = {
 const indexLabels = {
   go: 'Go', kotlin: 'Kotlin', java: 'Java', gradleKts: 'Gradle KTS', typescript: 'TypeScript',
   javascript: 'JavaScript', python: 'Python', c: 'C', cpp: 'C++', rust: 'Rust', csharp: 'C#',
-  zig: 'Zig', lua: 'Lua', dart: 'Dart',
+  zig: 'Zig', lua: 'Lua', dart: 'Dart', groovy: 'Groovy',
   php: 'PHP', shellscript: 'Shell', scala: 'Scala / sbt', jvmBuild: 'Maven / Gradle', cmake: 'CMake', buildInputs: 'buildInputs',
 };
 
@@ -33,6 +34,7 @@ function indexLanguage(doc) {
   if (['Cargo.toml', 'Cargo.lock', 'tsconfig.json', 'jsconfig.json'].includes(name)) return 'buildInputs';
   if (name.endsWith('.kts') && name !== 'gradle.kts' && !name.endsWith('.gradle.kts')) return 'kotlin';
   if (name.endsWith('.scala') || name.endsWith('.sbt')) return 'scala';
+  if (name === 'Jenkinsfile' || /\.(groovy|gvy|gy|gsh)$/.test(name)) return 'groovy';
   if (name === 'pom.xml' || name.endsWith('.gradle')) return 'jvmBuild';
   if (name === 'CMakeLists.txt' || name.endsWith('.cmake')) return 'cmake';
   if (doc.uri.path?.endsWith('/gradle/libs.versions.toml') || name === 'gradle.kts' || name.endsWith('.gradle.kts')) return 'gradleKts';
@@ -89,7 +91,7 @@ function createStatus(vscode, client, State, languages) {
         : ['pubspec.yaml', 'package_config.json'].includes(name) ? ['dart'] : ['typescript', 'javascript'];
       return inputs.some(id => languages.includes(id)) ? key : undefined;
     }
-    if (key === 'jvmBuild' && languages.some(id => ['java','kotlin','scala'].includes(id))) return key;
+    if (key === 'jvmBuild' && hasJVM(languages)) return key;
     if (key === 'cmake' && (languages.includes('c') || languages.includes('cpp'))) return key;
     if (key === 'c' && doc.fileName.endsWith('.h') && languages.includes('cpp')) return key;
     if (languages.includes(key === 'gradleKts' ? 'kotlin' : key)) return key;
@@ -140,7 +142,7 @@ function createStatus(vscode, client, State, languages) {
       const mib = Number.isFinite(stats.memoryBytes) && (stats.memoryBytes / 1048576).toFixed(1) + ' MiB';
       const memory = stats.indexMemory;
       const active = selectedLanguage(doc);
-      if (state === 'unsupported' && ['dart', 'lua', 'zig'].includes(active) && /^0\.(?:[0-9]|1[0-9]|2[0-7])\./.test(stats.serverVersion)) {
+      if (state === 'unsupported' && ['dart', 'lua', 'zig', 'groovy'].includes(active) && /^0\.(?:[0-9]|1[0-9]|2[0-7])\./.test(stats.serverVersion)) {
         detail.push(t('index.previewServer', languageLabel(active)));
       }
       if (!progress && memory?.[active]?.estimatedBytes) {

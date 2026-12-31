@@ -85,4 +85,4 @@ before="$(check_service ensure)"
 "$binary" service stop >/dev/null
 node --test --test-timeout=90000 --test-concurrency=1 \
   "$server"/integration/test/{service,shared,lifetime,typescript,javascript}.test.js
-echo "PASS $target v$version One Code ${revision:0:12} One LSP ${pinned:0:12} one universal VSIX, 16 languages"
+echo "PASS $target v$version One Code ${revision:0:12} One LSP ${pinned:0:12} one universal VSIX, 17 languages"

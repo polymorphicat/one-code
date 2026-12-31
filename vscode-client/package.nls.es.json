@@ -1,5 +1,5 @@
 {
-  "description": "Navega, busca referencias y edita código en 16 lenguajes. One Code detecta, instala e inicia One LSP cuando hace falta.",
+  "description": "Navega, busca referencias y edita código en 17 lenguajes. One Code detecta, instala e inicia One LSP cuando hace falta.",
   "trust": "El servidor, la indexación y los comandos requieren un área de trabajo de confianza.",
   "config.navigationLanguages": "Habilita otros lenguajes sin instalar sus extensiones de One Code en áreas de trabajo de confianza. JavaScript incluye JSX y Scala incluye sbt. Las extensiones de One Code habilitadas siempre añaden sus lenguajes. Recargue la ventana para aplicar los cambios.",
   "config.typescriptNavigation": "Habilita TypeScript y TSX sin la extensión One Code TypeScript en áreas de trabajo de confianza. El servicio TypeScript de VS Code también puede proporcionar resultados. Recargue la ventana para aplicar los cambios.",

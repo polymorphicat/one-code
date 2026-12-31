@@ -1,5 +1,5 @@
 {
-  "description": "跨 16 种语言跳转定义、查找引用和编辑代码。One Code 可复用本机的 One LSP，也可按需下载安装和启动。",
+  "description": "跨 17 种语言跳转定义、查找引用和编辑代码。One Code 可复用本机的 One LSP，也可按需下载安装和启动。",
   "trust": "服务器、索引和命令需要受信任的工作区。",
   "config.navigationLanguages": "在受信任的工作区中，无需安装对应的 One Code 扩展即可启用其他语言。JavaScript 包含 JSX，Scala 包含 sbt。已启用的 One Code 扩展始终会添加对应语言。重新加载窗口后生效。",
   "config.typescriptNavigation": "在受信任的工作区中，无需安装 One Code TypeScript 扩展即可启用 TypeScript 和 TSX。VS Code 的 TypeScript 服务也可能提供结果。重新加载窗口后生效。",

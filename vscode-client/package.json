@@ -105,7 +105,7 @@
           "scope": "machine",
           "items": {
             "type": "string",
-            "enum": ["javascript", "python", "c", "cpp", "rust", "csharp", "php", "shellscript", "scala", "zig", "lua", "dart"]
+            "enum": ["javascript", "python", "c", "cpp", "rust", "csharp", "php", "shellscript", "scala", "zig", "lua", "dart", "groovy"]
           },
           "uniqueItems": true,
           "default": [],

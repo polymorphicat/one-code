@@ -9,7 +9,7 @@ export function serverVersion() {
   return version;
 }
 
-// While the 16-language preview is being tested, keep the previous six archive
+// While the 17-language preview is being tested, keep the previous six archive
 // digests usable. Do not synthesize downloads from the development revision.
 export function checkDownloadVersion(version, sourceVersion = serverVersion()) {
   if (sourceVersion === '0.28.0' && version === '0.27.3') return;
