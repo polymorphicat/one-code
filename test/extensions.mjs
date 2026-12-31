@@ -28,7 +28,13 @@ test('one standalone extension and the scoped packages share one publisher', () 
   const publisher = 'polymorphicat';
   const manifest = read('vscode-client/package.json');
   assert.equal(manifest.publisher, publisher);
-  assert.equal(manifest.name, 'one-lsp');
+  assert.equal(manifest.name, 'one-code');
+  assert.equal(manifest.displayName, 'One Code');
+  assert.equal(manifest.contributes.configuration.title, 'One Code');
+  const clientLock = read('vscode-client/package-lock.json');
+  assert.equal(clientLock.name, manifest.name);
+  assert.equal(clientLock.packages[''].name, manifest.name);
+  assert.equal(clientLock.version, manifest.version);
   assert.equal(manifest.repository.directory, 'vscode-client');
   assert.equal(manifest.extensionDependencies, undefined);
   assert.equal(manifest.extensionPack, undefined);
@@ -51,7 +57,7 @@ test('all language extension directories are covered', () => {
 });
 
 for (const [id, prefixes] of Object.entries(packages)) {
-  test(id + ' is a separate static extension requiring only One LSP', () => {
+  test(id + ' is a separate static extension requiring only One Code', () => {
     const dir = 'extensions/' + id + '/';
     const manifest = read(dir + 'package.json');
     assert.equal(manifest.license, 'MIT');
@@ -64,7 +70,7 @@ for (const [id, prefixes] of Object.entries(packages)) {
       assert.ok(description.includes('One LSP'));
     }
     assert.equal(manifest.publisher + '.' + manifest.name, 'polymorphicat.one-code-' + id);
-    assert.deepEqual(manifest.extensionDependencies, ['polymorphicat.one-lsp']);
+    assert.deepEqual(manifest.extensionDependencies, ['polymorphicat.one-code']);
     for (const key of ['main', 'browser', 'scripts', 'activationEvents', 'dependencies']) {
       assert.equal(manifest[key], undefined, key);
     }

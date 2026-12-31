@@ -82,12 +82,12 @@ async function start(context, languages, documentSelector, executable) {
   const goBuild = () => vscode.workspace.getConfiguration('one-lsp').get('goBuild', {});
   const watchers = watchPatterns(languages).map(glob => vscode.workspace.createFileSystemWatcher(glob));
   const output = vscode.window.createOutputChannel(t('action.output'));
-  const rpc = vscode.window.createOutputChannel('One LSP RPC');
+  const rpc = vscode.window.createOutputChannel('One Code RPC');
   context.subscriptions.push(...watchers, output, rpc);
 
   client = new LanguageClient(
     'one-lsp',
-    'One LSP',
+    'One Code',
     shared ? workspaceTransport(executable, controller.signal, t) : { command: executable },
     {
       // Restart the whole LSP session so languageclient replays didOpen with
@@ -192,7 +192,7 @@ async function start(context, languages, documentSelector, executable) {
     const title = t('action.' + action);
     if (syncProcess) return vscode.window.showInformationMessage(t('action.busy'));
     return vscode.window.withProgress(
-      { location: vscode.ProgressLocation.Notification, title: 'One LSP · ' + title, cancellable: true },
+      { location: vscode.ProgressLocation.Notification, title: 'One Code · ' + title, cancellable: true },
       async (_, token) => {
         const child = spawn(executable, args, { stdio: ['ignore', 'pipe', 'pipe'] });
         syncProcess = child;

@@ -91,7 +91,7 @@ function createStatus(vscode, client, State, languages) {
   };
   const { window, workspace, commands, extensions } = vscode;
   const item = window.createStatusBarItem('one-lsp.status', vscode.StatusBarAlignment.Right, 90);
-  item.name = 'One LSP';
+  item.name = 'One Code';
   item.command = 'one-lsp.showStatus';
   let running = false, disposed = false, busy = false, again = false;
   let generation = 0, timer, progress, stats;
@@ -112,7 +112,7 @@ function createStatus(vscode, client, State, languages) {
     const label = t('state.' + state);
     const reason = t('reason.' + state);
     const detail = [doc && basename(doc.fileName) + '  ·  ' + doc.languageId, reason].filter(Boolean);
-    const parts = ['$(' + (progress ? 'sync~spin' : icon) + ') One LSP', label];
+    const parts = ['$(' + (progress ? 'sync~spin' : icon) + ') One Code', label];
     const strategy = stats && mode && t('index.' + mode);
     if (strategy && Number.isInteger(stats.loaded) && Number.isInteger(stats.discovered)) {
       const count = stats.loaded + '/' + stats.discovered;
@@ -179,7 +179,7 @@ function createStatus(vscode, client, State, languages) {
     }
     item.text = parts.join(' · ');
     item.tooltip = detail.join('\n');
-    item.accessibilityInformation = { label: 'One LSP · ' + label + '\n' + item.tooltip };
+    item.accessibilityInformation = { label: 'One Code · ' + label + '\n' + item.tooltip };
     item.show();
   }
 
@@ -277,7 +277,7 @@ function createStatus(vscode, client, State, languages) {
       const goActive = selectedLanguage(window.activeTextEditor?.document) === 'go' && extensions.getExtension('golang.go')?.isActive;
       const viewGo = t('go.view');
       const actions = goActive ? [viewGo] : [];
-      const choice = await window.showInformationMessage('One LSP', { modal: true, detail: item.tooltip }, ...actions);
+      const choice = await window.showInformationMessage('One Code', { modal: true, detail: item.tooltip }, ...actions);
       if (choice === viewGo) {
         await commands.executeCommand('workbench.extensions.search', '@id:golang.go');
       }

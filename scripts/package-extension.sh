@@ -24,7 +24,7 @@ cp "$host/package.nls.pt-br.json" "$stage/package.nls.pt.json"
 (cd "$stage" && npm ci --include=dev --ignore-scripts --no-audit --no-fund)
 (cd "$stage" && node "$base/scripts/npm-notices.mjs" > THIRD_PARTY_NOTICES.txt)
 node "$base/scripts/include-languages.mjs" "$stage" "$base" "$selection"
-(cd "$stage" && node_modules/.bin/vsce package --dependencies -o "$work/one-lsp.vsix")
-node "$base/scripts/check-vsix.mjs" "$work/one-lsp.vsix" "$revision" "$selection"
-mv "$work/one-lsp.vsix" "$output"
+(cd "$stage" && node_modules/.bin/vsce package --dependencies -o "$work/one-code.vsix")
+node "$base/scripts/check-vsix.mjs" "$work/one-code.vsix" "$revision" "$selection"
+mv "$work/one-code.vsix" "$output"
 echo "$output"

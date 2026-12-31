@@ -45,7 +45,7 @@ resolve_languages() {
 mode=--client-only
 # Support previously exported archives without producing any new platform VSIXs.
 legacy=false
-if [ ! -f "$base/scripts/package-vsix.sh" ] && [ ! -f "$base/one-lsp.vsix" ] &&
+if [ ! -f "$base/scripts/package-vsix.sh" ] && [ ! -f "$base/one-code.vsix" ] &&
    compgen -G "$base/one-code-*.vsix" >/dev/null; then
   legacy=true
 fi
@@ -93,11 +93,11 @@ if [ -f "$base/scripts/package-vsix.sh" ]; then
   trap 'rm -rf -- "$packages"' EXIT
   # The shared packaging step also synchronizes a clean checkout to the gitlink.
   "$base/scripts/package-vsix.sh" --out-dir "$packages" "$@"
-  "$base/scripts/install-vsix.sh" "$packages/one-lsp.vsix"
+  "$base/scripts/install-vsix.sh" "$packages/one-code.vsix"
   exit
 else
   target=universal
-  if [ ! -f "$base/one-lsp.vsix" ] && [ ! -f "$base/one-lsp-client.vsix" ]; then
+  if [ ! -f "$base/one-code.vsix" ] && [ ! -f "$base/one-lsp-client.vsix" ]; then
     case "$(uname -s)-$(uname -m)" in
       Darwin-arm64) target=darwin-arm64 ;;
       Darwin-x86_64) target=darwin-x64 ;;
@@ -139,7 +139,7 @@ if [ "$target" = universal ]; then
     echo 'The universal extension contains no server. Use the source checkout or a server ZIP.' >&2
     exit 1
   fi
-  core="$packages/one-lsp.vsix"
+  core="$packages/one-code.vsix"
   if [ ! -f "$core" ]; then core="$packages/one-lsp-client.vsix"; fi
 fi
 files=("$core")

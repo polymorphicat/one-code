@@ -21,7 +21,7 @@
     "workspace"
   ],
   "extensionDependencies": [
-    "polymorphicat.one-lsp"
+    "polymorphicat.one-code"
   ],
   "capabilities": {
     "untrustedWorkspaces": {

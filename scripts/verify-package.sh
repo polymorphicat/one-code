@@ -49,9 +49,9 @@ packages="$work/packages"
 server="$base/vendor/one-lsp"
 export ONE_LSP_RUST=1 ONE_LSP_RUSTC=0 GOWORK=off
 "$base/scripts/package-vsix.sh" --out-dir "$packages"
-core="$packages/one-lsp.vsix"
+core="$packages/one-code.vsix"
 vsixs=("$packages"/*.vsix)
-[ "${#vsixs[@]}" = 1 ] && [ -f "$core" ] || fail 'Expected exactly one universal One LSP VSIX'
+[ "${#vsixs[@]}" = 1 ] && [ -f "$core" ] || fail 'Expected exactly one universal One Code VSIX'
 [ "$(unzip -p "$core" extension/one-lsp.commit)" = "$pinned" ] || fail 'Unexpected server revision'
 version=$(node -p 'require("./vscode-client/server-release.json").version')
 # Build a separate, local server ZIP for testing. No network downloads of release assets.

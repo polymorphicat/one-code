@@ -13,7 +13,7 @@ const { 'package.json': manifest, ...locales } = localizedManifest(JSON.parse(so
 assert.deepEqual(pkg, manifest);
 for (const [path, data] of Object.entries(locales)) assert.deepEqual(JSON.parse(read(path)), data);
 assert.equal(pkg.publisher + '.' + pkg.name, 'polymorphicat.one-code-' + id);
-assert.deepEqual(pkg.extensionDependencies, ['polymorphicat.one-lsp']);
+assert.deepEqual(pkg.extensionDependencies, ['polymorphicat.one-code']);
 assert.equal(pkg.main, undefined);
 assert.equal(pkg.browser, undefined);
 const languages = ['javascript', 'typescript'].includes(id) ? [id, id + 'react'] : [id];

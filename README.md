@@ -2,7 +2,7 @@
 
 [中文指南](README.zh-CN.md) · [One LSP server](https://github.com/polymorphicat/one-lsp/tree/dev) · [Language comparisons](https://github.com/polymorphicat/one-lsp/blob/dev/docs/language-features.md) · [Report a problem](https://github.com/polymorphicat/one-code/issues/new/choose)
 
-[One LSP](vscode-client) brings navigation, references, rename, completion and diagnostics to mixed-language projects in VS Code. One lightweight VSIX works on all supported platforms. It includes the editor resources for 13 languages and manages a separate local server. Trusted windows share saved-file indexes and keep unsaved edits separate. The service exits 30 seconds after the last workspace or read-only snapshot disconnects.
+[One Code](vscode-client) brings navigation, references, rename, completion and diagnostics to mixed-language projects in VS Code. One lightweight VSIX works on all supported platforms. It includes the editor resources for 13 languages and manages a separate local server. Trusted windows share saved-file indexes and keep unsaved edits separate. The service exits 30 seconds after the last workspace or read-only snapshot disconnects.
 
 **Developer preview · Extension 0.27.6 · Server 0.27.3 · Windows, macOS and Linux**
 
@@ -10,9 +10,9 @@ Compare completion, formatting, response times and memory by language in the [re
 
 ## Install one extension
 
-1. Use the same VSIX on Windows, macOS and Linux. Run **Extensions: Install from VSIX...** and reload the window. The extension ID is `polymorphicat.one-lsp`.
-2. Open a supported file in a trusted workspace. The extension looks for an installed server first. If missing, it asks before downloading a [release ZIP](https://github.com/polymorphicat/one-lsp/releases) for the extension host. It checks the archive against the SHA-256 in the extension, verifies the version and runs a self-test before installing. You can also run **One LSP: Install Server**.
-3. Click **One LSP** in the status bar to see the file status, index progress, server version, PID and memory.
+1. Use the same VSIX on Windows, macOS and Linux. Run **Extensions: Install from VSIX...** and reload the window. The extension ID is `polymorphicat.one-code`.
+2. Open a supported file in a trusted workspace. The extension looks for an installed server first. If missing, it asks before downloading a [release ZIP](https://github.com/polymorphicat/one-lsp/releases) for the extension host. It checks the archive against the SHA-256 in the extension, verifies the version and runs a self-test before installing. You can also run **One Code: Install Server**.
+3. Click **One Code** in the status bar to see the file status, index progress, server version, PID and memory.
 
 | Platform | Default executable |
 | --- | --- |
@@ -21,9 +21,9 @@ Compare completion, formatting, response times and memory by language in the [re
 
 Set `one-lsp.serverDownload` in user settings to `ask` (default), `automatic` or `never`. A working local installation needs no download. If the release is unavailable, build the server locally with `./install.sh --server-only` or extract the verified ZIP with its notices.
 
-Use **One LSP: Select Installed Server** to associate an external executable. Only user settings can specify `one-lsp.serverPath`. If an override is invalid, correct it or clear it before retrying. Startup is on demand. [Optional per-user registration](vscode-client/README.md#manage-the-shared-server) is available for launchd, systemd and Windows Task Scheduler.
+Use **One Code: Select Installed Server** to associate an external executable. Only user settings can specify `one-lsp.serverPath`. If an override is invalid, correct it or clear it before retrying. Startup is on demand. [Optional per-user registration](vscode-client/README.md#manage-the-shared-server) is available for launchd, systemd and Windows Task Scheduler.
 
-**Upgrading from older packages?** Remove old One Code language packs first, then the separate One LSP Server extension and any copies from another publisher. The current extension replaces the client with the same ID. You can keep the shared executable.
+**Moving from One LSP?** Uninstall the older language packs and One LSP Server extension, then remove the old `polymorphicat.one-lsp` client and any copies from another publisher. Install `polymorphicat.one-code` and reload. Keep the existing server and `one-lsp.*` settings.
 
 ## Install from source on macOS or Linux
 
@@ -40,14 +40,14 @@ cd one-code
 | `./install.sh` | Install the universal extension with all 13 languages enabled |
 | `./install.sh go java kotlin` | Install the same extension with three languages initially enabled |
 | `./install.sh --server-only` | Install or update the standalone executable without VS Code |
-| `npm run vsix` | Build `one-lsp.vsix` for all supported hosts without installing it |
+| `npm run vsix` | Build `one-code.vsix` for all supported hosts without installing it |
 
 Change `one-lsp.bundledLanguages` in user settings and reload to adjust the selection. Choose from `go java kotlin typescript javascript python c cpp rust csharp php shellscript scala`. Kotlin includes Gradle KTS, TypeScript includes TSX, JavaScript includes JSX and Scala includes sbt. Static syntax and snippets remain available.
 
 ## Make a first jump
 
 1. Reload existing VS Code windows. Open the example with `code vendor/one-lsp/examples/rpc`. Review the files before trusting the folder.
-2. Open `checkout/client.go` and click **One LSP** in the status bar. Confirm the file has been parsed and inspect index progress and memory.
+2. Open `checkout/client.go` and click **One Code** in the status bar. Confirm the file has been parsed and inspect index progress and memory.
 3. Press **F12 on the RPC comment** above `http.Get`. You should reach `Catalog.item` in `catalog/Catalog.kt`. From the RPC comment above `pricing.quote`, jump to `Quote` in `pricing/server.go`. No application server is required.
 
 Use **Shift+F12** for references and **F2** for rename. Preview edits before applying them. Some checks cover only selected constructs. Other enabled extensions such as Go or the built-in TypeScript service can also provide navigation. Syntax coloring alone does not identify the active language server.
@@ -58,20 +58,20 @@ Use **Configure Display Language** in VS Code, then reload the window. The exten
 
 ## Update, verify or remove
 
-For a source installation, run `git pull --ff-only` and `./install.sh` in One Code, then reload VS Code. The extension keeps the installed server until you confirm **One LSP: Update Server**. A compatible client reconnects after a running upgrade. Update external installations through their original channel. [How sessions and versions work](https://github.com/polymorphicat/one-lsp/blob/dev/docs/sessions.md).
+For a source installation, run `git pull --ff-only` and `./install.sh` in One Code, then reload VS Code. The extension keeps the installed server until you confirm **One Code: Update Server**. A compatible client reconnects after a running upgrade. Update external installations through their original channel. [How sessions and versions work](https://github.com/polymorphicat/one-lsp/blob/dev/docs/sessions.md).
 
 ```sh
 "$HOME/.local/share/one-lsp/one-lsp" --version
 "$HOME/.local/share/one-lsp/one-lsp" service status
 ```
 
-To remove the shared installation as well, close other clients and run **One LSP: Uninstall Server** in a trusted window before uninstalling the extension. This unregisters the service and removes the default executable. The [cache](https://github.com/polymorphicat/one-lsp/blob/dev/docs/index-cache.md) and external executables stay in place. Removing the extension alone leaves the server available to other clients.
+To remove the shared installation as well, close other clients and run **One Code: Uninstall Server** in a trusted window before uninstalling the extension. This unregisters the service and removes the default executable. The [cache](https://github.com/polymorphicat/one-lsp/blob/dev/docs/index-cache.md) and external executables stay in place. Removing the extension alone leaves the server available to other clients.
 
 ## Verify the package without an editor
 
 Run `./scripts/verify-package.sh` in a clean `dev` checkout on Apple Silicon (macOS 13+, native arm64 shell) or Linux x86-64. Use the tools above including Go, Cargo, Rust and Python 3. The script builds a universal VSIX and a separate local server ZIP to exercise installation in a temporary home. It checks the download prompt, archive validation, local reuse, a live upgrade, shared Kotlin navigation, separate workspace and snapshot sessions, release on disconnect and unsaved JS/TS edits. A successful run ends with `PASS`, the platform, version and both commit IDs. Build caches may persist.
 
-To check the exact published files, unzip `one-lsp.vsix` into an empty directory and run `node scripts/test-server-download.cjs /path/to/unpacked-vsix`. Add a local release ZIP as the second argument to test its pinned checksum and installation without a network connection.
+To check the exact published files, unzip `one-code.vsix` into an empty directory and run `node scripts/test-server-download.cjs /path/to/unpacked-vsix`. Add a local release ZIP as the second argument to test its pinned checksum and installation without a network connection.
 
 ## Libraries and development
 

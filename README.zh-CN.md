@@ -4,11 +4,11 @@
 
 **开发预览版 · 扩展 0.27.6 · 服务端 0.27.3** 的命令、设置、状态栏和进度提示跟随每个 VS Code 窗口的显示语言。通过 **配置显示语言** 切换中文、英语、西班牙语、葡萄牙语、日语或德语。未支持的语言回退到英语。
 
-One Code 提供 Web 代码视图和 [One LSP 扩展](vscode-client)。VS Code 只需安装一个跨平台轻量 VSIX，包含 13 种语言的编辑器资源。服务端优先复用本机安装，缺少时再下载。Windows、macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。最后一个工作区或只读快照断开 30 秒后，服务自动退出，下次使用时按需启动。
+One Code 提供 Web 代码视图和 [One Code 扩展](vscode-client)。VS Code 只需安装一个跨平台轻量 VSIX，包含 13 种语言的编辑器资源。服务端优先复用本机安装，缺少时再下载。Windows、macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。最后一个工作区或只读快照断开 30 秒后，服务自动退出，下次使用时按需启动。
 
 [One Code 服务端模块](server/README.md) 独立构建，供 Node 24 宿主注入存储接口，读取本机 Git、持续更新 Diff 并按固定版本读取历史材料。Web 与 VS Code 扩展无需安装该模块。
 
-查看 [13 个真实工程的补全、格式化、耗时和内存对照](https://github.com/polymorphicat/one-lsp/blob/dev/docs/editing-026.md)。打开对应语言的文件后，在 VS Code 的“使用…格式化文档”中选择 One LSP，即可单次验证格式化效果。
+查看 [13 个真实工程的补全、格式化、耗时和内存对照](https://github.com/polymorphicat/one-lsp/blob/dev/docs/editing-026.md)。打开对应语言的文件后，在 VS Code 的“使用…格式化文档”中选择 One Code，即可单次验证格式化效果。
 
 ## 在 Apple Silicon 上验收
 
@@ -24,17 +24,17 @@ git pull --ff-only
 
 ## 安装 VS Code 扩展
 
-Windows、macOS 和 Linux 使用同一份 VSIX。在扩展面板选择“从 VSIX 安装”，重载窗口。首次在受信任的工作区打开支持的文件时，扩展会优先复用本机程序。未找到时，默认询问是否从 [GitHub Releases](https://github.com/polymorphicat/one-lsp/releases) 下载对应平台的服务端。扩展核对内置的 SHA-256、程序版本和自测结果，再安装到默认位置。也可以手动执行 **One LSP: 安装服务端**。
+Windows、macOS 和 Linux 使用同一份 VSIX。在扩展面板选择“从 VSIX 安装”，重载窗口。首次在受信任的工作区打开支持的文件时，扩展会优先复用本机程序。未找到时，默认询问是否从 [GitHub Releases](https://github.com/polymorphicat/one-lsp/releases) 下载对应平台的服务端。扩展核对内置的 SHA-256、程序版本和自测结果，再安装到默认位置。也可以手动执行 **One Code: 安装服务端**。
 
 用户设置 `one-lsp.serverDownload` 可选 `ask`（默认）、`automatic` 或 `never`。项目设置无法授权下载。若尚未发布对应版本，可以在本机运行 `./install.sh --server-only` 编译安装，或解压校验过的服务端 ZIP 后关联程序。
 
-从旧版本迁移时，先卸载旧的 One Code 独立语言包，再卸载独立的 One LSP Server 和其他发布者的旧版扩展。新扩展沿用 `polymorphicat.one-lsp`，可以直接更新同 ID 的客户端。共享服务端可保留。
+从旧版本迁移时，先卸载独立语言扩展、One LSP Server 扩展和旧客户端（包括 `polymorphicat.one-lsp`）。再安装 `polymorphicat.one-code` 并重载。可保留已有的 One LSP 服务端和 `one-lsp.*` 设置。
 
 Windows x64 和 arm64 的默认位置是 `%LOCALAPPDATA%\one-lsp\one-lsp.exe`。macOS 和 Linux 默认安装在 `~/.local/share/one-lsp/one-lsp`。
 
 ## 管理共享服务端
 
-在受信任的窗口打开命令面板，搜索 **One LSP**。
+在受信任的窗口打开命令面板，搜索 **One Code**。
 
 | 命令 | 作用 |
 | --- | --- |
@@ -64,7 +64,7 @@ cd one-code
 | `./install.sh go java kotlin` | 同一个扩展，初始只启用上述三种语言 |
 | `./install.sh --server-only` | 直接安装或更新共享程序，无需 VS Code |
 
-执行 **Developer: Reload Window** 使更改生效。在 VS Code 用户设置中用 `one-lsp.bundledLanguages` 调整语言范围。使用外部程序时，通过“关联已安装的服务端”选择绝对路径。若手动配置的 `one-lsp.serverPath` 失效，请先清除或更新该设置，再执行 **One LSP: 显示状态**。工作区设置不能指定可执行程序。各语言的检查范围见 [One LSP 诊断说明](https://github.com/polymorphicat/one-lsp/blob/dev/docs/diagnostics.md)。
+执行 **Developer: Reload Window** 使更改生效。在 VS Code 用户设置中用 `one-lsp.bundledLanguages` 调整语言范围。使用外部程序时，通过“关联已安装的服务端”选择绝对路径。若手动配置的 `one-lsp.serverPath` 失效，请先清除或更新该设置，再执行 **One Code: 显示状态**。工作区设置不能指定可执行程序。各语言的检查范围见 [One LSP 诊断说明](https://github.com/polymorphicat/one-lsp/blob/dev/docs/diagnostics.md)。
 
 源码安装客户端需要 macOS 或 Linux、VS Code 1.82+、Git、Node.js 22+、npm 和 unzip。编译服务端另需 Go 1.26+ 和 C 编译器。Mac 可使用 Xcode Command Line Tools。脚本自动同步没有本地修改的 `vendor/one-lsp` 到固定版本。发现未提交内容或未受分支保护的本地提交时会暂停，可用 `git -C vendor/one-lsp status --short` 检查。
 
@@ -109,13 +109,13 @@ git pull --ff-only
 
 默认按需加载。底栏的「按需加载 3/40」表示当前工作区的 40 份候选源码中有 3 份已处理。查找引用或全局符号时会继续补齐。要在启动时预加载全部源码，在 VS Code 中把 `one-lsp.indexMode` 设为 `preload` 并重新加载窗口。详情见 [One LSP 按需加载](https://github.com/polymorphicat/one-lsp/blob/dev/docs/on-demand-loading.md)。
 
-打开已启用语言的文件，点击底栏 **One LSP** 查看文件解析状态、索引进度、各语言索引占用估算和服务端 RSS。同一版本的已保存源码可跨窗口复用。底栏详情显示共享文件数和本窗口的复用次数。窗口退出会释放其独占索引。未保存的修改仅在各自窗口可见。可在设置中关闭 `one-lsp.shareWorkspaceIndex` 使用独立进程。切换启用状态后重载窗口。只启用 Go 时，核心跳过 JVM 源码与 JAR 索引。普通 KTS 计入 Kotlin，Gradle KTS 另列。受限模式只有静态功能。要单独验证 One LSP 的跳转，可在当前工作区停用其他语言服务，保留内置的 **Go Language Basics** 和 **Java Language Basics**。
+打开已启用语言的文件，点击底栏 **One Code** 查看文件解析状态、索引进度、各语言索引占用估算和服务端 RSS。同一版本的已保存源码可跨窗口复用。底栏详情显示共享文件数和本窗口的复用次数。窗口退出会释放其独占索引。未保存的修改仅在各自窗口可见。可在设置中关闭 `one-lsp.shareWorkspaceIndex` 使用独立进程。切换启用状态后重载窗口。只启用 Go 时，核心跳过 JVM 源码与 JAR 索引。普通 KTS 计入 Kotlin，Gradle KTS 另列。受限模式只有静态功能。要单独验证 One LSP 的跳转，可在当前工作区停用其他语言服务，保留内置的 **Go Language Basics** 和 **Java Language Basics**。
 
 跨语言导航需要同时启用调用方和被调用方的语言。源码示例在 `vendor/one-lsp/examples/`。单独打开 `kotlin`，从 `Main.kt` 的 `greet` 跳到 Java，再从 `getName` 跳回 Kotlin 属性。打开 `rpc-external`，从 `checkout/client.go` 跳到 Kotlin Spring 接口，再跟随 gRPC 链接跳回 Go。
 
 在可信工作区直接 ⌘ 单击 Kotlin、KTS 或 Java 的 `import` 路径，或按 F12。以 `kotlin/src/test/kotlin/demo/GreeterTest.kt` 的 `import kotlin.test.Test` 为例，One LSP 会在需要时自动下载对应版本的源码并打开 `Annotations.kt`。底栏会区分 **JAR 源码** 和 **JAR 签名**。按住修饰键预览定义也可能触发下载。
 
-默认只向 Maven Central 或 Google Maven 发送允许的公开依赖坐标。在用户设置中用 `one-lsp.sourceDownloadGroups` 配置完整 group ID 列表，或设 `one-lsp.autoDownloadSources` 为 `false` 关闭自动下载。修改后重载窗口。私有库请使用自己的构建工具，再执行 **One LSP: Reload Classpath**。
+默认只向 Maven Central 或 Google Maven 发送允许的公开依赖坐标。在用户设置中用 `one-lsp.sourceDownloadGroups` 配置完整 group ID 列表，或设 `one-lsp.autoDownloadSources` 为 `false` 关闭自动下载。修改后重载窗口。私有库请使用自己的构建工具，再执行 **One Code: Reload Classpath**。
 
 ## Local development
 

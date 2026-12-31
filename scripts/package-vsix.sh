@@ -62,7 +62,7 @@ if [ "${1:-}" = --server-only ]; then
 fi
 mkdir -p "$output"
 
-vsix="$output/one-lsp.vsix"
+vsix="$output/one-code.vsix"
 "$base/scripts/package-extension.sh" "$vsix" "$selection"
 if [ "$(unzip -p "$vsix" extension/one-lsp.commit)" != "$pinned" ]; then
   echo "One LSP build revision does not match the pinned commit." >&2

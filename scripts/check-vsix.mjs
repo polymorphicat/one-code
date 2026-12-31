@@ -13,7 +13,9 @@ assert.equal(new Set(names).size,names.length);
 assert(!names.some(p => p.endsWith('.vsix')));
 const pkg = JSON.parse(read('package.json'));
 const manifest = JSON.parse(source('package.json'));
-assert.equal(pkg.publisher + '.' + pkg.name, 'polymorphicat.one-lsp');
+assert.equal(pkg.publisher + '.' + pkg.name, 'polymorphicat.one-code');
+assert.equal(pkg.displayName, 'One Code');
+assert.equal(pkg.contributes.configuration.title, 'One Code');
 assert(!pkg.extensionDependencies && !pkg.extensionPack);
 assert.equal(pkg.version, manifest.version);
 assert.equal(pkg.repository.url, 'https://github.com/polymorphicat/one-code.git');
@@ -31,6 +33,9 @@ for (const locale of ['', 'zh-cn', 'zh', 'es', 'pt-br', 'pt', 'ja', 'de']) {
   const tag = {'zh':'zh-cn',pt:'pt-br'}[locale] || locale;
   const messages = JSON.parse(source(catalog(tag)));
   messages['activation.enable'] = messages['activation.bundled'];
+  for (const {title} of pkg.contributes.commands) {
+    if (title.startsWith('%')) assert.match(messages[title.slice(1, -1)], /^One Code:/, catalog(locale) + ' ' + title);
+  }
   assert.deepEqual(JSON.parse(read(catalog(locale))), messages);
 }
 

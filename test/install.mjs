@@ -85,7 +85,7 @@ test('install follows the gitlink without overwriting local work', t => {
     assert.equal(git(server, 'rev-parse', 'HEAD'), pin)
     return run.stdout.trim().split('installed\n').at(-1).split('\n')
   }
-  const core = 'one-lsp.vsix'
+  const core = 'one-code.vsix'
   assert.deepEqual(succeeds(), [core]) // uninitialized
   assert.deepEqual(succeeds('--client-only'), [core])
   assert.notEqual(install('--server-vsix').status, 0)
@@ -179,7 +179,7 @@ test('Linux archives install all languages, selected languages or just the servi
 })
 
 test('the same universal archive installs once on every host and cannot extract a server', t => {
-  const client = 'one-lsp.vsix'
+  const client = 'one-code.vsix'
   for (const [os,cpu] of [['Linux','x86_64'],['Linux','aarch64'],['Darwin','arm64'],['Darwin','x86_64'],['Windows','x86_64'],['Windows','arm64']]) {
     const { dir, install, installed, archive } = standalone(t, os, cpu, 'unused')
     archive([], [client])

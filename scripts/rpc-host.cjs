@@ -8,7 +8,7 @@ exports.run = async () => {
   const execute = (name, ...args) => vscode.commands.executeCommand(name, ...args);
   const go = await vscode.workspace.openTextDocument(file('checkout/client.go'));
   await vscode.window.showTextDocument(go);
-  await vscode.extensions.getExtension('polymorphicat.one-lsp').activate();
+  await vscode.extensions.getExtension('polymorphicat.one-code').activate();
   assert.equal(go.languageId, 'go');
 
   async function follow(doc, expected, name) {
