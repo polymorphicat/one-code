@@ -53,7 +53,7 @@ core="$packages/one-lsp.vsix"
 vsixs=("$packages"/*.vsix)
 [ "${#vsixs[@]}" = 1 ] && [ -f "$core" ] || fail 'Expected exactly one universal One LSP VSIX'
 [ "$(unzip -p "$core" extension/one-lsp.commit)" = "$pinned" ] || fail 'Unexpected server revision'
-version=$(node -p 'require("./vscode-client/server-release.json").version')
+version=$(node --input-type=module -e 'import {serverVersion} from "./scripts/server-version.mjs"; console.log(serverVersion())')
 # Build a separate, local server ZIP for testing. No network downloads of release assets.
 native="$work/native"
 "$server/scripts/build-server.sh" "$native"
@@ -85,4 +85,4 @@ before="$(check_service ensure)"
 "$binary" service stop >/dev/null
 node --test --test-timeout=90000 --test-concurrency=1 \
   "$server"/integration/test/{service,shared,lifetime,typescript,javascript}.test.js
-echo "PASS $target v$version One Code ${revision:0:12} One LSP ${pinned:0:12} one universal VSIX, 13 languages"
+echo "PASS $target v$version One Code ${revision:0:12} One LSP ${pinned:0:12} one universal VSIX, 16 languages"

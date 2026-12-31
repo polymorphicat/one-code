@@ -1,0 +1,21 @@
+{
+  "Dart Class with a const constructor": {
+    "prefix": "dartcls",
+    "body": [
+      "class ${1:Example} {",
+      "\tconst $1();",
+      "\t$0",
+      "}"
+    ],
+    "description": "Class with a const constructor"
+  },
+  "Dart Main entry point": {
+    "prefix": "dartmain",
+    "body": [
+      "void main() {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Main entry point"
+  }
+}

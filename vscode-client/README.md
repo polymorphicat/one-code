@@ -2,7 +2,9 @@
 
 [Installation](https://github.com/polymorphicat/one-code/tree/dev) · [Language coverage](https://github.com/polymorphicat/one-lsp/blob/dev/docs/language-features.md) · [Credits](https://github.com/polymorphicat/one-lsp/blob/dev/THIRD_PARTY.md)
 
-Install the same lightweight VSIX on Windows, macOS or Linux. **One LSP** (`polymorphicat.one-lsp`) supports 13 languages and manages the shared local server for x64 and arm64.
+Install the same lightweight VSIX on Windows, macOS or Linux. **One LSP** (`polymorphicat.one-lsp`) supports 16 languages and manages the shared local server for x64 and arm64.
+
+**Zig, Lua and Dart preview** requires the 0.28.0 development server. The VSIX pins downloads to 0.27.3, which supports the other 13 languages. To try all 16, run `./install.sh --server-only` from the One Code `dev` checkout, then install the VSIX. Use **One LSP: Select Installed Server** to select a separate installation.
 
 For [optional ACP sessions](https://github.com/polymorphicat/one-code/blob/dev/acp/README.md), install a trusted adapter and set its absolute executable in `one-lsp.acpAgents` in user settings. Run **One LSP: Ask ACP Agent** or right-click selected code. Agents can execute commands and share data with a provider under your account. No agent starts on file open.
 

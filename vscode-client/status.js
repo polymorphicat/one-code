@@ -22,12 +22,14 @@ const states = {
 const indexLabels = {
   go: 'Go', kotlin: 'Kotlin', java: 'Java', gradleKts: 'Gradle KTS', typescript: 'TypeScript',
   javascript: 'JavaScript', python: 'Python', c: 'C', cpp: 'C++', rust: 'Rust', csharp: 'C#',
+  zig: 'Zig', lua: 'Lua', dart: 'Dart',
   php: 'PHP', shellscript: 'Shell', scala: 'Scala / sbt', jvmBuild: 'Maven / Gradle', cmake: 'CMake', buildInputs: 'buildInputs',
 };
 
 function indexLanguage(doc) {
   if (doc?.uri.scheme !== 'file') return;
   const name = basename(doc.fileName);
+  if (name === 'pubspec.yaml' || doc.uri.path?.endsWith('/.dart_tool/package_config.json')) return 'buildInputs';
   if (['Cargo.toml', 'Cargo.lock', 'tsconfig.json', 'jsconfig.json'].includes(name)) return 'buildInputs';
   if (name.endsWith('.kts') && name !== 'gradle.kts' && !name.endsWith('.gradle.kts')) return 'kotlin';
   if (name.endsWith('.scala') || name.endsWith('.sbt')) return 'scala';
@@ -81,7 +83,9 @@ function createStatus(vscode, client, State, languages) {
   const selectedLanguage = doc => {
     const key = indexLanguage(doc);
     if (key === 'buildInputs') {
-      const inputs = basename(doc.fileName).startsWith('Cargo.') ? ['rust'] : ['typescript', 'javascript'];
+      const name = basename(doc.fileName);
+      const inputs = name.startsWith('Cargo.') ? ['rust']
+        : ['pubspec.yaml', 'package_config.json'].includes(name) ? ['dart'] : ['typescript', 'javascript'];
       return inputs.some(id => languages.includes(id)) ? key : undefined;
     }
     if (key === 'jvmBuild' && languages.some(id => ['java','kotlin','scala'].includes(id))) return key;
@@ -135,6 +139,9 @@ function createStatus(vscode, client, State, languages) {
       const mib = Number.isFinite(stats.memoryBytes) && (stats.memoryBytes / 1048576).toFixed(1) + ' MiB';
       const memory = stats.indexMemory;
       const active = selectedLanguage(doc);
+      if (state === 'unsupported' && ['dart', 'lua', 'zig'].includes(active) && /^0\.(?:[0-9]|1[0-9]|2[0-7])\./.test(stats.serverVersion)) {
+        detail.push(t('index.previewServer', languageLabel(active)));
+      }
       if (!progress && memory?.[active]?.estimatedBytes) {
         parts.push(languageLabel(active) + ' ' + estimatedSize(memory[active].estimatedBytes));
       }

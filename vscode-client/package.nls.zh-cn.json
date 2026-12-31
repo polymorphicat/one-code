@@ -1,5 +1,5 @@
 {
-  "description": "一个扩展支持 13 种语言，可复用本机已有服务端，支持安装和按需启动。",
+  "description": "一个扩展支持 16 种语言，可复用本机已有服务端，支持安装和按需启动。",
   "trust": "服务器、索引和命令需要受信任的工作区。",
   "config.navigationLanguages": "在受信任的工作区中，无需安装对应的 One Code 扩展即可启用其他语言。JavaScript 包含 JSX，Scala 包含 sbt。已启用的 One Code 扩展始终会添加对应语言。重新加载窗口后生效。",
   "config.typescriptNavigation": "在受信任的工作区中，无需安装 One Code TypeScript 扩展即可启用 TypeScript 和 TSX。VS Code 的 TypeScript 服务也可能提供结果。重新加载窗口后生效。",
@@ -113,6 +113,7 @@
   "index.count": "索引 {0}",
   "index.versions": "编辑器版本 {0}  ·  服务端已处理版本 {1}",
   "index.totals": "索引中有 {0} 个源文件、{1} 个 JAR",
+  "index.previewServer": "{0} 需要 One LSP 0.28.0 或更新版本。请构建 dev 分支的服务端，再运行“关联已安装的服务端”。",
   "index.server": "One LSP 服务版本 {0}",
   "memory.go": "Go 堆",
   "memory.process": "one-lsp 进程 {0}  ·  {1} {2}",

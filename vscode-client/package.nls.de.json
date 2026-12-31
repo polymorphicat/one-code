@@ -1,5 +1,5 @@
 {
-  "description": "Ein Server für 13 Sprachen mit lokaler Erkennung, Installation und Start bei Bedarf.",
+  "description": "Ein Server für 16 Sprachen mit lokaler Erkennung, Installation und Start bei Bedarf.",
   "trust": "Server, Indizierung und Befehle erfordern einen vertrauenswürdigen Arbeitsbereich.",
   "config.navigationLanguages": "Aktiviert weitere Sprachen in vertrauenswürdigen Arbeitsbereichen ohne die zugehörigen One Code-Erweiterungen. JavaScript umfasst JSX, Scala umfasst sbt. Aktivierte One Code-Erweiterungen fügen ihre Sprachen immer hinzu. Laden Sie das Fenster neu, um Änderungen zu übernehmen.",
   "config.typescriptNavigation": "Aktiviert TypeScript und TSX ohne die Erweiterung One Code TypeScript in vertrauenswürdigen Arbeitsbereichen. Der TypeScript-Dienst von VS Code kann ebenfalls Ergebnisse liefern. Laden Sie das Fenster nach Änderungen neu.",
@@ -113,6 +113,7 @@
   "index.count": "Indiziert {0}",
   "index.versions": "Editorversion {0}  ·  Vom Server verarbeitete Version {1}",
   "index.totals": "Indizierte Quelldateien {0}  ·  JARs {1}",
+  "index.previewServer": "{0} benötigt One LSP 0.28.0 oder neuer. Erstelle den Server aus dem dev-Branch und wähle ihn als installierten Server aus.",
   "index.server": "One LSP-Serverversion {0}",
   "memory.go": "Go-Heap",
   "memory.process": "one-lsp-Prozess {0}  ·  {1} {2}",

@@ -1,0 +1,20 @@
+{
+  "Zig Public function": {
+    "prefix": "zigfn",
+    "body": [
+      "pub fn ${1:name}(${2:value}: ${3:i32}) $3 {",
+      "\treturn $2;",
+      "}"
+    ],
+    "description": "Public function"
+  },
+  "Zig Test block": {
+    "prefix": "zigtest",
+    "body": [
+      "test \"${1:behavior}\" {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Test block"
+  }
+}

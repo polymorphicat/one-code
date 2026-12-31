@@ -1,5 +1,5 @@
 {
-  "description": "13 言語に対応。ローカルのサーバーを検出し、インストールやオンデマンド起動も行えます。",
+  "description": "16 言語に対応。ローカルのサーバーを検出し、インストールやオンデマンド起動も行えます。",
   "trust": "サーバー、インデックス作成、コマンドの使用にはワークスペースの信頼が必要です。",
   "config.navigationLanguages": "信頼済みのワークスペースで、対応する One Code 拡張機能をインストールせずに他の言語を有効にします。JavaScript には JSX、Scala には sbt が含まれます。有効な One Code 拡張機能の言語は常に追加されます。変更を適用するにはウィンドウを再読み込みしてください。",
   "config.typescriptNavigation": "信頼済みのワークスペースで One Code TypeScript 拡張機能なしで TypeScript と TSX を有効にします。VS Code の TypeScript サービスからも結果が返されることがあります。変更後はウィンドウを再読み込みしてください。",
@@ -113,6 +113,7 @@
   "index.count": "登録済み {0}",
   "index.versions": "エディターのバージョン {0}  ·  サーバー処理済みバージョン {1}",
   "index.totals": "登録済みソースファイル {0} 件  ·  JAR {1} 件",
+  "index.previewServer": "{0} には One LSP 0.28.0 以降が必要です。dev ブランチでビルドし、インストール済みのサーバーを選択してください。",
   "index.server": "One LSP サーバーバージョン {0}",
   "memory.go": "Go ヒープ",
   "memory.process": "one-lsp プロセス {0}  ·  {1} {2}",

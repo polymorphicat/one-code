@@ -1,0 +1,22 @@
+{
+  "Lua Local function": {
+    "prefix": "luafn",
+    "body": [
+      "local function ${1:name}(${2:value})",
+      "\treturn $2",
+      "end"
+    ],
+    "description": "Local function"
+  },
+  "Lua Return a module table": {
+    "prefix": "luamod",
+    "body": [
+      "local ${1:M} = {}",
+      "",
+      "$0",
+      "",
+      "return $1"
+    ],
+    "description": "Return a module table"
+  }
+}

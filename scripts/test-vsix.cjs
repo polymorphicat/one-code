@@ -49,13 +49,14 @@ test('one VSIX supports local discovery, verified download, updates and shared K
     // harness can inject a fixture pin, never configuration in a workspace.
     const manifest = structuredClone(release);
     if (process.argv[4] === '--local-build') {
+      manifest.version = (await import('./server-version.mjs')).serverVersion();
       manifest.sha256[platform] = createHash('sha256').update(fs.readFileSync(archive)).digest('hex');
     }
     const commands = {};
     let custom, consent = false, policy = 'never', downloads = 0, prompts = 0;
     const fetchStream = url => {
       assert.equal(url, 'https://github.com/polymorphicat/one-lsp/releases/download/v' +
-        release.version + '/one-lsp-' + platform + '.zip');
+        manifest.version + '/one-lsp-' + platform + '.zip');
       downloads++;
       return fs.createReadStream(archive);
     };
@@ -94,7 +95,8 @@ test('one VSIX supports local discovery, verified download, updates and shared K
     const update = commands['one-lsp.updateServer'];
     const remove = commands['one-lsp.uninstallServer'];
     const languages = enabledLanguages(api.extensions, api.workspace);
-    assert.equal(languages.length, 13);
+    assert.equal(languages.length, 16);
+    for (const id of ['zig','lua','dart']) assert(languages.includes(id));
     assert.equal(await findServer(api), undefined);
     assert(!fs.existsSync(exe), 'command registration should not provision an executable');
     api.workspace.isTrusted = false;
@@ -119,7 +121,7 @@ test('one VSIX supports local discovery, verified download, updates and shared K
     assert.deepEqual(await Promise.all([install(false),install(false)]),[exe,exe]);
     assert.equal(prompts,2);
     assert.equal(downloads,2); // One rejection above and a shared download.
-    assert.equal(run('--version'), release.version);
+    assert.equal(run('--version'), manifest.version);
     assert.equal(status().running, false);
     const external = join(home, windows ? 'external server.exe' : 'external server');
     fs.copyFileSync(exe, external);
@@ -157,6 +159,17 @@ test('one VSIX supports local discovery, verified download, updates and shared K
     const text = 'package demo\nfun caller() = answer()\n';
     fs.writeFileSync(source, text);
     fs.writeFileSync(target, 'package demo\nfun answer() = 42\n');
+    const preview = [
+      ['zig', 'pub fn twice(x: i32) i32 { return x * 2; }', 'const m = @import("helper.zig");\npub fn answer() i32 { return m.twice(21); }'],
+      ['lua', 'local M = {}\nfunction M.twice(x) return x * 2 end\nreturn M', 'local m = require("helper")\nlocal answer = m.twice(21)'],
+      ['dart', 'int twice(int x) => x * 2;', "import 'helper.dart';\nint answer() => twice(21);"],
+    ];
+    if (manifest.version === '0.28.0') {
+      for (const [id, declaration, caller] of preview) {
+        fs.writeFileSync(join(root, 'helper.' + id), declaration);
+        fs.writeFileSync(join(root, 'caller.' + id), caller);
+      }
+    }
     const uri = pathToFileURL(source).href;
     async function open(executable) {
       const { reader, writer } = await workspaceTransport(executable, new AbortController().signal, translate)();
@@ -172,6 +185,16 @@ test('one VSIX supports local discovery, verified download, updates and shared K
       const found = await rpc.sendRequest('textDocument/definition',
         { textDocument: { uri }, position: { line: 1, character: 16 } });
       assert.deepEqual(found.map(d => [d.uri, d.range.start.line]), [[pathToFileURL(target).href, 1]]);
+      if (manifest.version === '0.28.0') {
+        for (const [id, decl, caller] of preview) {
+          const uri = pathToFileURL(join(root, 'caller.' + id)).href;
+          await rpc.sendNotification('textDocument/didOpen', { textDocument: { uri, text: caller, version: 1, languageId: id } });
+          const position = { line: 1, character: caller.split('\n')[1].indexOf('twice') };
+          const result = await rpc.sendRequest('textDocument/definition', { textDocument: { uri }, position });
+          const target = pathToFileURL(join(root, 'helper.' + id)).href;
+          assert.deepEqual(result.map(d => [d.uri, d.range.start.line]), [[target, decl.slice(0, decl.indexOf('twice')).split('\n').length - 1]]);
+        }
+      }
       return init.serverInfo.pid;
     }
     const [a, b] = await Promise.all([open(external), open(exe)]);

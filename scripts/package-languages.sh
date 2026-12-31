@@ -32,7 +32,7 @@ for language in "${languages[@]}"; do
     cp -R "$base/vscode/"{language-configuration.json,snippets.json,syntaxes} "$dir/"
   else
     cp "$src/snippets.json" "$dir/"
-    if [ "$language" = scala ]; then
+    if [ -f "$src/language-configuration.json" ]; then
       cp -R "$src/"{language-configuration.json,syntaxes} "$dir/"
     fi
   fi

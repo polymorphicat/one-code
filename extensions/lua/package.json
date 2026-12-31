@@ -1,0 +1,39 @@
+{
+  "name": "one-code-lua",
+  "publisher": "polymorphicat",
+  "version": "0.28.0",
+  "displayName": "One Code · Lua",
+  "description": "Lua snippets and navigation with the shared One LSP service.",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/polymorphicat/one-code.git",
+    "directory": "extensions/lua"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "polymorphicat.one-lsp"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "license": "MIT",
+  "contributes": {
+    "snippets": [
+      {
+        "language": "lua",
+        "path": "./snippets.json"
+      }
+    ]
+  }
+}

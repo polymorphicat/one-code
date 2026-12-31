@@ -1,5 +1,5 @@
 {
-  "description": "Um servidor para 13 linguagens com detecção local, instalação e inicialização sob demanda.",
+  "description": "Um servidor para 16 linguagens com detecção local, instalação e inicialização sob demanda.",
   "trust": "O servidor, a indexação e os comandos exigem um espaço de trabalho confiável.",
   "config.navigationLanguages": "Habilite outras linguagens em espaços de trabalho confiáveis sem instalar as respectivas extensões do One Code. JavaScript inclui JSX e Scala inclui sbt. As extensões habilitadas do One Code sempre adicionam suas linguagens. Recarregue a janela para aplicar as alterações.",
   "config.typescriptNavigation": "Habilite TypeScript e TSX sem a extensão One Code TypeScript em espaços de trabalho confiáveis. O serviço TypeScript do VS Code também pode fornecer resultados. Recarregue a janela para aplicar as alterações.",
@@ -113,6 +113,7 @@
   "index.count": "Índice {0}",
   "index.versions": "Versão do editor {0}  ·  Versão processada pelo servidor {1}",
   "index.totals": "Arquivos de código indexados {0}  ·  JARs {1}",
+  "index.previewServer": "{0} requer o One LSP 0.28.0 ou mais recente. Compile o servidor da branch dev e selecione-o como servidor instalado.",
   "index.server": "Versão do servidor One LSP {0}",
   "memory.go": "Heap do Go",
   "memory.process": "Processo one-lsp {0}  ·  {1} {2}",
