@@ -1,28 +1,30 @@
-# One LSP
+# One Code
 
 [Installation](https://github.com/polymorphicat/one-code/tree/dev) · [Language coverage](https://github.com/polymorphicat/one-lsp/blob/dev/docs/language-features.md) · [Credits](https://github.com/polymorphicat/one-lsp/blob/dev/THIRD_PARTY.md)
 
-Install the same lightweight VSIX on Windows, macOS or Linux. **One LSP** (`polymorphicat.one-lsp`) supports 16 languages and manages the shared local server for x64 and arm64.
+Install the same lightweight VSIX on Windows, macOS or Linux. **One Code** (`polymorphicat.one-code`) supports 16 languages and manages the shared One LSP server for x64 and arm64.
 
-**Zig, Lua and Dart preview** requires the 0.28.0 development server. The VSIX pins downloads to 0.27.3, which supports the other 13 languages. To try all 16, run `./install.sh --server-only` from the One Code `dev` checkout, then install the VSIX. Use **One LSP: Select Installed Server** to select a separate installation.
+**Migrating from One LSP?** Remove older language packs, the separate One LSP Server extension and the old `polymorphicat.one-lsp` client before installing One Code. You can keep the server executable and the `one-lsp.*` settings.
 
-For [optional ACP sessions](https://github.com/polymorphicat/one-code/blob/dev/acp/README.md), install a trusted adapter and set its absolute executable in `one-lsp.acpAgents` in user settings. Run **One LSP: Ask ACP Agent** or right-click selected code. Agents can execute commands and share data with a provider under your account. No agent starts on file open.
+**Zig, Lua and Dart preview** requires the 0.28.0 development server. The VSIX pins downloads to 0.27.3, which supports the other 13 languages. To try all 16, run `./install.sh --server-only` from the One Code `dev` checkout, then install the VSIX. Use **One Code: Select Installed Server** to select a separate installation.
 
-- **First use.** Open a supported file in a trusted workspace or run **One LSP: Install Server**. If a server is missing, the extension asks before downloading the matching GitHub release. It verifies the archive, checks the version and runs a self-test. An existing server works offline.
+For [optional ACP sessions](https://github.com/polymorphicat/one-code/blob/dev/acp/README.md), install a trusted adapter and set its absolute executable in `one-lsp.acpAgents` in user settings. Run **One Code: Ask ACP Agent** or right-click selected code. Agents can execute commands and share data with a provider under your account. No agent starts on file open.
+
+- **First use.** Open a supported file in a trusted workspace or run **One Code: Install Server**. If a server is missing, the extension asks before downloading the matching GitHub release. It verifies the archive, checks the version and runs a self-test. An existing server works offline.
 - **Local installations.** The absolute user setting `one-lsp.serverPath` takes priority. Invalid overrides stop discovery. Without an override, the extension checks the per-user directory and common system locations. It never searches the project or its PATH.
-- **Shared location.** The default executable is `%LOCALAPPDATA%\one-lsp\one-lsp.exe` on Windows or `~/.local/share/one-lsp/one-lsp` on macOS and Linux. Updating the extension preserves existing installations. Use **One LSP: Update Server** to confirm replacement of the default program. Manage custom paths through their original channel.
+- **Shared location.** The default executable is `%LOCALAPPDATA%\one-lsp\one-lsp.exe` on Windows or `~/.local/share/one-lsp/one-lsp` on macOS and Linux. Updating the extension preserves existing installations. Use **One Code: Update Server** to confirm replacement of the default program. Manage custom paths through their original channel.
 - **Network access.** The user setting `one-lsp.serverDownload` defaults to `ask`. Use `automatic` to skip the prompt or `never` to block server downloads. The extension checks the archive from [GitHub Releases](https://github.com/polymorphicat/one-lsp/releases) against the SHA-256 pinned for that release and architecture. This request includes no project metadata or source files. For offline use, select an installed executable or extract a verified server ZIP with its notices.
-- **Migration.** Remove old One Code language packs, the separate Server extension and copies from other publishers. Keep the default executable if other applications share it. Adjust `one-lsp.bundledLanguages` in user settings and reload the window.
+- **Language selection.** Adjust `one-lsp.bundledLanguages` in user settings and reload the window.
 
-Open a supported file in a trusted workspace. Click **One LSP** in the status bar to inspect the current document, index activity, server version, PID and memory. If you installed a server after opening a file, run **One LSP: Show Status** to retry. Reload the window after changing a path or language setting.
+Open a supported file in a trusted workspace. Click **One Code** in the status bar to inspect the current document, index activity, server version, PID and memory. If you installed a server after opening a file, run **One Code: Show Status** to retry. Reload the window after changing a path or language setting.
 
 On Windows, macOS and Linux, trusted windows share one local service. Unsaved edits stay in their session. The service exits 30 seconds after the last workspace or snapshot disconnects. Turn off `one-lsp.shareWorkspaceIndex` for a private process. The interface follows the VS Code display language and supports English, 简体中文, Español, Português (Brasil), 日本語 and Deutsch.
 
 ## Manage the shared server
 
-In a trusted window, open the Command Palette and search for **One LSP**.
+In a trusted window, open the Command Palette and search for **One Code**.
 
-| One LSP command | Effect |
+| One Code command | Effect |
 | --- | --- |
 | Install Server | Download to the default location or reuse that installation. |
 | Update Server | Confirm replacement of the default program with the version specified by this extension. |
@@ -38,17 +40,17 @@ Uninstall stops if another session is active or registration cleanup fails. The 
 
 ## 中文
 
-所有平台使用同一个轻量 One LSP 扩展（`polymorphicat.one-lsp`）。首次在受信任的工作区打开支持的文件时，扩展会检查用户设置 `one-lsp.serverPath`、当前用户及系统的常见安装位置。路径配置失效时会停止，请修正或清除该设置。没有本机程序时，扩展默认询问是否从 GitHub Releases 下载对应架构的 ZIP，然后对照内置的 SHA-256 校验文件，检查版本并执行自测。
+所有平台使用同一个轻量 One Code 扩展（`polymorphicat.one-code`）。首次在受信任的工作区打开支持的文件时，扩展会检查用户设置 `one-lsp.serverPath`、当前用户及系统的常见安装位置。路径配置失效时会停止，请修正或清除该设置。没有本机程序时，扩展默认询问是否从 GitHub Releases 下载对应架构的 ZIP，然后对照内置的 SHA-256 校验文件，检查版本并执行自测。
 
 Windows 默认使用 `%LOCALAPPDATA%\one-lsp\one-lsp.exe`，macOS 和 Linux 默认使用 `~/.local/share/one-lsp/one-lsp`。用户设置 `one-lsp.serverDownload` 可选 `ask`、`automatic` 或 `never`。本机已有程序可以离线使用。
 
-已有独立语言包时，先卸载旧语言包，再卸载旧的 Server 扩展及其他发布者的副本。更新扩展不会自动覆盖本机的服务端。用 `one-lsp.bundledLanguages` 选择语言。重载窗口后打开受信任项目中的源文件。点击底栏的 **One LSP** 查看文件解析状态、索引进度、版本、PID 和内存占用。如果之前没有找到服务，安装后执行 **One LSP: 显示状态** 重试。
+请先卸载独立语言扩展、One LSP Server 扩展和旧客户端（包括 `polymorphicat.one-lsp`）。新扩展的 ID 为 `polymorphicat.one-code`。更新扩展不会自动覆盖本机的服务端。用 `one-lsp.bundledLanguages` 选择语言。重载窗口后打开受信任项目中的源文件。点击底栏的 **One Code** 查看文件解析状态、索引进度、版本、PID 和内存占用。如果之前没有找到服务，安装后执行 **One Code: 显示状态** 重试。
 
 来自不同窗口的未保存编辑相互隔离。关闭最后一个工作区和只读快照连接 30 秒后，服务会退出。修改服务路径或语言选择后，请重载窗口。
 
 ## 管理共享服务端
 
-在受信任的窗口打开命令面板，搜索 **One LSP**。
+在受信任的窗口打开命令面板，搜索 **One Code**。
 
 | 命令 | 作用 |
 | --- | --- |
@@ -84,7 +86,7 @@ Core 和服务端 0.20 起，在“问题”面板按来源 `one-lsp` 查看语�
 
 在 `build.gradle.kts` 的 `tasks.test { useJUnitPlatform() }` 中，对 `useJUnitPlatform` 按 F12 可以打开本地 Gradle 源码或签名。底栏显示 **Gradle 离线声明** 时，当前内容仅供参考，未匹配到具体的 Gradle 版本。
 
-在 VS Code 用户设置中用 `one-lsp.sourceDownloadGroups` 指定允许发送到 Maven Central 或 Google Maven 的完整 group ID，或将 `one-lsp.autoDownloadSources` 设为 `false` 关闭自动下载。修改后重载窗口。私有库请用自己的构建工具准备依赖和源码，再执行 **One LSP: Reload Classpath**。显式执行 **One LSP: Sync Dependencies with Sources from Maven Central and Google Maven** 会尝试同步整个工程，可能将所有依赖坐标发送至公共仓库。
+在 VS Code 用户设置中用 `one-lsp.sourceDownloadGroups` 指定允许发送到 Maven Central 或 Google Maven 的完整 group ID，或将 `one-lsp.autoDownloadSources` 设为 `false` 关闭自动下载。修改后重载窗口。私有库请用自己的构建工具准备依赖和源码，再执行 **One Code: Reload Classpath**。显式执行 **One Code: Sync Dependencies with Sources from Maven Central and Google Maven** 会尝试同步整个工程，可能将所有依赖坐标发送至公共仓库。
 
 ## 加载策略
 

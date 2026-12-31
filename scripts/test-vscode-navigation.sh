@@ -7,7 +7,7 @@ code="${ONE_LSP_VSCODE:-code}"
 work=$(mktemp -d "${TMPDIR:-/tmp}/one-lsp-host.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 work=$(cd "$work" && pwd -P)
-ext="$work/extensions/polymorphicat.one-lsp"
+ext="$work/extensions/polymorphicat.one-code"
 mkdir -p "$ext" "$work/probe" "$work/src" "$work/home"
 cp vscode-client/{package.json,package-lock.json,*.js,server-release.json,package.nls*.json} "$ext/"
 cp -R vscode-client/schemas "$ext/"

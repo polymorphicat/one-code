@@ -7,7 +7,7 @@ exports.run = async function () {
   const root = vscode.workspace.workspaceFolders[0].uri;
   const enabled = process.env.ONE_LSP_TEST_ENABLED === 'true';
   const execute = vscode.commands.executeCommand;
-  const extension = vscode.extensions.getExtension('polymorphicat.one-lsp');
+  const extension = vscode.extensions.getExtension('polymorphicat.one-code');
   for (const [, from, use, to, target] of cases) {
     const doc = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(root, from));
     await vscode.window.showTextDocument(doc);

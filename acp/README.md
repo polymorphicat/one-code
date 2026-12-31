@@ -26,7 +26,7 @@ On Windows use an absolute executable, such as `node.exe` with the installed ada
 
 ## Ask and review
 
-1. Run **One LSP: Ask ACP Agent**. Choose the workspace folder and agent if prompted. Review the executable and working directory before approving. Enter a prompt. With plain Ask, only the typed message is sent in the prompt.
+1. Run **One Code: Ask ACP Agent**. Choose the workspace folder and agent if prompted. Review the executable and working directory before approving. Enter a prompt. With plain Ask, only the typed message is sent in the prompt.
 2. Read streamed text, plans and tool status in **Output → One LSP · ACP**. Use **Ask ACP Agent About Selection** from the editor menu to include the selected text, including unsaved edits. A changed selection or document cancels that send. Replies stay in the same conversation until you change sessions.
 3. Use **Cancel ACP Request** to interrupt the current turn. Use **Stop ACP Agent** to close the client and its stdio connection. **Copy ACP Session ID** and **Resume ACP Session by ID** work with an adapter that supports loading saved sessions. Treat session IDs as private.
 4. **Start ACP Session** begins a fresh conversation. Changing adapter settings, changing workspace folders or deactivating the extension also closes the active connection. This does not erase history stored by the adapter.

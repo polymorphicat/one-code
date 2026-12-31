@@ -27,7 +27,7 @@ function fixture(trusted, installed, docs) {
       onDidGrantWorkspaceTrust: listen('trust'), onDidOpenTextDocument: listen('open') },
     extensions: { onDidChange: listen('install'), getExtension: id =>
       installed.has(id.replace('polymorphicat.one-code-', '')) ?
-        { isActive: false, packageJSON: { extensionDependencies: ['polymorphicat.one-lsp'] } } : undefined },
+        { isActive: false, packageJSON: { extensionDependencies: ['polymorphicat.one-code'] } } : undefined },
     commands: { registerCommand: (name, fn) => listen(name)(fn), executeCommand: async cmd => calls.push(cmd) },
     window: { showInformationMessage: async (_, action) => action },
     languages: { match },
@@ -37,7 +37,7 @@ function fixture(trusted, installed, docs) {
 }
 
 test('core owns commands but does not register any language resources', () => {
-  assert.equal(manifest.publisher + '.' + manifest.name, 'polymorphicat.one-lsp');
+  assert.equal(manifest.publisher + '.' + manifest.name, 'polymorphicat.one-code');
   for (const key of ['languages', 'snippets', 'grammars']) assert.equal(manifest.contributes[key], undefined);
   for (const command of manifest.contributes.commands) assert.match(command.enablement, /isWorkspaceTrusted/);
   assert.deepEqual(enabledLanguages({getExtension: () => ({packageJSON:{version:'0.1.0'}})}), []);

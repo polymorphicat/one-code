@@ -21,7 +21,7 @@ exports.run = async () => {
     await vscode.window.showTextDocument(doc);
     if (enabled) {
       for (let i = 0; !(await running()) && i < 100; i++) await delay(100);
-      await vscode.extensions.getExtension('polymorphicat.one-lsp').activate();
+      await vscode.extensions.getExtension('polymorphicat.one-code').activate();
     }
     assert.equal(await running(), enabled, name + ' triggered the wrong server state');
     const pos = doc.positionAt(doc.getText().lastIndexOf('greet()'));

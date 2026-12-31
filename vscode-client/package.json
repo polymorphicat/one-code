@@ -1,6 +1,6 @@
 {
-  "name": "one-lsp",
-  "displayName": "One LSP",
+  "name": "one-code",
+  "displayName": "One Code",
   "description": "%description%",
   "publisher": "polymorphicat",
   "repository": {
@@ -67,7 +67,7 @@
       }
     ],
     "configuration": {
-      "title": "One LSP",
+      "title": "One Code",
       "properties": {
         "one-lsp.acpAgents": {
           "type": "array",
