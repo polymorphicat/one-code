@@ -4,6 +4,8 @@
 
 Install the same lightweight VSIX on Windows, macOS or Linux. **One LSP** (`polymorphicat.one-lsp`) supports 13 languages and manages the shared local server for x64 and arm64.
 
+For [optional ACP sessions](https://github.com/polymorphicat/one-code/blob/dev/acp/README.md), install a trusted adapter and set its absolute executable in `one-lsp.acpAgents` in user settings. Run **One LSP: Ask ACP Agent** or right-click selected code. Agents can execute commands and share data with a provider under your account. No agent starts on file open.
+
 - **First use.** Open a supported file in a trusted workspace or run **One LSP: Install Server**. If a server is missing, the extension asks before downloading the matching GitHub release. It verifies the archive, checks the version and runs a self-test. An existing server works offline.
 - **Local installations.** The absolute user setting `one-lsp.serverPath` takes priority. Invalid overrides stop discovery. Without an override, the extension checks the per-user directory and common system locations. It never searches the project or its PATH.
 - **Shared location.** The default executable is `%LOCALAPPDATA%\one-lsp\one-lsp.exe` on Windows or `~/.local/share/one-lsp/one-lsp` on macOS and Linux. Updating the extension preserves existing installations. Use **One LSP: Update Server** to confirm replacement of the default program. Manage custom paths through their original channel.

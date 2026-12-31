@@ -8,7 +8,7 @@
     "url": "https://github.com/polymorphicat/one-code.git",
     "directory": "vscode-client"
   },
-  "version": "0.27.6",
+  "version": "0.28.0",
   "license": "MIT",
   "engines": {
     "vscode": "^1.82.0"
@@ -65,6 +65,24 @@
     "configuration": {
       "title": "One LSP",
       "properties": {
+        "one-lsp.acpAgents": {
+          "type": "array",
+          "scope": "machine",
+          "restricted": true,
+          "default": [],
+          "description": "%config.acpAgents%",
+          "items": {
+            "type": "object",
+            "required": ["name", "command"],
+            "additionalProperties": false,
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "command": {"type": "string", "minLength": 1},
+              "args": {"type": "array", "items": {"type": "string"}},
+              "envKeys": {"type": "array", "items": {"type": "string", "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$"}}
+            }
+          }
+        },
         "one-lsp.serverDownload": {
           "type": "string",
           "scope": "machine",
@@ -185,7 +203,54 @@
         }
       }
     },
+    "menus": {
+      "editor/context": [{
+        "command": "one-lsp.acpAskSelection",
+        "when": "isWorkspaceTrusted && resourceScheme == file && editorHasSelection",
+        "group": "1_modification@90"
+      }]
+    },
     "commands": [
+      {
+        "command": "one-lsp.acpConfigure",
+        "title": "%command.acpConfigure%",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "one-lsp.acpNewSession",
+        "title": "%command.acpNewSession%",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "one-lsp.acpResumeSession",
+        "title": "%command.acpResumeSession%",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "one-lsp.acpAsk",
+        "title": "%command.acpAsk%",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "one-lsp.acpAskSelection",
+        "title": "%command.acpAskSelection%",
+        "enablement": "isWorkspaceTrusted && editorHasSelection && resourceScheme == file"
+      },
+      {
+        "command": "one-lsp.acpCopySessionId",
+        "title": "%command.acpCopySessionId%",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "one-lsp.acpCancel",
+        "title": "%command.acpCancel%",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "one-lsp.acpStop",
+        "title": "%command.acpStop%",
+        "enablement": "isWorkspaceTrusted"
+      },
       {
         "command": "one-lsp.uninstallServer",
         "title": "%command.uninstallServer%",

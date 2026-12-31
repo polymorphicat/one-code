@@ -2,6 +2,10 @@
 
 [MIT](LICENSE) covers One Code's own work. Each upstream project retains its own license. Keep the relevant notices with redistributed software. The links below credit their authors and do not imply endorsement.
 
+## Agent Client Protocol
+
+The Node client implements the [Agent Client Protocol](https://agentclientprotocol.com/) v1. Interoperability tests use the [official TypeScript SDK](https://github.com/agentclientprotocol/typescript-sdk) and [Zod](https://github.com/colinhacks/zod). [Codex ACP](https://github.com/agentclientprotocol/codex-acp) and [Claude Agent ACP](https://github.com/agentclientprotocol/claude-agent-acp) are external adapters. The VSIX contains none of these test or adapter packages. Each provider sets its own authentication, privacy and usage terms.
+
 ## Editor extensions
 
 - [One LSP](https://github.com/polymorphicat/one-lsp/tree/dev) provides the language engines and local service. The [submodule](vendor/one-lsp) selects an exact commit. The VSIX includes its own `THIRD_PARTY_NOTICES.txt`. The separate server ZIP includes the executable and its matching notices. See the [upstream credits](https://github.com/polymorphicat/one-lsp/blob/dev/THIRD_PARTY.md) for parsers, Rust libraries, compiler components, language server comparisons and test projects.

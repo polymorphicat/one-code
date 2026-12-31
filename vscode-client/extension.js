@@ -14,6 +14,7 @@ const t = translator(vscode.env.language);
 let client;
 let syncProcess;
 let lifetime;
+let acp;
 
 async function buildArguments(folder) {
   const root = folder.uri.fsPath;
@@ -65,9 +66,10 @@ function rpcEnvironment() {
 }
 
 function activate(context) {
+  acp = require('./acp').registerAcp(vscode, context, t);
   // Command activation must finish even when a first-use prompt is still open.
   void activateWhenTrusted(vscode, context, start, findServer, installer(vscode, t), async () => {
-    await deactivate();
+    await stopLanguageClient();
     await vscode.commands.executeCommand('setContext', 'oneLsp.running', false);
     await vscode.commands.executeCommand('setContext', 'oneLsp.jvm', false);
   });
@@ -250,6 +252,10 @@ async function start(context, languages, documentSelector, executable) {
 }
 
 async function deactivate() {
+  await Promise.all([stopLanguageClient(), acp?.dispose()]);
+}
+
+async function stopLanguageClient() {
   syncProcess?.kill();
   lifetime?.abort();
   if (client?.isRunning()) await client.stop();

@@ -4,9 +4,11 @@
 
 [One LSP](vscode-client) brings navigation, references, rename, completion and diagnostics to mixed-language projects in VS Code. One lightweight VSIX works on all supported platforms. It includes the editor resources for 13 languages and manages a separate local server. Trusted windows share saved-file indexes and keep unsaved edits separate. The service exits 30 seconds after the last workspace or read-only snapshot disconnects.
 
-**Developer preview · Extension 0.27.6 · Server 0.27.3 · Windows, macOS and Linux**
+**Developer preview · Extension 0.28.0 · Server 0.27.3 · Windows, macOS and Linux**
 
 Compare completion, formatting, response times and memory by language in the [real-project benchmarks](https://github.com/polymorphicat/one-lsp/blob/dev/docs/editing-026.md).
+
+**Coding agents** · [Connect Codex or Claude Code with ACP](acp/README.md). Start a trusted adapter only when requested, ask about a selected snippet and review tool permissions in the same VSIX.
 
 ## Install one extension
 
