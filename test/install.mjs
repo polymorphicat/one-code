@@ -34,7 +34,7 @@ test('source packaging validates selections before the gitlink or build', () => 
 })
 
 test('localized installer help leaves machine-readable language IDs unchanged', () => {
-  const translations = { en: 'Default packages', zh_CN: '默认安装', es_MX: 'Por defecto', 'pt-BR': 'Por padrão', ja: '既定', de_AT: 'Standardmäßig', xx: 'Default packages' }
+  const translations = { en: 'Default: Client', zh_CN: '默认安装', es_MX: 'Por defecto', 'pt-BR': 'Por padrão', ja: '既定', de_AT: 'Standardmäßig', xx: 'Default: Client' }
   for (const [tag, expected] of Object.entries(translations)) {
     const options = { encoding: 'utf8', env: { ...process.env, LC_ALL: '', LC_MESSAGES: tag } }
     assert.ok(execFileSync('./install.sh', ['--help'], options).includes(expected), tag)
@@ -60,7 +60,7 @@ test('install follows the gitlink without overwriting local work', t => {
     git(cwd, 'init', '-q', '-b', 'dev')
   }
   // Exercise the real installer and git submodule commands. Stub only the builds and editor.
-  script(join(remote, 'scripts/package-vsix.sh'), 'cd "$(dirname "$0")/.."\nmkdir -p extension/bin\ngit rev-parse HEAD > extension/bin/one-lsp.commit\nzip -q "$2" extension/bin/one-lsp.commit')
+  script(join(remote, 'scripts/package-vsix.sh'), 'cd "$(dirname "$0")/.."\nif [ "$1" = --server ]; then shift; fi\nmkdir -p extension/bin\ngit rev-parse HEAD > extension/bin/one-lsp.commit\nzip -q "$2" extension/bin/one-lsp.commit')
   script(join(remote, 'install.sh'), 'test "$1" = --server-only && echo server-updated')
   script(join(remote, 'scripts/install-vsix.sh'), 'echo installed; for file in "$@"; do basename "$file"; done')
   writeFileSync(join(remote, '.gitignore'), '/extension/\n')
@@ -83,14 +83,19 @@ test('install follows the gitlink without overwriting local work', t => {
     assert.equal(run.status, 0, run.stderr)
     assert.match(run.stdout, /installed/)
     assert.equal(git(server, 'rev-parse', 'HEAD'), pin)
-    const [core, ...languages] = run.stdout.trim().split('installed\n').at(-1).split('\n')
-    assert.match(core, /^one-lsp-(darwin|linux)-(x64|arm64)\.vsix$/)
-    return languages
+    return run.stdout.trim().split('installed\n').at(-1).split('\n')
   }
-  assert.deepEqual(succeeds(), defaults.map(vsix)) // uninitialized
-  assert.deepEqual(succeeds('go'), [vsix('go')]) // already pinned
-  assert.deepEqual(succeeds('scala', 'typescript', 'scala'), ['scala', 'typescript'].map(vsix))
-  assert.deepEqual(succeeds('--all').sort(), all.map(vsix).sort())
+  const client = 'one-lsp-client.vsix'
+  const target = process.platform + '-' + process.arch
+  const provider = 'one-lsp-server-' + target + '.vsix'
+  const core = 'one-lsp-' + target + '.vsix'
+  assert.deepEqual(succeeds(), [client]) // uninitialized
+  assert.deepEqual(succeeds('--client-only'), [client])
+  assert.deepEqual(succeeds('--server-vsix'), [provider])
+  assert.deepEqual(succeeds('--with-server'), [provider, client])
+  assert.deepEqual(succeeds('go'), [core, vsix('go')])
+  assert.deepEqual(succeeds('scala', 'typescript', 'scala'), [core, ...['scala', 'typescript'].map(vsix)])
+  assert.deepEqual(succeeds('--all').sort(), [core, ...all.map(vsix)].sort())
   git(server, 'checkout', '-q', '--detach', first)
   succeeds() // old but clean
   git(server, 'checkout', '-q', '--detach', first)
@@ -131,8 +136,8 @@ function standalone(t, kernel, cpu, target) {
   script(join(dir, 'sw_vers'), kernel === 'Darwin' ? 'echo 13.0' : 'echo 10.0')
   script(join(dir, 'install-vsix.sh'), 'echo installed; for arg in "$@"; do echo "$arg"; done')
   const core = 'one-lsp-' + target + '.vsix'
-  const archive = languages => {
-    const sums = [core, ...languages.map(vsix)].map(name => {
+  const archive = (languages, names = [core]) => {
+    const sums = [...names, ...languages.map(vsix)].map(name => {
       writeFileSync(join(dir, name), name)
       return createHash('sha256').update(name).digest('hex') + '  ' + name
     })
@@ -174,4 +179,21 @@ test('Linux archives install all languages, selected languages or just the servi
   const corrupt = install('go')
   assert.notEqual(corrupt.status, 0)
   assert.doesNotMatch(corrupt.stdout, /installed/)
+})
+
+test('split Mac packages install only the requested components and require exact checksums', t => {
+  const { dir, install, installed, archive } = standalone(t, 'Darwin', 'arm64', 'darwin-arm64')
+  const server = 'one-lsp-server-darwin-arm64.vsix'
+  const client = 'one-lsp-client.vsix'
+  archive([], [client])
+  assert.deepEqual(installed(), [join(dir, client)])
+  assert.equal(install('--with-server').status, 1)
+  archive([], [client, server + '.old'])
+  writeFileSync(join(dir, server), server)
+  assert.match(install('--server-vsix').stderr, /Missing checksum/)
+  archive([], [client, server])
+  assert.deepEqual(installed('--client-only'), [join(dir, client)])
+  assert.deepEqual(installed('--server-vsix'), [join(dir, server)])
+  assert.deepEqual(installed('--with-server'), [join(dir, server), join(dir, client)])
+  assert.deepEqual(installed('--server-only'), ['--server-only', join(dir, server)])
 })

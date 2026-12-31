@@ -9,6 +9,7 @@ target="$(node -p 'process.platform + "-" + process.arch')"
 if [ -z "${VSIX_DIR:-}" ]; then
   VSIX_DIR="$tmp/packages"
   "$base/scripts/package-vsix.sh" "$target" "$VSIX_DIR"
+  "$base/scripts/package-vsix.sh" --server-vsix "$target" "$VSIX_DIR"
 fi
 # Never start, replace or stop the developer's own service in a host test.
 test_home="$(mktemp -d /tmp/one-code-home.XXXXXXXX)"
@@ -19,7 +20,8 @@ cleanup() {
 }
 trap cleanup EXIT
 export HOME="$test_home" ONE_CODE_TEST_HOME="$test_home"
-export ONE_CODE_TEST_CORE="$VSIX_DIR/one-lsp-$target.vsix"
+export ONE_CODE_TEST_CORE="$VSIX_DIR/one-lsp-server-$target.vsix"
+"$base/vendor/one-lsp/scripts/install-vsix.sh" --server-only "$ONE_CODE_TEST_CORE"
 mkdir -p "$tmp/probe"
 echo '{"name":"one-code-tests","version":"0.0.1","publisher":"local","engines":{"vscode":"^1.82.0"}}' > "$tmp/probe/package.json"
 for file in "one-lsp-$target" one-code-go one-code-java one-code-kotlin; do

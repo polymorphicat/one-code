@@ -2,9 +2,9 @@
 
 [English](README.md) · [MIT](LICENSE) · [上游项目和授权](THIRD_PARTY.md)
 
-**0.27.2 开发预览版** 的命令、设置、状态栏和进度提示跟随每个 VS Code 窗口的显示语言。通过 **配置显示语言** 切换中文、英语、西班牙语、葡萄牙语、日语或德语。未支持的语言回退到英语。
+**开发预览版 · Client 0.27.3 · Server 0.27.2** 的命令、设置、状态栏和进度提示跟随每个 VS Code 窗口的显示语言。通过 **配置显示语言** 切换中文、英语、西班牙语、葡萄牙语、日语或德语。未支持的语言回退到英语。
 
-One Code 提供 Web 代码视图和 13 个可独立安装的 VS Code 语言扩展。[One LSP Core](https://github.com/polymorphicat/one-lsp/tree/dev/vscode) 负责语言客户端、服务端、命令、状态栏和缓存。macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。最后一个工作区或只读快照断开 30 秒后，服务自动退出，下次使用时按需启动。
+One Code 提供 Web 代码视图和 VS Code 的 13 种语言资源。[One LSP Client](https://github.com/polymorphicat/one-lsp/tree/dev/vscode) 负责编辑器接入、命令和状态栏。[One LSP Server](https://github.com/polymorphicat/one-lsp/tree/dev/vscode-server) 是可选的服务端扩展。macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。最后一个工作区或只读快照断开 30 秒后，服务自动退出，下次使用时按需启动。
 
 [One Code 服务端模块](server/README.md) 独立构建，供 Node 24 宿主注入 存储接口，读取本机 Git、持续更新 Diff 并按固定版本读取历史材料。Web 与 VS Code 扩展无需安装该模块。
 
@@ -20,42 +20,40 @@ git pull --ff-only
 ./scripts/verify-package.sh
 ```
 
-请在干净的 One Code 工作区运行。脚本自动同步没有本地修改的子模块，构建核心和 13 个语言包，核对架构及版本，在临时目录验证安装、运行中的服务升级、重新连接、共享工程回收与 JS/TS 未保存编辑。全程通过协议测试，不打开编辑器。退出后保留构建缓存，原有插件和服务不受影响。成功时最后一行显示 `PASS darwin-arm64`、版本和两个提交号。Linux x86-64 也能运行同一套检查。
+请在干净的 One Code 工作区运行。脚本自动同步没有本地修改的子模块，构建 Client、Server 和可选的独立语言包，核对架构及版本，检查外部安装路径和两个会话共用同一进程时的 Kotlin 跳转，在临时目录验证安装、运行中的服务升级、重新连接、共享工程回收与 JS/TS 未保存编辑。全程通过协议测试，不打开编辑器。退出后保留构建缓存，原有插件和服务不受影响。成功时最后一行显示 `PASS darwin-arm64`、版本和两个提交号。Linux x86-64 也能运行同一套检查。
 
 ## 安装 VS Code 扩展
 
 ```bash
 git clone -b dev https://github.com/polymorphicat/one-code.git
 cd one-code
-./install.sh
+./install.sh --with-server
 ```
-
-已在 `dev` 分支时，更新只需 `git pull --ff-only && ./install.sh`。脚本自动初始化或同步 `vendor/one-lsp` 到当前 One Code 固定的提交。发现本地修改、未跟踪的文件或没有分支等引用保护的本地提交时，脚本会暂停并提示如何保留改动。可以用 `git -C vendor/one-lsp status --short` 检查。
-
-源码安装需要 macOS 或 Linux、VS Code 1.82+、两个仓库的读取权限、Git、Go 1.26+、C 编译器、Node.js 22+、npm 和 unzip。Mac 可使用 Xcode Command Line Tools。使用 macOS 13+ 内测包时，解压后直接在含有 `install.sh` 的目录执行相同命令，无需编译。
 
 | 操作 | 安装内容 |
 | --- | --- |
-| `./install.sh` | 核心和 Go、Java、Kotlin 三个语言扩展 |
-| `./install.sh --all` | 核心和全部 13 个独立语言扩展 |
-| `./install.sh typescript javascript python rust` | 核心和指定的四种语言 |
-| `./install.sh --server-only` | 只更新共享服务，保留现有扩展 |
-| `./install.sh go` | 核心和 Go |
-| `./install.sh java kotlin` | 核心和 Java、Kotlin（含 KTS） |
-| `./install.sh kotlin` | 核心和 Kotlin（含 KTS） |
+| `./install.sh` 或 `./install.sh --client-only` | 只装含 13 种语言的 Client，沿用本机已有服务 |
+| `./install.sh --with-server` | 一次安装 Client、Server 两款扩展 |
+| `./install.sh --server-vsix` | 只安装 Server 扩展 |
+| `./install.sh --server-only` | 直接安装或更新共享程序，无需 VS Code |
+| `./install.sh --all` 或 `./install.sh go java kotlin` | 兼容模式，使用已有服务，安装模块化客户端和独立语言包 |
 
-指定语言只安装或更新所选包，不卸载或停用其他扩展。首次安装或从旧版迁移到 Core 0.16 后，请在各窗口运行一次 **Developer: Reload Window**。
+Client 沿用 `rivetcat.one-lsp`，支持原位升级。已有服务时直接安装 Client 即可。默认路径是 `~/.local/share/one-lsp/one-lsp`。若由其他渠道安装到别处，请在 VS Code 用户设置把 `one-lsp.serverPath` 设为程序的绝对路径。工作区设置不能指定要执行的程序。找不到服务时，安装后可以执行 **One LSP: 显示状态** 重试。
 
-Core 0.27 可通过语言扩展直接启用全部 13 种语言。已有用户设置 `one-lsp.typescriptNavigation` 和 `one-lsp.navigationLanguages` 仍然生效。若希望彻底停用某种语言，请同时检查用户设置和对应的扩展，再重载窗口。各语言的检查范围见 [One LSP 诊断说明](https://github.com/polymorphicat/one-lsp/blob/dev/docs/diagnostics.md)。
+Server 的 ID 是 `rivetcat.one-lsp-server`。首次打开受信任的工作区时，仅补装缺失的服务端。已有默认程序或指定了外部路径时跳过。升级 Server 扩展后，要替换默认程序需执行 **One LSP Server: 安装或更新** 并确认。卸载扩展会保留共享程序和缓存，其他客户端可继续使用。
+
+安装或修改配置后执行 **Developer: Reload Window**。13 语言客户端可通过用户设置 `one-lsp.bundledLanguages` 调整范围。为避免片段重复，可停用旧的独立语言包。模块化客户端沿用 `one-lsp.typescriptNavigation` 和 `one-lsp.navigationLanguages`。两种客户端 ID 相同，选择一种安装即可。各语言的检查范围见 [One LSP 诊断说明](https://github.com/polymorphicat/one-lsp/blob/dev/docs/diagnostics.md)。
+
+源码安装客户端需要 macOS 或 Linux、VS Code 1.82+、Git、Node.js 22+、npm 和 unzip。编译服务端另需 Go 1.26+ 和 C 编译器。Mac 可使用 Xcode Command Line Tools。脚本自动同步没有本地修改的 `vendor/one-lsp` 到固定版本。发现未提交内容或未受分支保护的本地提交时会暂停，可用 `git -C vendor/one-lsp status --short` 检查。
 
 本机源码安装时，有 Cargo 和 rustc 1.98+ 会默认内置 rust-analyzer。需要额外启用编译器借用检查时，用下面的命令安装或更新，保留对应工具链。这个选项在 Linux x64 验证过，macOS 待验证。
 
 ```sh
 rustup toolchain install 1.100.1 --profile minimal --component rust-src --component rustc-dev
-RUSTUP_TOOLCHAIN=1.100.1 ONE_LSP_RUSTC=1 ./install.sh
+RUSTUP_TOOLCHAIN=1.100.1 ONE_LSP_RUSTC=1 ./install.sh --server-only
 ```
 
-**后续只更新服务端**时，源码用户在 One Code 的 `dev` 分支执行以下命令。Mac 包用户只需在新版解压目录运行第二行。
+**后续只更新服务端**时，源码用户在 One Code 的 `dev` 分支执行以下命令。使用其他渠道安装服务时，建议继续通过原渠道更新。
 
 ```sh
 git pull --ff-only
@@ -65,7 +63,9 @@ git pull --ff-only
 
 脚本先自检再替换服务。正在使用的服务重启后，各 VS Code 窗口会自动重连，恢复未保存内容和文件监听。服务未启动时会在首次使用时拉起。`service status` 显示 PID、服务版本、工作区与快照连接数。PID 可与底栏核对。只读客户端使用独立的快照会话，不共享编辑器缓冲区、索引和 SQLite。详见[全局服务与更新](https://github.com/polymorphicat/one-lsp/tree/dev#全局服务与更新)。
 
-**从 0.12 升级**时请安装核心与需要的语言包。原 ID `rivetcat.one-lsp` 升级为共享核心。旧独立语法版 `rivetcat.one-code-kotlin` 原位升级到 Kotlin 语言包。如果以前为避免重复片段停用过它，在扩展面板重新启用即可。离线手动安装时，先通过 **Extensions: Install from VSIX...** 安装本机平台的 `one-lsp-<平台>-<架构>.vsix`，再安装需要的 `one-code-<语言>.vsix`。
+## 兼容的独立语言包
+
+需要逐个启用语言扩展时，可以使用上表中的兼容模式。
 
 | 语言扩展 | 文件和功能 |
 | --- | --- |

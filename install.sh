@@ -1,5 +1,5 @@
 #!/bin/bash
-# Install a shared One LSP core and the requested One Code languages.
+# Install the VS Code client. The server is a separate opt-in component.
 set -euo pipefail
 base="$(cd "$(dirname "$0")" && pwd)"
 # Keep the language list in this standalone script. Platform archives ship
@@ -42,21 +42,26 @@ resolve_languages() {
   echo "$selected"
 }
 
-server_only=false
+mode=modular
+# Preserve the original default selection when using a legacy offline archive.
+if [ "$#" = 0 ] && { [ -f "$base/scripts/package-vsix.sh" ] || [ -f "$base/one-lsp-client.vsix" ]; }; then
+  set -- --client-only
+fi
 if [ "${1:-}" = --list-languages ]; then
   # Shared validation for both packaging entry points. No platform checks or builds.
   shift
   resolve_languages "$@"
   exit
-elif [ "$#" = 1 ] && [ "$1" = --server-only ]; then
-  server_only=true
+elif [ "$#" = 1 ] && [[ "$1" =~ ^--(client-only|with-server|server-vsix|server-only)$ ]]; then
+  mode="$1"
   shift
 elif [ "$#" = 1 ] && { [ "$1" = --help ] || [ "$1" = -h ]; }; then
-  echo './install.sh [LANGUAGE ...] | --all | --server-only'
+  echo './install.sh [--client-only | --with-server | --server-vsix | --server-only | LANGUAGE ... | --all]'
   echo "$supported"
-  install_message 'Default packages are go java kotlin. --all installs all languages. --server-only updates just the server.' '默认安装 go java kotlin。--all 安装全部语言，--server-only 只更新服务。' \
-    'Por defecto se instalan go java kotlin. --all instala todos los lenguajes. --server-only actualiza solo el servidor.' 'Por padrão são instalados go java kotlin. --all instala todas as linguagens. --server-only atualiza apenas o servidor.' \
-    '既定では go java kotlin をインストールします。--all ですべての言語を追加し、--server-only でサーバーのみを更新します。' 'Standardmäßig werden go java kotlin installiert. --all installiert alle Sprachen. --server-only aktualisiert nur den Server.'
+  install_message 'Default: Client (13 languages). --with-server installs both extensions. --server-vsix installs only the Server extension.' '默认安装含 13 种语言的客户端。--with-server 安装两个扩展，--server-vsix 只安装服务端扩展。' \
+    'Por defecto se instala Client (13 lenguajes). --with-server instala ambas extensiones. --server-vsix instala únicamente Server.' 'Por padrão instala Client (13 linguagens). --with-server instala as duas extensões. --server-vsix instala apenas Server.' \
+    '既定では Client（13 言語）をインストールします。--with-server は両方の拡張機能、--server-vsix は Server のみをインストールします。' 'Standardmäßig wird Client (13 Sprachen) installiert. --with-server installiert beide Erweiterungen. --server-vsix installiert nur Server.'
+  echo '--server-only = standalone executable, no VS Code. LANGUAGE ... / --all = modular client and separate packs.'
   echo 'Kotlin + KTS, TypeScript + TSX, JavaScript + JSX, Scala + sbt'
   exit 0
 else
@@ -74,16 +79,15 @@ case "$(uname -s)-$(uname -m)" in
        'macOS または Linux の x64 または arm64 が必要です。' 'Erfordert macOS oder Linux auf x64 oder arm64.' >&2; exit 1 ;;
 esac
 if [ -f "$base/scripts/package-vsix.sh" ]; then
-  if $server_only; then
+  if [ "$mode" = --server-only ]; then
     exec "$base/scripts/package-vsix.sh" --server-only
   fi
-  tools=(go cc node npm unzip)
+  tools=(node npm unzip)
+  if [ "$mode" = --with-server ] || [ "$mode" = --server-vsix ]; then tools+=(go cc); fi
   if [ -e "$base/.git" ]; then tools+=(git); fi
   for tool in "${tools[@]}"; do
     if ! command -v "$tool" >/dev/null; then
-      install_message "Missing $tool. Requires Go 1.26+, cc, Node.js 22+, npm, unzip." "找不到 $tool。源码安装需要 Go 1.26+、C 编译器、Node.js 22+、npm 和 unzip。" \
-        "Falta $tool. Se requiere Go 1.26+, cc, Node.js 22+, npm, unzip." "Falta $tool. Requer Go 1.26+, cc, Node.js 22+, npm, unzip." \
-        "$tool がありません。Go 1.26+、cc、Node.js 22+、npm、unzip が必要です。" "$tool fehlt. Erforderlich sind Go 1.26+, cc, Node.js 22+, npm, unzip." >&2
+      install_message "Missing $tool." "找不到 $tool。" "Falta $tool." "Falta $tool." "$tool がありません。" "$tool fehlt." >&2
       exit 1
     fi
   done
@@ -96,12 +100,16 @@ if [ -f "$base/scripts/package-vsix.sh" ]; then
   packages="$(mktemp -d "${TMPDIR:-/tmp}/one-code-install.XXXXXXXX")"
   trap 'rm -rf -- "$packages"' EXIT
   # The shared packaging step also synchronizes a clean checkout to the gitlink.
-  "$base/scripts/package-vsix.sh" "$target" "$packages" "$@"
+  if [ "$mode" = modular ]; then
+    "$base/scripts/package-vsix.sh" "$target" "$packages" "$@"
+  else
+    "$base/scripts/package-vsix.sh" "$mode" "$target" "$packages"
+  fi
   installer="$base/vendor/one-lsp/scripts/install-vsix.sh"
 else
   packages="$base"
   installer="$base/install-vsix.sh"
-  if [ ! -f "$base/SHA256SUMS" ] || [ ! -f "$base/one-lsp-$target.vsix" ]; then
+  if [ ! -f "$base/SHA256SUMS" ] || [ ! -f "$installer" ]; then
     install_message "Use the source checkout or a complete $target package." "安装文件不完整或平台不符。请在源码仓库或解压后的本机平台安装包（$target）中运行脚本。" \
       "Usa el código fuente o el paquete completo para $target." "Use o código-fonte ou o pacote completo para $target." \
       "ソースコードか完全な $target パッケージを使用してください。" "Verwende den Quellcode oder das vollständige Paket für $target." >&2
@@ -124,8 +132,19 @@ else
     exit 1
   fi
 fi
-files=("$packages/one-lsp-$target.vsix")
-if $server_only; then exec "$installer" --server-only "${files[0]}"; fi
+core="$packages/one-lsp-$target.vsix"
+client="$packages/one-lsp-client.vsix"
+provider="$packages/one-lsp-server-$target.vsix"
+case "$mode" in
+  --server-only)
+    # Older archives carried the standalone runtime in the platform core.
+    if [ ! -f "$provider" ]; then provider="$core"; fi
+    files=("$provider") ;;
+  --with-server) files=("$provider" "$client") ;;
+  --server-vsix) files=("$provider") ;;
+  --client-only) files=("$client") ;;
+  modular) files=("$core") ;;
+esac
 for language in "$@"; do
   file="$packages/one-code-$language.vsix"
   if [ ! -f "$file" ]; then
@@ -136,4 +155,12 @@ for language in "$@"; do
   fi
   files+=("$file")
 done
+for file in "${files[@]}"; do
+  if [ ! -f "$file" ]; then echo "Missing $file" >&2; exit 1; fi
+  if [ "$packages" = "$base" ] && ! awk -v file="${file##*/}" '$2 == file || $2 == "*" file { found=1 } END {exit !found}' "$base/SHA256SUMS"; then
+    echo "Missing checksum for ${file##*/}" >&2
+    exit 1
+  fi
+done
+if [ "$mode" = --server-only ]; then exec "$installer" --server-only "$provider"; fi
 "$installer" "${files[@]}"
