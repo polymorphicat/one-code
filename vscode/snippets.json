@@ -1,0 +1,8 @@
+{
+  "Main function": { "prefix": "kmain", "body": ["fun main() {", "\t$0", "}"] },
+  "Data class": { "prefix": "kdata", "body": "data class ${1:Item}(val ${2:id}: ${3:String})" },
+  "When expression": {
+    "prefix": "kwhen",
+    "body": ["when (${1:value}) {", "\t${2:case} -> ${3:result}", "\telse -> $0", "}"]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "Define a C entry point": {
+    "prefix": "cmain",
+    "body": [
+      "int main(void) {",
+      "\t$0",
+      "\treturn 0;",
+      "}"
+    ],
+    "description": "Define a C entry point"
+  },
+  "Guard a header": {
+    "prefix": "cguard",
+    "body": [
+      "#ifndef ${1:HEADER_H}",
+      "#define $1",
+      "",
+      "$0",
+      "",
+      "#endif /* $1 */"
+    ],
+    "description": "Guard a header"
+  }
+}

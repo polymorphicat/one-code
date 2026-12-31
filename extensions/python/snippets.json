@@ -1,0 +1,22 @@
+{
+  "Define a function": {
+    "prefix": "pydef",
+    "body": [
+      "def ${1:name}(${2}):",
+      "\t${0:pass}"
+    ],
+    "description": "Define a function"
+  },
+  "Create a module entry point": {
+    "prefix": "pymain",
+    "body": [
+      "def main():",
+      "\t${0:pass}",
+      "",
+      "",
+      "if __name__ == \"__main__\":",
+      "\tmain()"
+    ],
+    "description": "Create a module entry point"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "one-code-go",
+  "publisher": "rivetcat",
+  "version": "0.27.1",
+  "displayName": "One Code · Go",
+  "description": "Go snippets and One LSP navigation for Go workspaces.",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/polymorphicat/one-code.git",
+    "directory": "extensions/go"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "rivetcat.one-lsp"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "license": "MIT",
+  "contributes": {
+    "snippets": [
+      {
+        "language": "go",
+        "path": "./snippets.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "Open a namespace": {
+    "prefix": "cppns",
+    "body": [
+      "namespace ${1:name} {",
+      "\t$0",
+      "} // namespace $1"
+    ],
+    "description": "Open a namespace"
+  },
+  "Define a function template": {
+    "prefix": "cpptpl",
+    "body": [
+      "template <typename ${1:T}>",
+      "$1 ${2:name}(const $1& ${3:value}) {",
+      "\treturn ${0:$3};",
+      "}"
+    ],
+    "description": "Define a function template"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "Go function": {
+    "prefix": "gofunc",
+    "body": ["func ${1:name}(${2}) ${3:error} {", "\t${0:return nil}", "}"],
+    "description": "Declare a Go function"
+  },
+  "Return Go error": {
+    "prefix": "goerr",
+    "body": ["if ${1:err} != nil {", "\treturn ${2:$1}", "}", "$0"],
+    "description": "Return a non-nil error"
+  }
+}

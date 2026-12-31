@@ -1,0 +1,50 @@
+{
+  "name": "one-code-kotlin",
+  "publisher": "rivetcat",
+  "displayName": "One Code · Kotlin",
+  "description": "Kotlin and Gradle Kotlin DSL syntax highlighting, editing pairs, folding and snippets.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/polymorphicat/one-code.git",
+    "directory": "vscode"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "kotlin",
+        "extensions": [
+          ".kt",
+          ".kts",
+          ".gradle.kts"
+        ],
+        "aliases": [
+          "Kotlin",
+          "kotlin"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "kotlin",
+        "scopeName": "source.kotlin",
+        "path": "./syntaxes/kotlin.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "kotlin",
+        "path": "./snippets.json"
+      }
+    ]
+  }
+}

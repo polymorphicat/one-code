@@ -1,0 +1,20 @@
+{
+  "Export a function": {
+    "prefix": "jsfunc",
+    "body": [
+      "export function ${1:name}(${2}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Export a function"
+  },
+  "Export an async function": {
+    "prefix": "jsasync",
+    "body": [
+      "export async function ${1:name}(${2}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Export an async function"
+  }
+}

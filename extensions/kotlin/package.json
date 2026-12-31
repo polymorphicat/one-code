@@ -1,0 +1,61 @@
+{
+  "name": "one-code-kotlin",
+  "publisher": "rivetcat",
+  "version": "0.27.1",
+  "license": "MIT",
+  "displayName": "One Code · Kotlin",
+  "description": "Kotlin, Kotlin scripts and Gradle Kotlin DSL syntax, snippets and One LSP navigation.",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/polymorphicat/one-code.git",
+    "directory": "extensions/kotlin"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "rivetcat.one-lsp"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "kotlin",
+        "extensions": [
+          ".kt",
+          ".kts",
+          ".gradle.kts"
+        ],
+        "aliases": [
+          "Kotlin",
+          "kotlin"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "kotlin",
+        "scopeName": "source.kotlin",
+        "path": "./syntaxes/kotlin.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "kotlin",
+        "path": "./snippets.json"
+      }
+    ]
+  }
+}

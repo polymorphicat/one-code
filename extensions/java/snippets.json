@@ -1,0 +1,12 @@
+{
+  "Java entry point": {
+    "prefix": "jmain",
+    "body": ["public static void main(String[] args) {", "\t$0", "}"],
+    "description": "Declare a Java main method"
+  },
+  "Java method": {
+    "prefix": "jmethod",
+    "body": ["${1:public} ${2:void} ${3:name}(${4}) {", "\t$0", "}"],
+    "description": "Declare a Java method"
+  }
+}

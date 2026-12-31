@@ -1,0 +1,18 @@
+{
+  "Define a Scala method": {
+    "prefix": "scdef",
+    "body": [
+      "def ${1:name}(${2}): ${3:Unit} = {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Define a Scala method"
+  },
+  "Declare a Scala case class": {
+    "prefix": "scclass",
+    "body": [
+      "case class ${1:Name}(${2:value}: ${3:String})$0"
+    ],
+    "description": "Declare a Scala case class"
+  }
+}

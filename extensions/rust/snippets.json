@@ -1,0 +1,21 @@
+{
+  "Define a Rust function": {
+    "prefix": "rsfn",
+    "body": [
+      "fn ${1:name}(${2}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Define a Rust function"
+  },
+  "Create a Rust test": {
+    "prefix": "rstest",
+    "body": [
+      "#[test]",
+      "fn ${1:test_name}() {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Create a Rust test"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "Define a shell function": {
+    "prefix": "shfunc",
+    "body": [
+      "${1:name}() {",
+      "\t${0::}",
+      "}"
+    ],
+    "description": "Define a shell function"
+  },
+  "Test a command exit status": {
+    "prefix": "shif",
+    "body": [
+      "if ${1:command}; then",
+      "\t${0::}",
+      "fi"
+    ],
+    "description": "Test a command exit status"
+  }
+}

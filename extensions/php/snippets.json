@@ -1,0 +1,22 @@
+{
+  "Define a PHP function": {
+    "prefix": "phpfunc",
+    "body": [
+      "function ${1:name}(${2})",
+      "{",
+      "\t$0",
+      "}"
+    ],
+    "description": "Define a PHP function"
+  },
+  "Declare a PHP class": {
+    "prefix": "phpclass",
+    "body": [
+      "class ${1:Name}",
+      "{",
+      "\t$0",
+      "}"
+    ],
+    "description": "Declare a PHP class"
+  }
+}

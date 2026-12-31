@@ -1,0 +1,4 @@
+[submodule "vendor/one-lsp"]
+	path = vendor/one-lsp
+	url = ../one-lsp.git
+	branch = dev

@@ -1,0 +1,41 @@
+{
+  "name": "@rivetcat/one-code",
+  "version": "0.3.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist",
+    "THIRD_PARTY_NOTICES.txt",
+    "vscode/syntaxes",
+    "vscode/package.json",
+    "vscode/snippets.json",
+    "vscode/language-configuration.json"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "notices": "node scripts/web-notices.mjs",
+    "test": "npm run build && node scripts/web-notices.mjs --check && node --test test/*.mjs",
+    "vsix": "bash scripts/package-vsix.sh",
+    "prepack": "npm run build",
+    "vsix:syntax": "cd vscode && vsce package --no-dependencies --allow-missing-repository --out ../one-code-kotlin-syntax.vsix",
+    "test:host": "bash scripts/test-vscode.sh",
+    "vsix:languages": "bash scripts/package-languages.sh ."
+  },
+  "dependencies": {
+    "@shikijs/engine-javascript": "4.6.1",
+    "@shikijs/vscode-textmate": "10.1.0"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "3.6.2",
+    "typescript": "7.0.2",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.4.1"
+  }
+}

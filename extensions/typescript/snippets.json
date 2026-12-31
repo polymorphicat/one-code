@@ -1,0 +1,21 @@
+{
+  "Export a typed function": {
+    "prefix": "tsfunc",
+    "body": [
+      "export function ${1:name}(${2:value}: ${3:string}): ${4:void} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Export a typed function"
+  },
+  "Export an interface": {
+    "prefix": "tsiface",
+    "body": [
+      "export interface ${1:Props} {",
+      "\t${2:name}: ${3:string};",
+      "\t$0",
+      "}"
+    ],
+    "description": "Export an interface"
+  }
+}
