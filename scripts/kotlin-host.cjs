@@ -38,7 +38,7 @@ exports.run = async () => {
     return doc.positionAt(i);
   };
   const main = await show('main/kotlin/demo/Main.kt');
-  const host = vscode.extensions.getExtension('rivetcat.one-lsp');
+  const host = vscode.extensions.getExtension('polymorphicat.one-lsp');
   await host.activate();
   assert.equal(main.languageId, 'kotlin');
   await checkKotlin(main, host);

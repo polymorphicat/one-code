@@ -1,6 +1,6 @@
 {
   "name": "one-code-kotlin",
-  "publisher": "rivetcat",
+  "publisher": "polymorphicat",
   "displayName": "One Code · Kotlin",
   "description": "Kotlin and Gradle Kotlin DSL syntax highlighting, editing pairs, folding and snippets.",
   "version": "0.1.0",

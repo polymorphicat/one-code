@@ -60,10 +60,10 @@ test('install follows the gitlink without overwriting local work', t => {
     git(cwd, 'init', '-q', '-b', 'dev')
   }
   // Exercise the real installer and git submodule commands. Stub only the builds and editor.
-  script(join(remote, 'scripts/package-vsix.sh'), 'cd "$(dirname "$0")/.."\nif [ "$1" = --server ]; then shift; fi\nmkdir -p extension/bin\ngit rev-parse HEAD > extension/bin/one-lsp.commit\nzip -q "$2" extension/bin/one-lsp.commit')
+  script(join(app, 'scripts/package-extension.sh'), 'cd "$(dirname "$0")/.."\nmkdir -p extension/bin\ngit -C vendor/one-lsp rev-parse HEAD > extension/bin/one-lsp.commit\nzip -q "$3" extension/bin/one-lsp.commit')
   script(join(remote, 'install.sh'), 'test "$1" = --server-only && echo server-updated')
-  script(join(remote, 'scripts/install-vsix.sh'), 'echo installed; for file in "$@"; do basename "$file"; done')
-  writeFileSync(join(remote, '.gitignore'), '/extension/\n')
+  script(join(app, 'scripts/install-vsix.sh'), 'echo installed; for file in "$@"; do basename "$file"; done')
+  writeFileSync(join(app, '.gitignore'), '/extension/\n')
   git(remote, 'add', '.')
   git(remote, 'commit', '-qm', 'first')
   const first = git(remote, 'rev-parse', 'HEAD')

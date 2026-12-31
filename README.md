@@ -2,7 +2,7 @@
 
 [中文指南](README.zh-CN.md) · [One LSP server](https://github.com/polymorphicat/one-lsp/tree/dev) · [Language comparisons](https://github.com/polymorphicat/one-lsp/blob/dev/docs/language-features.md) · [Report a problem](https://github.com/polymorphicat/one-code/issues/new/choose)
 
-Use [One LSP Client](https://github.com/polymorphicat/one-lsp/tree/dev/vscode) for 13 languages in VS Code. Install the optional [One LSP Server](https://github.com/polymorphicat/one-lsp/tree/dev/vscode-server) extension if you need the local executable. Trusted windows can share saved-file indexes while keeping unsaved edits separate. The service exits 30 seconds after the last workspace or read-only snapshot disconnects and starts again on demand.
+Use [One LSP Client](vscode-client) for 13 languages in VS Code. Install the optional [One LSP Server](vscode-server) extension if you need the local executable. Trusted windows can share saved-file indexes while keeping unsaved edits separate. The service exits 30 seconds after the last workspace or read-only snapshot disconnects and starts again on demand.
 
 **Developer preview · Client 0.27.3 · Server 0.27.2 · macOS and Linux**
 
@@ -32,9 +32,9 @@ cd one-code
 | `./install.sh --server-only` | Install or update the standalone executable without VS Code |
 | `./install.sh --all` or `./install.sh go java kotlin` | Modular client with separate language packs, using an existing server |
 
-Client keeps the old `rivetcat.one-lsp` ID. It never installs or replaces a server. It uses `~/.local/share/one-lsp/one-lsp` by default. For another location, set `one-lsp.serverPath` to an absolute path in VS Code user settings. Project settings cannot choose this executable. To retry a missing server, run **One LSP: Show Status**.
+Client uses the ID `polymorphicat.one-lsp`. If you installed a previous publisher’s version, disable or uninstall those extensions before enabling these copies. You can keep the existing standalone server. It never installs or replaces a server. It uses `~/.local/share/one-lsp/one-lsp` by default. For another location, set `one-lsp.serverPath` to an absolute path in VS Code user settings. Project settings cannot choose this executable. To retry a missing server, run **One LSP: Show Status**.
 
-The optional Server extension (`rivetcat.one-lsp-server`) installs a missing executable on first trusted activation. It skips provisioning if you already have a default installation or configured a custom path. A Server VSIX update leaves the installed executable alone until you confirm **One LSP Server: Install or Update**. Update externally managed installations through their own channel.
+The optional Server extension (`polymorphicat.one-lsp-server`) installs a missing executable on first trusted activation. It skips provisioning if you already have a default installation or configured a custom path. A Server VSIX update leaves the installed executable alone until you confirm **One LSP Server: Install or Update**. Update externally managed installations through their own channel.
 
 Use `one-lsp.bundledLanguages` to narrow the default client to specific languages. Disable older One Code packs to avoid duplicate snippets. The modular client instead uses separately installed language packs. The two client variants share an extension ID, so choose one.
 
@@ -61,7 +61,7 @@ git pull --ff-only
 "$HOME/.local/share/one-lsp/one-lsp" service status
 ```
 
-Use the same language selection as your original install when updating just those packages. The installer follows the [pinned server commit](vendor/one-lsp). It stops if synchronizing would discard local work. Reload each window after extension changes. A compatible shared client reconnects after a server upgrade. [How sessions and versions work](https://github.com/polymorphicat/one-lsp/blob/dev/docs/sessions.md).
+Use the same language selection as your original install when updating just those packages. Both extensions and the language packs are built in this repository. The [pinned One LSP submodule](vendor/one-lsp) provides the server executable, its installer and the protocol tests. It stops if synchronizing would discard local work. Reload each window after extension changes. A compatible shared client reconnects after a server upgrade. [How sessions and versions work](https://github.com/polymorphicat/one-lsp/blob/dev/docs/sessions.md).
 
 To remove the integration, uninstall Client, Server and any One Code language packs in VS Code. This leaves the shared executable and its cache available to other applications. Close clients that may reconnect, then run `"$HOME/.local/share/one-lsp/one-lsp" service stop`. Inspect the installation and [cache directories](https://github.com/polymorphicat/one-lsp/blob/dev/docs/index-cache.md) before deleting anything. Other clients may still depend on them.
 

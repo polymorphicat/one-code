@@ -16,13 +16,13 @@ exports.run = async () => {
   const running = async () => (await vscode.commands.getCommands()).includes('one-lsp.openRPC');
   for (const [id, name, snippet] of files.sort(([a],[b]) => Number(a === current) - Number(b === current))) {
     const enabled = id === current;
-    assert.equal(!!vscode.extensions.getExtension('rivetcat.one-code-' + id), enabled, id);
+    assert.equal(!!vscode.extensions.getExtension('polymorphicat.one-code-' + id), enabled, id);
     const uri = vscode.Uri.joinPath(root, name);
     const doc = await vscode.workspace.openTextDocument(uri);
     await vscode.window.showTextDocument(doc);
     if (enabled) {
       for (let i = 0; !(await running()) && i < 100; i++) await delay(100);
-      await vscode.extensions.getExtension('rivetcat.one-lsp').activate();
+      await vscode.extensions.getExtension('polymorphicat.one-lsp').activate();
     }
     assert.equal(await running(), enabled, name + ' triggered the wrong server state');
     const pos = doc.positionAt(doc.getText().lastIndexOf('greet()'));

@@ -1,6 +1,6 @@
 {
   "name": "one-code-kotlin",
-  "publisher": "rivetcat",
+  "publisher": "polymorphicat",
   "version": "0.27.2",
   "license": "MIT",
   "displayName": "One Code · Kotlin",
@@ -21,7 +21,7 @@
     "workspace"
   ],
   "extensionDependencies": [
-    "rivetcat.one-lsp"
+    "polymorphicat.one-lsp"
   ],
   "capabilities": {
     "untrustedWorkspaces": {

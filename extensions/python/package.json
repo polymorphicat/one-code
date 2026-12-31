@@ -1,6 +1,6 @@
 {
   "name": "one-code-python",
-  "publisher": "rivetcat",
+  "publisher": "polymorphicat",
   "version": "0.27.2",
   "displayName": "One Code · Python",
   "description": "Python snippets and navigation with the shared One LSP service.",
@@ -20,7 +20,7 @@
     "workspace"
   ],
   "extensionDependencies": [
-    "rivetcat.one-lsp"
+    "polymorphicat.one-lsp"
   ],
   "capabilities": {
     "untrustedWorkspaces": {

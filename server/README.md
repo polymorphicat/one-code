@@ -1,8 +1,8 @@
 # One Code 服务端
 
-Node 24 ESM 独立包 `@rivetcat/one-code-server`。宿主在自己的进程里装配控制器、只读接口与可选的[本地 Git 合入](#本地-git-合入)。导入时不启动服务、不打开数据库。Git 命令按需短暂运行。Web 包和 13 个 VS Code 语言扩展独立构建。
+Node 24 ESM 独立包 `@polymorphicat/one-code-server`。宿主在自己的进程里装配控制器、只读接口与可选的[本地 Git 合入](#本地-git-合入)。导入时不启动服务、不打开数据库。Git 命令按需短暂运行。Web 包和 13 个 VS Code 语言扩展独立构建。
 
-[资源接口](src/resource-port.ts) 由宿主实现。应用可以从 `@rivetcat/one-code-server/resource-port` 导入 TypeScript 类型。示例中的 `db.resources` 代表宿主提供的工厂，负责按主体和工作区创建授权范围内的接口。
+[资源接口](src/resource-port.ts) 由宿主实现。应用可以从 `@polymorphicat/one-code-server/resource-port` 导入 TypeScript 类型。示例中的 `db.resources` 代表宿主提供的工厂，负责按主体和工作区创建授权范围内的接口。
 
 ## 在可信宿主中装配
 
@@ -10,7 +10,7 @@ Node 24 ESM 独立包 `@rivetcat/one-code-server`。宿主在自己的进程里�
 
 ```ts
 import { randomUUID } from 'node:crypto'
-import { createControllers, createReader, createRepositoryReader } from '@rivetcat/one-code-server'
+import { createControllers, createReader, createRepositoryReader } from '@polymorphicat/one-code-server'
 
 // db、scope、codeActor、viewer、权限函数和生命周期由可信宿主提供
 const instanceId = randomUUID()
@@ -67,14 +67,14 @@ const fork = {
 
 ## 三方合并预览
 
-从 `@rivetcat/one-code-server` 0.2.0 起可选启用只读三方预览。现有 `Diff` 的 `three-dot` 继续提供作者改动。新增资源 `MergePreview` 引用这个 Diff 的 UID，拥有独立的声明、状态、租约和历史结果。旧宿主不传 `mergePreviews` 即可保持原行为。存储层 沿用 0.2.0 的通用端口。Native 可在同一后端进程中装配，Cloud 需要为每个执行者提供独立实例 ID、同一权威资源服务和可核验的 Git 来源。
+从 `@polymorphicat/one-code-server` 0.2.0 起可选启用只读三方预览。现有 `Diff` 的 `three-dot` 继续提供作者改动。新增资源 `MergePreview` 引用这个 Diff 的 UID，拥有独立的声明、状态、租约和历史结果。旧宿主不传 `mergePreviews` 即可保持原行为。存储层 沿用 0.2.0 的通用端口。Native 可在同一后端进程中装配，Cloud 需要为每个执行者提供独立实例 ID、同一权威资源服务和可核验的 Git 来源。
 
 ### 声明、观察和读取
 
 宿主为 `MergePreview` 分别创建 owner、controller 和 reader。按已授权的 UID 或同一可见域划分端口。控制器还要能观察引用的 Diff、读取材料并解析两侧仓库。下面的 `controllerOptions` 是上文仓库与 Diff 控制器的参数，在同一处启动一次控制器。
 
 ```ts
-import { createControllers, createMergePreviewReader } from '@rivetcat/one-code-server'
+import { createControllers, createMergePreviewReader } from '@polymorphicat/one-code-server'
 
 const kind = 'MergePreview'
 const owner = db.resources(reviewer, scope, { kind, role: 'owner', authorize: declarePreview })
@@ -126,7 +126,7 @@ Git 需要支持 `merge-tree --write-tree --messages -z --merge-base=<B>`。使�
 从服务端 0.3.0 起，可信宿主可单独创建执行器。只在用户明确请求合入时调用。创建预览、批准 MR、控制器扫描和读取回执均不触发合入。操作只影响已授权的本机 Git，不推送到远端。
 
 ```ts
-import { createLocalMergeExecutor } from '@rivetcat/one-code-server'
+import { createLocalMergeExecutor } from '@polymorphicat/one-code-server'
 
 // 宿主从持久化评审记录中取得绑定、候选、业务版本及操作键。
 const operation = {

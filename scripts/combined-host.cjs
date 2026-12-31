@@ -13,7 +13,7 @@ exports.run = async () => {
     ['Script.kts', 'kotlin', ['kdata', 'kmain', 'kwhen']],
     ['build.gradle.kts', 'kotlin', ['kdata', 'kmain', 'kwhen']],
   ];
-  const ext = vscode.extensions.getExtension('rivetcat.one-lsp');
+  const ext = vscode.extensions.getExtension('polymorphicat.one-lsp');
   assert(ext);
   for (const id of ['golang.go', 'redhat.java']) {
     assert(!vscode.extensions.getExtension(id), 'Use an isolated profile without ' + id);

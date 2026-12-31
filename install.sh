@@ -105,7 +105,7 @@ if [ -f "$base/scripts/package-vsix.sh" ]; then
   else
     "$base/scripts/package-vsix.sh" "$mode" "$target" "$packages"
   fi
-  installer="$base/vendor/one-lsp/scripts/install-vsix.sh"
+  installer="$base/scripts/install-vsix.sh"
 else
   packages="$base"
   installer="$base/install-vsix.sh"

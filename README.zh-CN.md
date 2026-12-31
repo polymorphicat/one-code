@@ -4,7 +4,7 @@
 
 **开发预览版 · Client 0.27.3 · Server 0.27.2** 的命令、设置、状态栏和进度提示跟随每个 VS Code 窗口的显示语言。通过 **配置显示语言** 切换中文、英语、西班牙语、葡萄牙语、日语或德语。未支持的语言回退到英语。
 
-One Code 提供 Web 代码视图和 VS Code 的 13 种语言资源。[One LSP Client](https://github.com/polymorphicat/one-lsp/tree/dev/vscode) 负责编辑器接入、命令和状态栏。[One LSP Server](https://github.com/polymorphicat/one-lsp/tree/dev/vscode-server) 是可选的服务端扩展。macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。最后一个工作区或只读快照断开 30 秒后，服务自动退出，下次使用时按需启动。
+One Code 提供 Web 代码视图和 VS Code 的 13 种语言资源。[One LSP Client](vscode-client) 负责编辑器接入、命令和状态栏。[One LSP Server](vscode-server) 是可选的服务端扩展。macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。最后一个工作区或只读快照断开 30 秒后，服务自动退出，下次使用时按需启动。
 
 [One Code 服务端模块](server/README.md) 独立构建，供 Node 24 宿主注入 存储接口，读取本机 Git、持续更新 Diff 并按固定版本读取历史材料。Web 与 VS Code 扩展无需安装该模块。
 
@@ -38,9 +38,9 @@ cd one-code
 | `./install.sh --server-only` | 直接安装或更新共享程序，无需 VS Code |
 | `./install.sh --all` 或 `./install.sh go java kotlin` | 兼容模式，使用已有服务，安装模块化客户端和独立语言包 |
 
-Client 沿用 `rivetcat.one-lsp`，支持原位升级。已有服务时直接安装 Client 即可。默认路径是 `~/.local/share/one-lsp/one-lsp`。若由其他渠道安装到别处，请在 VS Code 用户设置把 `one-lsp.serverPath` 设为程序的绝对路径。工作区设置不能指定要执行的程序。找不到服务时，安装后可以执行 **One LSP: 显示状态** 重试。
+Client 的 ID 是 `polymorphicat.one-lsp`。不同发布者的扩展会分别安装，切换时请停用或卸载旧发布者的扩展。已有服务时直接安装 Client 即可。默认路径是 `~/.local/share/one-lsp/one-lsp`。若由其他渠道安装到别处，请在 VS Code 用户设置把 `one-lsp.serverPath` 设为程序的绝对路径。工作区设置不能指定要执行的程序。找不到服务时，安装后可以执行 **One LSP: 显示状态** 重试。
 
-Server 的 ID 是 `rivetcat.one-lsp-server`。首次打开受信任的工作区时，仅补装缺失的服务端。已有默认程序或指定了外部路径时跳过。升级 Server 扩展后，要替换默认程序需执行 **One LSP Server: 安装或更新** 并确认。卸载扩展会保留共享程序和缓存，其他客户端可继续使用。
+Server 的 ID 是 `polymorphicat.one-lsp-server`。首次打开受信任的工作区时，仅补装缺失的服务端。已有默认程序或指定了外部路径时跳过。升级 Server 扩展后，要替换默认程序需执行 **One LSP Server: 安装或更新** 并确认。卸载扩展会保留共享程序和缓存，其他客户端可继续使用。
 
 安装或修改配置后执行 **Developer: Reload Window**。13 语言客户端可通过用户设置 `one-lsp.bundledLanguages` 调整范围。为避免片段重复，可停用旧的独立语言包。模块化客户端沿用 `one-lsp.typescriptNavigation` 和 `one-lsp.navigationLanguages`。两种客户端 ID 相同，选择一种安装即可。各语言的检查范围见 [One LSP 诊断说明](https://github.com/polymorphicat/one-lsp/blob/dev/docs/diagnostics.md)。
 
@@ -69,19 +69,19 @@ git pull --ff-only
 
 | 语言扩展 | 文件和功能 |
 | --- | --- |
-| [`rivetcat.one-code-go`](extensions/go) | `.go`，内置 Go 高亮，`gofunc`、`goerr`，接口实现和调用层次 |
-| [`rivetcat.one-code-java`](extensions/java) | `.java`，内置 Java 高亮，`jmain`、`jmethod`，Spring 和 JAR 导航 |
-| [`rivetcat.one-code-kotlin`](extensions/kotlin) | `.kt`、`.kts`、`.gradle.kts`，Kotlin 高亮、片段、Gradle 版本目录补全和跳转 |
-| [`rivetcat.one-code-typescript`](extensions/typescript) | TypeScript、TSX、MTS 和 CTS |
-| [`rivetcat.one-code-javascript`](extensions/javascript) | JavaScript、JSX、MJS 和 CJS |
-| [`rivetcat.one-code-python`](extensions/python) | Python 源码和类型存根 |
-| [`rivetcat.one-code-c`](extensions/c) | C 和共享头文件 |
-| [`rivetcat.one-code-cpp`](extensions/cpp) | C++ 源码和头文件，包括 .h |
-| [`rivetcat.one-code-csharp`](extensions/csharp) | C# |
-| [`rivetcat.one-code-rust`](extensions/rust) | Rust，Cargo.toml 和 Cargo.lock 作为项目输入同步 |
-| [`rivetcat.one-code-php`](extensions/php) | PHP |
-| [`rivetcat.one-code-shellscript`](extensions/shellscript) | Shell，.sh 和 .bash |
-| [`rivetcat.one-code-scala`](extensions/scala) | Scala 和 sbt，含基础高亮 |
+| [`polymorphicat.one-code-go`](extensions/go) | `.go`，内置 Go 高亮，`gofunc`、`goerr`，接口实现和调用层次 |
+| [`polymorphicat.one-code-java`](extensions/java) | `.java`，内置 Java 高亮，`jmain`、`jmethod`，Spring 和 JAR 导航 |
+| [`polymorphicat.one-code-kotlin`](extensions/kotlin) | `.kt`、`.kts`、`.gradle.kts`，Kotlin 高亮、片段、Gradle 版本目录补全和跳转 |
+| [`polymorphicat.one-code-typescript`](extensions/typescript) | TypeScript、TSX、MTS 和 CTS |
+| [`polymorphicat.one-code-javascript`](extensions/javascript) | JavaScript、JSX、MJS 和 CJS |
+| [`polymorphicat.one-code-python`](extensions/python) | Python 源码和类型存根 |
+| [`polymorphicat.one-code-c`](extensions/c) | C 和共享头文件 |
+| [`polymorphicat.one-code-cpp`](extensions/cpp) | C++ 源码和头文件，包括 .h |
+| [`polymorphicat.one-code-csharp`](extensions/csharp) | C# |
+| [`polymorphicat.one-code-rust`](extensions/rust) | Rust，Cargo.toml 和 Cargo.lock 作为项目输入同步 |
+| [`polymorphicat.one-code-php`](extensions/php) | PHP |
+| [`polymorphicat.one-code-shellscript`](extensions/shellscript) | Shell，.sh 和 .bash |
+| [`polymorphicat.one-code-scala`](extensions/scala) | Scala 和 sbt，含基础高亮 |
 
 在受信任的工作区对函数声明或引用按 **F2**，输入新名称，用 **Shift+Enter** 预览修改。同步编辑由 VS Code 应用。打开多个语言包仍然只连接一个服务。生成代码、动态调用和复杂重载的覆盖有限，见[逐语言实测与限制](https://github.com/polymorphicat/one-lsp/blob/dev/docs/language-features.md)。
 
@@ -104,12 +104,14 @@ npm ci --ignore-scripts
 npm test
 npm run vsix:languages           # language packs only, no Go build
 npm run vsix:languages -- java   # a single portable language VSIX
-npm run vsix                     # current platform core plus Go, Java and Kotlin
+npm run vsix -- --client-only    # 13-language client
+npm run vsix -- --with-server    # separate Client and Server VSIXs
+npm run vsix                     # modular client plus Go, Java and Kotlin
 npm run vsix -- --all            # core plus all 13 language packs
 npm run test:host                # isolated VS Code 1.108 integration tests
 ```
 
-The core is a Git submodule pinned at [vendor/one-lsp](vendor/one-lsp). The build checks its revision and calls its own packaging script. Update the gitlink only after reviewing a new server commit. To develop the core, follow [its instructions](https://github.com/polymorphicat/one-lsp/tree/dev/vscode). No core executable or language client library is bundled inside the language packs.
+The [Client](vscode-client), [Server installer extension](vscode-server) and all VSIX packaging scripts live here. The [One LSP submodule](vendor/one-lsp) provides the native service, standalone installer and protocol fixtures. The build checks its revision. Update the gitlink only after reviewing a new server commit. No core executable or language client library is bundled inside the language packs.
 
 To check third-party Kotlin imports too, run `one-lsp sync-sources vendor/one-lsp/examples` once with the pinned server and then `ONE_LSP_TEST_SOURCES=1 npm run test:host`. The first command downloads public dependencies and source JARs. The tests use the local cache.
 
@@ -119,7 +121,7 @@ The host tests use the local `code` CLI (override with `CODE_CLI`) and VS Code e
 
 ## Web
 
-Run `npm pack` to create the local package. Use `isKotlin(path)` and `tokenizeKotlin(text)` from `@rivetcat/one-code`. Each line contains ordered tokens with a TextMate scope and zero-based UTF-16 offsets [start, end). Extract the original text with slice and render it as text. No HTML is produced. Tokenize each revision separately before applying a diff. Use a worker for large inputs.
+Run `npm pack` to create the local package. Use `isKotlin(path)` and `tokenizeKotlin(text)` from `@polymorphicat/one-code`. Each line contains ordered tokens with a TextMate scope and zero-based UTF-16 offsets [start, end). Extract the original text with slice and render it as text. No HTML is produced. Tokenize each revision separately before applying a diff. Use a worker for large inputs.
 
 The grammar lives in [vscode/syntaxes](vscode/syntaxes). Local tests compare JS and VS Code Oniguruma output on the same samples. Build only locally. No automated publishing or remote workflows.
 

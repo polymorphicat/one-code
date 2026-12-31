@@ -21,7 +21,7 @@ cleanup() {
 trap cleanup EXIT
 export HOME="$test_home" ONE_CODE_TEST_HOME="$test_home"
 export ONE_CODE_TEST_CORE="$VSIX_DIR/one-lsp-server-$target.vsix"
-"$base/vendor/one-lsp/scripts/install-vsix.sh" --server-only "$ONE_CODE_TEST_CORE"
+"$base/scripts/install-vsix.sh" --server-only "$ONE_CODE_TEST_CORE"
 mkdir -p "$tmp/probe"
 echo '{"name":"one-code-tests","version":"0.0.1","publisher":"local","engines":{"vscode":"^1.82.0"}}' > "$tmp/probe/package.json"
 for file in "one-lsp-$target" one-code-go one-code-java one-code-kotlin; do
@@ -52,7 +52,7 @@ for project in mixed rpc rpc-external core go java kotlin; do
       runner="$base/scripts/language-host.cjs"
       export ONE_CODE_TEST_LANGUAGE="$project"
       for id in go java kotlin; do
-        if [ "$id" != "$project" ]; then args+=(--disable-extension "rivetcat.one-code-$id"); fi
+        if [ "$id" != "$project" ]; then args+=(--disable-extension "polymorphicat.one-code-$id"); fi
       done ;;
   esac
   profile="$tmp/profile-$project"

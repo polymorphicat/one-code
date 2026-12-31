@@ -1,5 +1,5 @@
 {
-  "name": "@rivetcat/one-code",
+  "name": "@polymorphicat/one-code",
   "version": "0.3.0",
   "license": "MIT",
   "private": true,
@@ -21,7 +21,7 @@
   "scripts": {
     "build": "tsc",
     "notices": "node scripts/web-notices.mjs",
-    "test": "npm run build && node scripts/web-notices.mjs --check && node --test test/*.mjs",
+    "test": "npm run build && node scripts/web-notices.mjs --check && node --test test/*.mjs vscode-client/test/*.test.js",
     "vsix": "bash scripts/package-vsix.sh",
     "prepack": "npm run build",
     "vsix:syntax": "cd vscode && vsce package --no-dependencies --allow-missing-repository --out ../one-code-kotlin-syntax.vsix",

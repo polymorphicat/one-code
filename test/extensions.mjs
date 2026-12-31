@@ -24,6 +24,24 @@ const packages = {
   scala: ['scclass', 'scdef'],
 };
 
+test('the client, server extension and scoped packages share one publisher', () => {
+  const publisher = 'polymorphicat';
+  for (const [folder, name] of [['vscode-client', 'one-lsp'], ['vscode-server', 'one-lsp-server']]) {
+    const manifest = read(folder + '/package.json');
+    assert.equal(manifest.publisher, publisher);
+    assert.equal(manifest.name, name);
+    assert.equal(manifest.repository.directory, folder);
+    assert.equal(manifest.extensionDependencies, undefined);
+  }
+  for (const [folder, name] of [['', 'one-code'], ['server/', 'one-code-server']]) {
+    const id = '@' + publisher + '/' + name;
+    const lock = read(folder + 'package-lock.json');
+    assert.equal(read(folder + 'package.json').name, id);
+    assert.equal(lock.name, id);
+    assert.equal(lock.packages[''].name, id);
+  }
+});
+
 test('all language extension directories are covered', () => {
   const ids = readdirSync('extensions', { withFileTypes: true })
     .filter(item => item.isDirectory()).map(item => item.name);
@@ -43,8 +61,8 @@ for (const [id, prefixes] of Object.entries(packages)) {
       assert.ok(description.includes(manifest.displayName.split(' · ').at(-1)));
       assert.ok(description.includes('One LSP'));
     }
-    assert.equal(manifest.publisher + '.' + manifest.name, 'rivetcat.one-code-' + id);
-    assert.deepEqual(manifest.extensionDependencies, ['rivetcat.one-lsp']);
+    assert.equal(manifest.publisher + '.' + manifest.name, 'polymorphicat.one-code-' + id);
+    assert.deepEqual(manifest.extensionDependencies, ['polymorphicat.one-lsp']);
     for (const key of ['main', 'browser', 'scripts', 'activationEvents', 'dependencies']) {
       assert.equal(manifest[key], undefined, key);
     }
@@ -74,6 +92,9 @@ test('Kotlin and KTS use the pinned syntax package', () => {
   assert.deepEqual(manifest.contributes.languages[0].extensions, ['.kt', '.kts', '.gradle.kts']);
   assert(!syntax.extensionDependencies);
   const origin = read('extensions/kotlin/kotlin-source.json');
+  assert.equal(origin.package, read('package.json').name);
+  assert.equal(origin.standaloneExtension, syntax.publisher + '.' + syntax.name);
+  assert.equal(syntax.publisher, manifest.publisher);
   assert.equal(origin.license, syntax.license);
   assert.equal(syntax.license, 'MIT');
   assert.doesNotMatch(origin.notice, /internal|not authorized/i);

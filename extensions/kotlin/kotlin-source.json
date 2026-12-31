@@ -1,12 +1,12 @@
 {
   "repository": "https://github.com/polymorphicat/one-code",
   "commit": "68f656ee3fa3c657f0596a30b3fd7c50b5ccff66",
-  "package": "@rivetcat/one-code",
+  "package": "@polymorphicat/one-code",
   "version": "0.2.0",
   "packageSha256": "81218d17e928fa21838dd3ad9f083553bdd455664bedf223daf12feecf782e36",
-  "standaloneExtension": "rivetcat.one-code-kotlin",
+  "standaloneExtension": "polymorphicat.one-code-kotlin",
   "standaloneVersion": "0.1.0",
-  "notice": "The One Code contributors license the Kotlin assets shipped with this extension under the MIT License. See LICENSE.txt. The pinned version and hashes identify the original, unchanged files.",
+  "notice": "The One Code contributors license the Kotlin assets shipped with this extension under the MIT License. See LICENSE.txt. The package and extension IDs identify the current distribution. The version and archive digest refer to the original package before the publisher rename. The asset hashes identify the unchanged files.",
   "sha256": {
     "language-configuration.json": "89bcfa0780f9877e1c07270c06ae86bf01890c1fd4ec940664660dcadff95888",
     "snippets.json": "7aa57b5a4fd792fbde7bbbd6160c710c6b51a2f8273172a8df234536e127b189",

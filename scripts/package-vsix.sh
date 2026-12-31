@@ -85,17 +85,17 @@ verify_revision() {
 
 if [ "$mode" = --server-vsix ] || [ "$mode" = --with-server ]; then
   provider="$output/one-lsp-server-$target.vsix"
-  "$server/scripts/package-vsix.sh" --server "$target" "$provider"
+  "$base/scripts/package-extension.sh" server "$target" "$provider"
   verify_revision "$provider"
 fi
 if [ "$mode" = --client-only ] || [ "$mode" = --with-server ]; then
   client="$output/one-lsp-client.vsix"
-  "$server/scripts/package-vsix.sh" "$target" "$client" "$base"
+  "$base/scripts/package-extension.sh" client "$target" "$client"
   verify_revision "$client"
 fi
 if [ "$mode" = modular ]; then
   core="$output/one-lsp-$target.vsix"
-  "$server/scripts/package-vsix.sh" "$target" "$core"
+  "$base/scripts/package-extension.sh" modular "$target" "$core"
   verify_revision "$core"
   "$base/scripts/package-languages.sh" "$output" "$@"
 fi

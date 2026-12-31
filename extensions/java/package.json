@@ -1,6 +1,6 @@
 {
   "name": "one-code-java",
-  "publisher": "rivetcat",
+  "publisher": "polymorphicat",
   "version": "0.27.2",
   "displayName": "One Code · Java",
   "description": "Java snippets and One LSP navigation for Java, Spring and JVM dependencies.",
@@ -20,7 +20,7 @@
     "workspace"
   ],
   "extensionDependencies": [
-    "rivetcat.one-lsp"
+    "polymorphicat.one-lsp"
   ],
   "capabilities": {
     "untrustedWorkspaces": {

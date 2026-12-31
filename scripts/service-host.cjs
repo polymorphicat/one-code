@@ -22,7 +22,7 @@ exports.run = async root => {
   assert.match(homedir(), /^\/tmp\/one-code-home\./);
   const server = join(homedir(), '.local/share/one-lsp/one-lsp');
   const service = async op => JSON.parse((await run(server, ['service', op])).stdout);
-  const installer = join(__dirname, '../vendor/one-lsp/scripts/install-vsix.sh');
+  const installer = join(__dirname, 'install-vsix.sh');
   const before = await service('status');
   assert.equal(before.workspaceSessions, 1);
   const doc = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(root, 'main.go'));

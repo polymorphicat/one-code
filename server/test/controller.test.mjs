@@ -22,7 +22,7 @@ async function until(predicate) {
 test('the packaged controller works with an independently supplied port', async t => {
   const env = host(t);
   env.declare();
-  const { createControllers: create } = await import('@rivetcat/one-code-server');
+  const { createControllers: create } = await import('@polymorphicat/one-code-server');
   const service = create(env.options());
   await service.reconcile();
   const id = ready(env);

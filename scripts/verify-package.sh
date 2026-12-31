@@ -50,11 +50,11 @@ server="$base/vendor/one-lsp"
 export ONE_LSP_RUST=1 ONE_LSP_RUSTC=0 GOWORK=off
 "$base/scripts/package-vsix.sh" "$target" "$packages" --all
 "$base/scripts/package-vsix.sh" --with-server "$target" "$packages"
-cp "$base/install.sh" "$server/scripts/install-vsix.sh" "$server/scripts/install-server.sh" "$packages/"
-node "$server/scripts/test-vsix-pair.cjs" "$packages/one-lsp-client.vsix" "$packages/one-lsp-server-$target.vsix"
+cp "$base/install.sh" "$base/scripts/install-vsix.sh" "$server/scripts/install-server.sh" "$packages/"
+node "$base/scripts/test-vsix-pair.cjs" "$packages/one-lsp-client.vsix" "$packages/one-lsp-server-$target.vsix"
 core="$packages/one-lsp-$target.vsix"
 [ "$(unzip -p "$core" extension/bin/one-lsp.commit)" = "$pinned" ] || fail 'Unexpected core revision'
-version="$(node -p 'require("./vendor/one-lsp/vscode-server/package.json").version')"
+version="$(node -p 'require("./vscode-server/package.json").version')"
 pack_version="$(node -p 'require("./extensions/go/package.json").version')"
 languages=("$packages"/one-code-*.vsix)
 [ "${#languages[@]}" = 13 ] || fail 'Expected all 13 language packs'
