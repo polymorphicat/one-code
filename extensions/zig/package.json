@@ -1,0 +1,59 @@
+{
+  "name": "one-code-zig",
+  "publisher": "polymorphicat",
+  "version": "0.28.0",
+  "displayName": "One Code · Zig",
+  "description": "Zig snippets and navigation with the shared One LSP service.",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/polymorphicat/one-code.git",
+    "directory": "extensions/zig"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "polymorphicat.one-lsp"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "license": "MIT",
+  "contributes": {
+    "snippets": [
+      {
+        "language": "zig",
+        "path": "./snippets.json"
+      }
+    ],
+    "languages": [
+      {
+        "id": "zig",
+        "extensions": [
+          ".zig"
+        ],
+        "aliases": [
+          "Zig",
+          "zig"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "zig",
+        "scopeName": "source.zig",
+        "path": "./syntaxes/zig.tmLanguage.json"
+      }
+    ]
+  }
+}

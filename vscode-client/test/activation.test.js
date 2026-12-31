@@ -126,7 +126,7 @@ test('optional language navigation uses one trusted client, ignores workspace ov
   const setting = manifest.contributes.configuration.properties['one-lsp.navigationLanguages'];
   assert.deepEqual(setting.default, []);
   assert.equal(setting.scope,'machine');
-  const ids = ['javascript','python','c','cpp','rust','csharp','php','shellscript','scala'];
+  const ids = ['javascript','python','c','cpp','rust','csharp','php','shellscript','scala','zig','lua','dart'];
   assert.deepEqual(setting.items.enum,ids);
   for (const id of [...ids,'javascriptreact']) assert(manifest.activationEvents.includes('onLanguage:'+id));
   const {vscode,calls,events,activate}=fixture(true,new Set(),[document('javascriptreact')]);
@@ -157,6 +157,9 @@ const packs = {
   php: ['index.php'],
   shellscript: ['run.sh', 'run.bash'],
   scala: ['Main.scala', 'build.sbt'],
+  zig: ['main.zig','build.zig'],
+  lua: ['init.lua'],
+  dart: ['app.dart'],
 };
 
 test('each declarative language pack starts independently and watches only its sources', async () => {
@@ -185,6 +188,8 @@ test('a matching build file or alternate language ID alone can start one client 
     ['typescript', 'jsonc', 'tsconfig.json'],
     ['typescript', 'jsonc', 'settings/tsconfig.base.json'],
     ['javascript', 'json', 'tsconfig.web.dev.json'],
+    ['dart', 'json', 'app/.dart_tool/package_config.json'],
+    ['dart', 'yaml', 'app/pubspec.yaml'],
     ['rust', 'toml', 'Cargo.toml'],
     ['rust', 'plaintext', 'Cargo.lock'],
     ['scala', 'sbt', 'build.sbt'],
@@ -247,9 +252,17 @@ test('packs and machine settings form a stable union with no duplicated watchers
   const patterns = watchPatterns(ids);
   for (const path of ['header.h', 'build.gradle.kts', 'pom.xml', 'build.gradle', 'gradle/libs.versions.toml',
     'tsconfig.json', 'tsconfig.base.json', 'jsconfig.json', 'CMakeLists.txt', 'go.work', 'go.work.sum', 'go.mod', 'go.sum',
-    'Cargo.lock', 'Cargo.toml', 'libs/api.jar', 'buildSrc/X.groovy', '.one-lsp/rpc.json', 'config.yml']) {
+    'pubspec.yaml', '.dart_tool/package_config.json', 'Cargo.lock', 'Cargo.toml', 'libs/api.jar', 'buildSrc/X.groovy', '.one-lsp/rpc.json', 'config.yml']) {
     assert.equal(patterns.filter(pattern => matchesGlob('/repo/' + path, pattern)).length, 1, path);
   }
+});
+
+test('Dart package maps are watched only in the Dart configuration directory', () => {
+  const watches = (id, file) => watchPatterns([id]).some(pattern => matchesGlob('/repo/' + file, pattern));
+  assert(watches('dart', 'app/.dart_tool/package_config.json'));
+  assert(watches('dart', 'app/pubspec.yaml'));
+  assert(!watches('lua', 'app/.dart_tool/package_config.json'));
+  assert(!watches('dart', 'app/package_config.json'));
 });
 
 test('a newly enabled machine setting wakes an already open file once', async () => {

@@ -2,7 +2,8 @@
 // network-provided checksum to authorize a download at activation time.
 import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync} from 'node:fs';
-import {serverVersion as version} from './server-version.mjs';
+import {serverVersion} from './server-version.mjs';
+const version = serverVersion();
 const path = process.argv[2];
 if (!path) throw Error('Usage: node scripts/pin-server.mjs SHA256SUMS');
 const sha256 = {};

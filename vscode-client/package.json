@@ -39,6 +39,10 @@
     "onLanguage:php",
     "onLanguage:shellscript",
     "onLanguage:scala",
+    "onLanguage:zig",
+    "onLanguage:lua",
+    "onLanguage:dart",
+    "onLanguage:yaml",
     "onLanguage:sbt",
     "onLanguage:groovy",
     "onLanguage:xml",
@@ -101,7 +105,7 @@
           "scope": "machine",
           "items": {
             "type": "string",
-            "enum": ["javascript", "python", "c", "cpp", "rust", "csharp", "php", "shellscript", "scala"]
+            "enum": ["javascript", "python", "c", "cpp", "rust", "csharp", "php", "shellscript", "scala", "zig", "lua", "dart"]
           },
           "uniqueItems": true,
           "default": [],

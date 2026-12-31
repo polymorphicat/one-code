@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFileSync,statSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {serverVersion} from './server-version.mjs';
+import {checkDownloadVersion} from './server-version.mjs';
 
 const [file, expected, selection] = process.argv.slice(2);
 assert(statSync(file).size < 2 * 1024 * 1024, 'The universal VSIX should contain only editor assets and JavaScript');
@@ -43,7 +43,7 @@ for (const locale of ['', 'zh-cn', 'zh', 'es', 'pt-br', 'pt', 'ja', 'de']) {
 const pins = JSON.parse(read('server-release.json'));
 assert.deepEqual(Object.keys(pins).sort(), ['sha256','version']);
 assert.deepEqual(pins, JSON.parse(source('server-release.json')));
-assert.equal(pins.version,serverVersion);
+checkDownloadVersion(pins.version);
 assert.deepEqual(Object.keys(pins.sha256).sort(), [
   'darwin-arm64', 'darwin-x64', 'linux-arm64', 'linux-x64', 'win32-arm64', 'win32-x64',
 ]);
@@ -61,7 +61,7 @@ for (const [path, dep] of Object.entries(JSON.parse(source('package-lock.json'))
 }
 assert(!names.some(p => /\/node_modules\/(?:@shikijs|@polymorphicat\/one-code)\//.test(p)));
 const languages = pkg.contributes.configuration.properties['one-lsp.bundledLanguages'];
-assert.equal(languages.items.enum.length,13);
+assert.equal(languages.items.enum.length,16);
 assert.deepEqual(languages.default,selection ? selection.split(' ') : languages.items.enum);
 for (const id of languages.items.enum) assert(pkg.contributes.snippets.some(s=>s.language===id));
 for (const key of ['languages','grammars','snippets']) {

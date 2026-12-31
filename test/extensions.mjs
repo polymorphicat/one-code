@@ -22,6 +22,9 @@ const packages = {
   php: ['phpclass', 'phpfunc'],
   shellscript: ['shfunc', 'shif'],
   scala: ['scclass', 'scdef'],
+  zig: ['zigfn','zigtest'],
+  lua: ['luafn','luamod'],
+  dart: ['dartcls','dartmain'],
 };
 
 test('one standalone extension and the scoped packages share one publisher', () => {
@@ -68,7 +71,7 @@ for (const [id, prefixes] of Object.entries(packages)) {
     for (const key of ['main', 'browser', 'scripts', 'activationEvents', 'dependencies']) {
       assert.equal(manifest[key], undefined, key);
     }
-    const syntax = id === 'scala' || id === 'kotlin';
+    const syntax = ['scala','kotlin','zig','dart'].includes(id);
     assert.deepEqual(Object.keys(manifest.contributes).sort(),
       syntax ? ['grammars', 'languages', 'snippets'] : ['snippets']);
     const languages = ['javascript', 'typescript'].includes(id) ? [id, id + 'react'] : [id];
@@ -105,7 +108,27 @@ test('Kotlin and KTS use the pinned syntax package', () => {
   }
 });
 
-test('Scala and sbt use a static TextMate grammar', async () => {
+async function tokenize(t, dir, entry) {
+  await onig.loadWASM(readFileSync(new URL('onig.wasm', import.meta.resolve('vscode-oniguruma'))));
+  const registry = new tm.Registry({
+    onigLib: Promise.resolve({
+      createOnigScanner: patterns => new onig.OnigScanner(patterns),
+      createOnigString: text => new onig.OnigString(text),
+    }),
+    loadGrammar: async () => tm.parseRawGrammar(readFileSync(dir + entry.path, 'utf8'), entry.path),
+  });
+  t.after(() => registry.dispose());
+  const grammar = await registry.loadGrammar(entry.scopeName);
+  let stack = tm.INITIAL;
+  function scopes(line) {
+    const result = grammar.tokenizeLine(line, stack);
+    stack = result.ruleStack;
+    return new Map(result.tokens.map(t => [line.slice(t.startIndex, t.endIndex), t.scopes.at(-1)]));
+  }
+  return scopes;
+}
+
+test('Scala and sbt use a static TextMate grammar', async t => {
   const dir = 'extensions/scala/';
   const { languages: [language], grammars: [entry] } = read(dir + 'package.json').contributes;
   assert.equal(language.id, 'scala');
@@ -117,21 +140,7 @@ test('Scala and sbt use a static TextMate grammar', async () => {
   assert.equal(entry.language, language.id);
   assert.equal(entry.scopeName, 'source.scala');
   assert.equal(read(dir + entry.path).scopeName, entry.scopeName);
-  await onig.loadWASM(readFileSync(new URL('onig.wasm', import.meta.resolve('vscode-oniguruma'))));
-  const registry = new tm.Registry({
-    onigLib: Promise.resolve({
-      createOnigScanner: patterns => new onig.OnigScanner(patterns),
-      createOnigString: text => new onig.OnigString(text),
-    }),
-    loadGrammar: async () => tm.parseRawGrammar(readFileSync(dir + entry.path, 'utf8'), entry.path),
-  });
-  const grammar = await registry.loadGrammar(entry.scopeName);
-  let stack = tm.INITIAL;
-  function scopes(line) {
-    const result = grammar.tokenizeLine(line, stack);
-    stack = result.ruleStack;
-    return new Map(result.tokens.map(t => [line.slice(t.startIndex, t.endIndex), t.scopes.at(-1)]));
-  }
+  const scopes = await tokenize(t, dir, entry);
   assert.equal(scopes('case class User(id: Long) // person').get('User'), 'entity.name.type.scala');
   scopes('/* nested /* note */');
   assert.equal(scopes('ok */ def 计算() = 42').get('计算'), 'entity.name.function.scala');
@@ -139,7 +148,6 @@ test('Scala and sbt use a static TextMate grammar', async () => {
   assert.equal(scopes('val t = "a\\\"b"').get('\\"'), 'constant.character.escape.scala');
   scopes('val multiline = """');
   assert.equal(scopes('// still text').get('// still text'), 'string.quoted.triple.scala');
-  registry.dispose();
 });
 
 test('installer rejects unknown languages before building anything', () => {
@@ -147,3 +155,30 @@ test('installer rejects unknown languages before building anything', () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /unknown/);
 });
+
+for (const id of ['zig','dart']) {
+  test(id + ' grammar distinguishes declarations, strings and comments without starting another extension', async t => {
+    const dir = 'extensions/' + id + '/';
+    const { languages:[language], grammars:[entry] } = read(dir + 'package.json').contributes;
+    assert.equal(language.id,id);
+    assert.deepEqual(language.extensions,['.'+id]);
+    assert.equal(entry.language,id);
+    assert.equal(entry.scopeName,'source.'+id);
+    const config=read(dir+language.configuration);
+    assert.match('main() {',new RegExp(config.indentationRules.increaseIndentPattern));
+    assert.match('  }',new RegExp(config.indentationRules.decreaseIndentPattern));
+    const scopes=await tokenize(t, dir, entry);
+    if (id === 'zig') {
+      assert.equal(scopes('pub fn example() void {').get('example'),'entity.name.function.zig');
+      const use=scopes('const util = @import("lib.zig"); // keep');
+      assert.equal(use.get('@import'),'support.function.builtin.zig');
+      assert.equal(use.get('lib.zig'),'string.quoted.double.zig');
+      assert.equal(use.get('// keep'),'comment.line.double-slash.zig');
+    } else {
+      scopes('/* outer /* inner */');
+      assert.equal(scopes('end */ class Example {').get('Example'),'entity.name.type.dart');
+      assert.equal(scopes('final v = "Hi $name";').get('$name'),'variable.other.readwrite.dart');
+      assert.equal(scopes('final raw = r"$name";').get('$name'),'string.quoted.double.dart');
+    }
+  });
+}

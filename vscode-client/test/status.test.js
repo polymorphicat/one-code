@@ -11,7 +11,9 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
   const item = { ...disposable, show() {} };
   let search;
   const window = {
-    activeTextEditor: { document }, state: { focused: true },
+    // Focus events are driven explicitly. A real four-second background poll
+    // could otherwise consume the next queued reply on a busy machine.
+    activeTextEditor: { document }, state: { focused: false },
     createStatusBarItem: () => item,
     onDidChangeActiveTextEditor: listen('change'),
     onDidChangeWindowState: listen('focus'),
@@ -39,6 +41,8 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
       javascript: { files: 1, estimatedBytes: 2048 },
       python: { files: 3, estimatedBytes: 4096 },
       scala: { files: 1, estimatedBytes: 4096 }, c: { files: 1, estimatedBytes: 2048 },
+      zig: { files: 1, estimatedBytes: 4096 }, lua: { files: 1, estimatedBytes: 2048 },
+      dart: { files: 1, estimatedBytes: 1024 },
       jvmSharedBytes: 4096,
     },
   };
@@ -53,7 +57,7 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
     assert.equal(requests.length, 1);
     return requests.shift();
   };
-  const status = createStatus(vscode, client, { Starting: 1, Running: 2, Stopped: 3 }, ['go', 'java', 'kotlin', 'typescript', 'javascript', 'python', 'rust', 'scala', 'cpp']);
+  const status = createStatus(vscode, client, { Starting: 1, Running: 2, Stopped: 3 }, ['go', 'java', 'kotlin', 'typescript', 'javascript', 'python', 'rust', 'scala', 'cpp', 'zig', 'lua', 'dart']);
   t.after(() => status.dispose());
   assert.match(item.text, /启动中/);
   events.state({ newState: 2 });
@@ -134,6 +138,9 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
     ['Greeter.java', 'java', 'Java ≈8.0 KiB'],
     ['Model.mts', 'typescript', 'TypeScript ≈3.0 KiB'],
     ['view.jsx', 'javascriptreact', 'JavaScript ≈2.0 KiB'],
+    ['main.zig', 'zig', 'Zig ≈4.0 KiB'],
+    ['init.lua', 'lua', 'Lua ≈2.0 KiB'],
+    ['main.dart', 'dart', 'Dart ≈1.0 KiB'],
     ['api.py', 'python', 'Python ≈4.0 KiB'],
     ['Page.tsx', 'typescriptreact', 'TypeScript ≈3.0 KiB'],
     ['Person.kt', 'kotlin', 'Kotlin ≈1.0 MiB'],
@@ -152,7 +159,19 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
     assert.match(item.text, /已解析/);
     assert(item.text.includes(expected), item.text);
   }
-  for (const fileName of ['Cargo.toml', 'Cargo.lock', 'tsconfig.json', 'jsconfig.json']) {
+  for (const name of ['dart', 'lua', 'zig']) {
+    const uri = { scheme: 'file', path: '/demo/main.' + name, toString: () => 'file:///demo/main.' + name };
+    window.activeTextEditor = { document: { ...document, uri, fileName: 'main.' + name, languageId: name } };
+    events.change();
+    (await waitRequest())({ ...stats, state: 'unsupported', serverVersion: '0.27.3' });
+    await delay(0);
+    assert.match(item.tooltip, /需要 One LSP 0.28.0/);
+    events.change();
+    (await waitRequest())({ ...stats, state: 'unsupported', serverVersion: '0.28.0' });
+    await delay(0);
+    assert.doesNotMatch(item.tooltip, /需要 One LSP/);
+  }
+  for (const fileName of ['pubspec.yaml', '.dart_tool/package_config.json', 'Cargo.toml', 'Cargo.lock', 'tsconfig.json', 'jsconfig.json']) {
     const uri = { scheme: 'file', path: '/demo/' + fileName, toString: () => 'file:///demo/' + fileName };
     window.activeTextEditor = { document: { ...document, uri, fileName, languageId: 'plaintext' } };
     events.change();

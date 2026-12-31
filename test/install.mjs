@@ -34,7 +34,7 @@ test('source packaging validates selections before the gitlink or build', () => 
 })
 
 test('localized installer help leaves machine-readable language IDs unchanged', () => {
-  const translations = { en: 'One universal VSIX', zh_CN: '默认安装', es_MX: 'Un VSIX universal', 'pt-BR': 'Um VSIX universal', ja: '13 言語', de_AT: 'Ein universelles', xx: 'One universal VSIX' }
+  const translations = { en: 'One universal VSIX', zh_CN: '默认安装', es_MX: 'Un VSIX universal', 'pt-BR': 'Um VSIX universal', ja: '16 言語', de_AT: 'Ein universelles', xx: 'One universal VSIX' }
   for (const [tag, expected] of Object.entries(translations)) {
     const options = { encoding: 'utf8', env: { ...process.env, LC_ALL: '', LC_MESSAGES: tag } }
     assert.ok(execFileSync('./install.sh', ['--help'], options).includes(expected), tag)

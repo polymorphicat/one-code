@@ -1,6 +1,6 @@
 // Add declarative One Code assets to a client without installing additional VSIXs.
 import assert from 'node:assert/strict';
-import {serverVersion} from './server-version.mjs';
+import {checkDownloadVersion} from './server-version.mjs';
 import {createHash} from 'node:crypto';
 import {appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
@@ -13,11 +13,11 @@ const save = (file, data) => writeFileSync(join(stage, file), JSON.stringify(dat
 const manifest = json(join(stage, 'package.json'));
 const ids = readdirSync(join(source, 'extensions'), {withFileTypes:true})
   .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
-assert.equal(ids.length, 13);
+assert.equal(ids.length, 16);
 const enabled = selection ? selection.split(' ') : ids;
 assert(enabled.length && enabled.every(id => ids.includes(id)), 'Unknown language');
 const pins = json(join(stage,'server-release.json'));
-assert.equal(pins.version,serverVersion,'Run scripts/pin-server.mjs for the pinned server release');
+checkDownloadVersion(pins.version);
 assert.deepEqual(Object.keys(pins).sort(), ['sha256', 'version']);
 const {contributes} = manifest;
 const props = contributes.configuration.properties;

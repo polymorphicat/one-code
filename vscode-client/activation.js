@@ -16,6 +16,9 @@ const sources = {
   php: '**/*.php',
   shellscript: '**/*.{sh,bash}',
   scala: '**/*.{scala,sbt}',
+  zig: '**/*.zig',
+  lua: '**/*.lua',
+  dart: '**/*.dart',
 };
 const { publisher, name, contributes } = require('./package.json');
 const clientId = publisher + '.' + name;
@@ -57,6 +60,7 @@ function hasJVM(enabled) {
 function sharedPatterns(enabled) {
   const patterns = [];
   if (enabled.includes('c') || enabled.includes('cpp')) patterns.push('**/*.h', '**/{CMakeLists.txt,*.cmake}');
+  if (enabled.includes('dart')) patterns.push('**/.dart_tool/package_config.json');
   if (enabled.includes('rust')) patterns.push('**/{Cargo.toml,Cargo.lock}');
   if (enabled.includes('typescript') || enabled.includes('javascript')) patterns.push('**/{tsconfig,tsconfig.*,jsconfig}.json');
   if (hasJVM(enabled)) patterns.push('**/{pom.xml,*.gradle}');
@@ -70,6 +74,8 @@ function selectors(enabled) {
   const patterns = sharedPatterns(enabled);
   // These files may open as plain text or in a third-party DSL language.
   if (enabled.includes('scala')) patterns.push(sources.scala);
+  // The shared YAML watcher already covers pubspec.yaml on disk.
+  if (enabled.includes('dart')) patterns.push('**/pubspec.yaml');
   if (enabled.includes('kotlin')) patterns.push('**/*.kts', '**/gradle/libs.versions.toml');
   for (const pattern of patterns) result.push({ scheme: 'file', pattern });
   // JVM imports can open either kind of virtual source without enabling

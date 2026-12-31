@@ -33,9 +33,10 @@ if (id === 'kotlin') {
   }
 } else {
   assets['snippets.json'] = 'snippets.json';
-  if (id === 'scala') {
+  if (existsSync(new URL('language-configuration.json', dir))) {
     assets['language-configuration.json'] = 'language-configuration.json';
-    assets['syntaxes/scala.tmLanguage.json'] = 'syntaxes/scala.tmLanguage.json';
+    const grammar = 'syntaxes/' + id + '.tmLanguage.json';
+    assets[grammar] = grammar;
   }
 }
 const entries = execFileSync('unzip', ['-Z1', file], { encoding: 'utf8' }).trim().split('\n');

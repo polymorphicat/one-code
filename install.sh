@@ -4,7 +4,7 @@ set -euo pipefail
 base="$(cd "$(dirname "$0")" && pwd)"
 # Keep the language list in this standalone script. Platform archives ship
 # without the checkout, Node.js, or the build scripts.
-supported='go java kotlin typescript javascript python c cpp rust csharp php shellscript scala'
+supported='go java kotlin typescript javascript python c cpp rust csharp php shellscript scala zig lua dart'
 # The packaged installer also runs without Node.js or a checkout.
 # Keep the arguments in en, zh, es, pt, ja, de order.
 install_message() {
@@ -60,9 +60,9 @@ elif [ "$#" = 1 ] && [[ "$1" =~ ^--(client-only|server-only)$ ]]; then
 elif [ "$#" = 1 ] && { [ "$1" = --help ] || [ "$1" = -h ]; }; then
   echo './install.sh [--server-only | LANGUAGE ... | --all]'
   echo "$supported"
-  install_message 'One universal VSIX for 13 languages. Reuse a local server or download it on demand.' '默认安装一个跨平台轻量 VSIX，支持 13 种语言。优先复用本机程序，缺少时按需下载。' \
-    'Un VSIX universal para 13 lenguajes. Usa un servidor local o descárgalo bajo demanda.' 'Um VSIX universal para 13 linguagens. Use um servidor local ou baixe sob demanda.' \
-    '13 言語対応の共通 VSIX をインストールします。既存のサーバーを使うか、必要に応じてダウンロードします。' 'Ein universelles VSIX für 13 Sprachen. Lokalen Server verwenden oder bei Bedarf herunterladen.'
+  install_message 'One universal VSIX for 16 languages. Reuse a local server or download it on demand.' '默认安装一个跨平台轻量 VSIX，支持 16 种语言。优先复用本机程序，缺少时按需下载。' \
+    'Un VSIX universal para 16 lenguajes. Usa un servidor local o descárgalo bajo demanda.' 'Um VSIX universal para 16 linguagens. Use um servidor local ou baixe sob demanda.' \
+    '16 言語対応の共通 VSIX をインストールします。既存のサーバーを使うか、必要に応じてダウンロードします。' 'Ein universelles VSIX für 16 Sprachen. Lokalen Server verwenden oder bei Bedarf herunterladen.'
   echo '--server-only = standalone executable, no VS Code. LANGUAGE ... = initial language selection.'
   echo 'Kotlin + KTS, TypeScript + TSX, JavaScript + JSX, Scala + sbt'
   exit 0

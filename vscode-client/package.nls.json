@@ -1,5 +1,5 @@
 {
-  "description": "One language server for 13 languages, with local server discovery, installation and on-demand startup.",
+  "description": "One language server for 16 languages, with local server discovery, installation and on-demand startup.",
   "trust": "The server, indexing and commands require workspace trust.",
   "config.navigationLanguages": "Enable additional languages without installing their One Code extensions in trusted workspaces. JavaScript includes JSX. Scala includes sbt. Enabled One Code extensions always add their languages. Reload the window to apply.",
   "config.typescriptNavigation": "Enable TypeScript and TSX without the One Code TypeScript extension in trusted workspaces. VS Code's TypeScript service may also provide results. Reload the window to apply.",
@@ -113,6 +113,7 @@
   "index.count": "Indexed {0}",
   "index.versions": "Editor version {0}  ·  Version processed by server {1}",
   "index.totals": "Indexed source files {0}  ·  JARs {1}",
+  "index.previewServer": "{0} needs One LSP 0.28.0 or later. Build the dev server and run “One LSP: Select Installed Server”.",
   "index.server": "One LSP server version {0}",
   "memory.go": "Go heap",
   "memory.process": "one-lsp process {0}  ·  {1} {2}",
