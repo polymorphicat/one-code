@@ -43,6 +43,7 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
       scala: { files: 1, estimatedBytes: 4096 }, c: { files: 1, estimatedBytes: 2048 },
       zig: { files: 1, estimatedBytes: 4096 }, lua: { files: 1, estimatedBytes: 2048 },
       dart: { files: 1, estimatedBytes: 1024 },
+      groovy: { files: 1, estimatedBytes: 6144 }, jvmBuild: { files: 1, estimatedBytes: 7168 },
       jvmSharedBytes: 4096,
     },
   };
@@ -57,7 +58,7 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
     assert.equal(requests.length, 1);
     return requests.shift();
   };
-  const status = createStatus(vscode, client, { Starting: 1, Running: 2, Stopped: 3 }, ['go', 'java', 'kotlin', 'typescript', 'javascript', 'python', 'rust', 'scala', 'cpp', 'zig', 'lua', 'dart']);
+  const status = createStatus(vscode, client, { Starting: 1, Running: 2, Stopped: 3 }, ['go', 'java', 'kotlin', 'typescript', 'javascript', 'python', 'rust', 'scala', 'cpp', 'zig', 'lua', 'dart', 'groovy']);
   t.after(() => status.dispose());
   assert.match(item.text, /启动中/);
   events.state({ newState: 2 });
@@ -141,6 +142,10 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
     ['main.zig', 'zig', 'Zig ≈4.0 KiB'],
     ['init.lua', 'lua', 'Lua ≈2.0 KiB'],
     ['main.dart', 'dart', 'Dart ≈1.0 KiB'],
+    ['script.groovy', 'groovy', 'Groovy ≈6.0 KiB'],
+    ['task.gsh', 'plaintext', 'Groovy ≈6.0 KiB'],
+    ['Jenkinsfile', 'plaintext', 'Groovy ≈6.0 KiB'],
+    ['build.gradle', 'groovy', 'Maven / Gradle ≈7.0 KiB'],
     ['api.py', 'python', 'Python ≈4.0 KiB'],
     ['Page.tsx', 'typescriptreact', 'TypeScript ≈3.0 KiB'],
     ['Person.kt', 'kotlin', 'Kotlin ≈1.0 MiB'],
@@ -159,7 +164,7 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
     assert.match(item.text, /已解析/);
     assert(item.text.includes(expected), item.text);
   }
-  for (const name of ['dart', 'lua', 'zig']) {
+  for (const name of ['dart', 'lua', 'zig', 'groovy']) {
     const uri = { scheme: 'file', path: '/demo/main.' + name, toString: () => 'file:///demo/main.' + name };
     window.activeTextEditor = { document: { ...document, uri, fileName: 'main.' + name, languageId: name } };
     events.change();

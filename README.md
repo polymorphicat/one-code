@@ -2,11 +2,11 @@
 
 [中文指南](README.zh-CN.md) · [One LSP server](https://github.com/polymorphicat/one-lsp/tree/dev) · [Language comparisons](https://github.com/polymorphicat/one-lsp/blob/dev/docs/language-features.md) · [Report a problem](https://github.com/polymorphicat/one-code/issues/new/choose)
 
-[One Code](vscode-client) brings navigation, references, rename, completion and diagnostics to mixed-language projects in VS Code. One lightweight VSIX works on all supported platforms. It includes the editor resources for 16 languages and manages a separate local server. Trusted windows share saved-file indexes and keep unsaved edits separate. The service exits 30 seconds after the last workspace or read-only snapshot disconnects.
+[One Code](vscode-client) brings navigation, references, rename, completion and diagnostics to mixed-language projects in VS Code. One lightweight VSIX works on all supported platforms. It includes the editor resources for 17 languages and manages a separate local server. Trusted windows share saved-file indexes and keep unsaved edits separate. The service exits 30 seconds after the last workspace or read-only snapshot disconnects.
 
 **Developer preview · Extension 0.28.0 · Server 0.28.0 from source · Windows, macOS and Linux**
 
-**Zig, Lua and Dart preview** requires the 0.28.0 development server. The VSIX pins downloads to 0.27.3, which supports the other 13 languages. To try all 16, run `./install.sh --server-only` from the One Code `dev` checkout, then install the VSIX. Use **One Code: Select Installed Server** to select a separate installation.
+**Zig, Lua, Dart and Groovy** require the 0.28.0 development server. The VSIX pins downloads to 0.27.3, which supports the other 13 languages. To try all 17, run `./install.sh --server-only` from the One Code `dev` checkout, then install the VSIX. Use **One Code: Select Installed Server** to select a separate installation.
 
 Compare completion, formatting, response times and memory by language in the [real-project benchmarks](https://github.com/polymorphicat/one-lsp/blob/dev/docs/editing-026.md).
 
@@ -41,12 +41,12 @@ cd one-code
 
 | Command | Result |
 | --- | --- |
-| `./install.sh` | Install the universal extension with all 16 languages enabled |
+| `./install.sh` | Install the universal extension with all 17 languages enabled |
 | `./install.sh go java kotlin` | Install the same extension with three languages initially enabled |
 | `./install.sh --server-only` | Install or update the standalone executable without VS Code |
 | `npm run vsix` | Build `one-code.vsix` for all supported hosts without installing it |
 
-Change `one-lsp.bundledLanguages` in user settings and reload to adjust the selection. Choose from `go java kotlin typescript javascript python c cpp rust csharp php shellscript scala zig lua dart`. Kotlin includes Gradle KTS, TypeScript includes TSX, JavaScript includes JSX and Scala includes sbt. Static syntax and snippets remain available.
+Change `one-lsp.bundledLanguages` in user settings and reload to adjust the selection. Choose from `go java kotlin typescript javascript python c cpp rust csharp php shellscript scala zig lua dart groovy`. [Groovy](extensions/groovy) covers sources and `Jenkinsfile`. Gradle Groovy build files use the JVM build index. Kotlin includes Gradle KTS, TypeScript includes TSX, JavaScript includes JSX and Scala includes sbt. Static syntax and snippets remain available.
 
 ## Make a first jump
 

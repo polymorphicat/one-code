@@ -95,8 +95,8 @@ test('one VSIX supports local discovery, verified download, updates and shared K
     const update = commands['one-lsp.updateServer'];
     const remove = commands['one-lsp.uninstallServer'];
     const languages = enabledLanguages(api.extensions, api.workspace);
-    assert.equal(languages.length, 16);
-    for (const id of ['zig','lua','dart']) assert(languages.includes(id));
+    assert.equal(languages.length, 17);
+    for (const id of ['zig','lua','dart','groovy']) assert(languages.includes(id));
     assert.equal(await findServer(api), undefined);
     assert(!fs.existsSync(exe), 'command registration should not provision an executable');
     api.workspace.isTrusted = false;
@@ -163,6 +163,8 @@ test('one VSIX supports local discovery, verified download, updates and shared K
       ['zig', 'pub fn twice(x: i32) i32 { return x * 2; }', 'const m = @import("helper.zig");\npub fn answer() i32 { return m.twice(21); }'],
       ['lua', 'local M = {}\nfunction M.twice(x) return x * 2 end\nreturn M', 'local m = require("helper")\nlocal answer = m.twice(21)'],
       ['dart', 'int twice(int x) => x * 2;', "import 'helper.dart';\nint answer() => twice(21);"],
+      ['groovy', 'package sample\nclass Numbers { static int twice(int x) { return x * 2 } }',
+        'package sample\nclass Caller { int answer() { return Numbers.twice(21) } }'],
     ];
     if (manifest.version === '0.28.0') {
       for (const [id, declaration, caller] of preview) {

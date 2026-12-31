@@ -19,6 +19,7 @@ const sources = {
   zig: '**/*.zig',
   lua: '**/*.lua',
   dart: '**/*.dart',
+  groovy: '**/*.{groovy,gvy,gy,gsh}',
 };
 const { publisher, name, contributes } = require('./package.json');
 const clientId = publisher + '.' + name;
@@ -52,7 +53,7 @@ function enabledLanguages(extensions, workspace) {
 }
 
 function hasJVM(enabled) {
-  return enabled.some(id => ['java', 'kotlin', 'scala'].includes(id));
+  return enabled.some(id => ['java', 'kotlin', 'scala', 'groovy'].includes(id));
 }
 
 // Build inputs with server-side support for unsaved text, plus shared headers.
@@ -64,6 +65,7 @@ function sharedPatterns(enabled) {
   if (enabled.includes('rust')) patterns.push('**/{Cargo.toml,Cargo.lock}');
   if (enabled.includes('typescript') || enabled.includes('javascript')) patterns.push('**/{tsconfig,tsconfig.*,jsconfig}.json');
   if (hasJVM(enabled)) patterns.push('**/{pom.xml,*.gradle}');
+  if (enabled.includes('groovy')) patterns.push('**/Jenkinsfile');
   return patterns;
 }
 
@@ -74,6 +76,7 @@ function selectors(enabled) {
   const patterns = sharedPatterns(enabled);
   // These files may open as plain text or in a third-party DSL language.
   if (enabled.includes('scala')) patterns.push(sources.scala);
+  if (enabled.includes('groovy')) patterns.push(sources.groovy);
   // The shared YAML watcher already covers pubspec.yaml on disk.
   if (enabled.includes('dart')) patterns.push('**/pubspec.yaml');
   if (enabled.includes('kotlin')) patterns.push('**/*.kts', '**/gradle/libs.versions.toml');
@@ -95,11 +98,12 @@ function watchPatterns(enabled) {
   ];
   if (enabled.includes('go')) patterns.push('**/{go.mod,go.work,go.sum,go.work.sum}');
   if (hasJVM(enabled)) {
+    // Avoid a second event when the Groovy watcher already covers buildSrc.
+    if (!enabled.includes('groovy')) patterns.push('**/buildSrc/**/*.groovy');
     // The Kotlin source watcher already covers all .gradle.kts files.
     if (!enabled.includes('kotlin')) patterns.push('**/*.gradle.kts');
     patterns.push(
       '**/{gradle.properties,*.versions.toml,gradle.lockfile,maven.config,extensions.xml,gradle-wrapper.properties,maven-wrapper.properties}',
-      '**/buildSrc/**/*.groovy',
       '**/{lib,libs}/*.{jar,aar}',
     );
   }

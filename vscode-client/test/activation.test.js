@@ -126,7 +126,7 @@ test('optional language navigation uses one trusted client, ignores workspace ov
   const setting = manifest.contributes.configuration.properties['one-lsp.navigationLanguages'];
   assert.deepEqual(setting.default, []);
   assert.equal(setting.scope,'machine');
-  const ids = ['javascript','python','c','cpp','rust','csharp','php','shellscript','scala','zig','lua','dart'];
+  const ids = ['javascript','python','c','cpp','rust','csharp','php','shellscript','scala','zig','lua','dart','groovy'];
   assert.deepEqual(setting.items.enum,ids);
   for (const id of [...ids,'javascriptreact']) assert(manifest.activationEvents.includes('onLanguage:'+id));
   const {vscode,calls,events,activate}=fixture(true,new Set(),[document('javascriptreact')]);
@@ -160,6 +160,7 @@ const packs = {
   zig: ['main.zig','build.zig'],
   lua: ['init.lua'],
   dart: ['app.dart'],
+  groovy: ['Example.groovy','script.gvy','script.gy','script.gsh','Jenkinsfile'],
 };
 
 test('each declarative language pack starts independently and watches only its sources', async () => {
@@ -172,7 +173,7 @@ test('each declarative language pack starts independently and watches only its s
     for (const [other, names] of Object.entries(packs)) {
       for (const name of names) {
         const hits = watchPatterns([id]).filter(pattern => matchesGlob('/src/' + name, pattern));
-        const watched = id === other || (['java', 'scala'].includes(id) && name === 'settings.gradle.kts');
+        const watched = id === other || (['java', 'scala', 'groovy'].includes(id) && name === 'settings.gradle.kts');
         assert.equal(hits.length, Number(watched), id + ' watching ' + name);
       }
     }
@@ -199,6 +200,10 @@ test('a matching build file or alternate language ID alone can start one client 
     ['java', 'xml', 'pom.xml'],
     ['kotlin', 'groovy', 'settings.gradle'],
     ['scala', 'gradle', 'build.gradle'],
+    ['groovy', 'gradle', 'settings.gradle'],
+    ['groovy', 'groovy', 'src/Example.groovy'],
+    ['groovy', 'plaintext', 'tools/review.gy'],
+    ['groovy', 'plaintext', 'ci/Jenkinsfile'],
     ['kotlin', 'gradle-kotlin-dsl', 'build.gradle.kts'],
     ['kotlin', 'plaintext', 'deps.kts'],
     ['kotlin', 'toml', 'gradle/libs.versions.toml'],
@@ -254,7 +259,7 @@ test('packs and machine settings form a stable union with no duplicated watchers
   const patterns = watchPatterns(ids);
   for (const path of ['header.h', 'build.gradle.kts', 'pom.xml', 'build.gradle', 'gradle/libs.versions.toml',
     'tsconfig.json', 'tsconfig.base.json', 'jsconfig.json', 'CMakeLists.txt', 'go.work', 'go.work.sum', 'go.mod', 'go.sum',
-    'pubspec.yaml', '.dart_tool/package_config.json', 'Cargo.lock', 'Cargo.toml', 'libs/api.jar', 'buildSrc/X.groovy', '.one-lsp/rpc.json', 'config.yml']) {
+    'pubspec.yaml', '.dart_tool/package_config.json', 'Cargo.lock', 'Cargo.toml', 'libs/api.jar', 'buildSrc/X.groovy', 'Jenkinsfile', 'src/Other.gvy', '.one-lsp/rpc.json', 'config.yml']) {
     assert.equal(patterns.filter(pattern => matchesGlob('/repo/' + path, pattern)).length, 1, path);
   }
 });

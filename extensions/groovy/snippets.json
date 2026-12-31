@@ -1,0 +1,20 @@
+{
+  "Groovy class": {
+    "prefix": "gclass",
+    "body": [
+      "class ${1:Example} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Define a Groovy class"
+  },
+  "Groovy method": {
+    "prefix": "gmethod",
+    "body": [
+      "${1:String} ${2:format}(${3:String} ${4:value}) {",
+      "\treturn ${0:$4}",
+      "}"
+    ],
+    "description": "Define a method with a typed parameter"
+  }
+}
