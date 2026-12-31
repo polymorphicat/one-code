@@ -136,7 +136,7 @@
   "go.inactive": "当前未检测到已激活的官方 Go 扩展。",
   "go.view": "查看 Go 扩展",
   "config.serverPath": "One LSP 可执行文件的绝对路径。留空自动查找本机安装。修改后重新加载窗口。",
-  "activation.missingServer": "未找到 One LSP 服务端。请安装 One LSP Server 或设置 one-lsp.serverPath，然后执行“One LSP: 显示状态”重试。",
+  "activation.missingServer": "未找到 One LSP。请执行“One LSP: 关联已安装的服务端”，或检查 one-lsp.serverPath 和 one-lsp.serverDownload 后安装。",
   "config.bundledLanguages": "选择客户端启用的语言。重新加载窗口后生效。语法和代码片段始终可用。",
   "activation.bundled": "请在受信任的工作区中打开支持的文件。可在 One LSP › Bundled Languages 中选择语言。",
   "config.serverDownload": "本机缺少 One LSP 时，先询问（ask）、自动下载（automatic）或禁止下载（never）。仅用户设置生效。",

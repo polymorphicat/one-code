@@ -342,3 +342,23 @@ test('on-demand install waits for a trusted matching file and deduplicates openi
   await new Promise(setImmediate);
   assert.deepEqual(calls,[[['go'],'/external/one-lsp']]);
 });
+
+test('manual uninstall survives reopening a project and still allows external discovery', async () => {
+  const doc = document('go', '/app.go');
+  const { vscode, context, events, calls } = fixture(true, new Set(['go']), [doc]);
+  context.globalState = { get: key => key === 'serverUninstalled' };
+  let file;
+  const probe = async (_, allowProvision) => {
+    assert.equal(allowProvision, false);
+    return file;
+  };
+  vscode.window.showErrorMessage = assert.fail;
+  await activateWhenTrusted(vscode,context,(_, langs, selector, path) => calls.push(path),probe,assert.fail);
+  events.emit('open',doc);
+  await new Promise(setImmediate);
+  assert.deepEqual(calls,[]);
+  file = process.execPath;
+  events.emit('open',doc);
+  await new Promise(setImmediate);
+  assert.deepEqual(calls,[file]);
+});

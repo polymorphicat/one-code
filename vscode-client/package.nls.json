@@ -136,7 +136,7 @@
   "go.inactive": "No active official Go extension detected.",
   "go.view": "View Go Extension",
   "config.serverPath": "Absolute path to One LSP. Leave empty to detect a local installation. Reload after changes.",
-  "activation.missingServer": "One LSP was not found. Install One LSP Server or set one-lsp.serverPath. Then run One LSP: Show Status to retry.",
+  "activation.missingServer": "One LSP was not found. Run “One LSP: Select Installed Server” or check one-lsp.serverPath and one-lsp.serverDownload before installing.",
   "config.bundledLanguages": "Languages handled by the client. Reload to apply. Snippets and grammars remain available.",
   "activation.bundled": "Open a supported file in a trusted workspace. Check One LSP › Bundled Languages.",
   "config.serverDownload": "When One LSP is missing, ask before downloading (ask), download automatically (automatic), or block downloads (never). Only user settings apply.",

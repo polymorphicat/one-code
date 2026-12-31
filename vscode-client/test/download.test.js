@@ -124,3 +124,18 @@ test('verified archives are self-tested, published once, and reused offline', {s
   assert.equal(statSync(file).ino, installed);
   assert.deepEqual(readdirSync(dirname(file)).sort(), [notices,binary].sort());
 });
+
+test('an explicit command supersedes a pending prompt and a late reply cannot start another install', async ctx => {
+  const {vscode,file,events} = fixture(ctx);
+  let reply;
+  vscode.window.showInformationMessage = (_, choice) => choice && new Promise(resolve => { reply = resolve; });
+  const install = installer(vscode, t, async () => file);
+  const automatic = install(false);
+  await install.settle();
+  assert.equal(await automatic, undefined);
+  assert.deepEqual(events,[]);
+  assert.equal(await install(true),file);
+  reply(t('download.accept'));
+  await new Promise(setImmediate);
+  assert.deepEqual(events,['download']);
+});

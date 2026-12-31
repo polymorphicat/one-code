@@ -29,7 +29,7 @@ In a trusted window, open the Command Palette and search for **One LSP**.
 
 Registration is optional. macOS uses a LaunchAgent, Linux a static systemd user unit and Windows a scheduled task without a trigger. Signing in does not start One LSP. In shared mode a client requests startup for a supported file when the service is absent. Other clients can call `one-lsp service ensure` before connecting. The last disconnect starts a 30-second idle timeout.
 
-Uninstall stops if another session is active or registration cleanup fails. The client only manages per-user entries for this executable. For a matching custom LaunchAgent or systemd unit named for One LSP it disables the job and preserves the file. Uninstalling a VS Code extension alone leaves the shared server installed.
+Uninstall stops if another session is active or registration cleanup fails. The client only manages per-user entries for this executable. For a matching custom LaunchAgent or systemd unit named for One LSP it disables the job and preserves the file. Uninstalling a VS Code extension alone leaves the shared server installed. After **Uninstall Server**, this profile skips automatic downloads and offline provisioning until you explicitly install or select a server.
 
 ## 中文
 
@@ -56,7 +56,7 @@ Uninstall stops if another session is active or registration cleanup fails. The 
 
 普通安装无需注册。可选的按需注册在 macOS 使用 launchd 用户代理，在 Linux 使用 systemd 用户单元，在 Windows 使用没有自动触发器的计划任务。登录时不会启动。共享模式下，打开支持的文件时客户端先检查进程，缺少时才请求启动。其他客户端可以在连接前执行 `one-lsp service ensure`。最后一个连接断开 30 秒后退出。
 
-有其他会话在线或解除注册失败时，会中止卸载。只处理当前用户下指向默认程序的注册项。对于能识别的自建 One LSP 用户代理或 systemd 单元，会停用任务并保留配置文件。单独卸载 VS Code 插件会保留共享服务端。
+有其他会话在线或解除注册失败时，会中止卸载。只处理当前用户下指向默认程序的注册项。对于能识别的自建 One LSP 用户代理或 systemd 单元，会停用任务并保留配置文件。单独卸载 VS Code 插件会保留共享服务端。执行“卸载服务端”后，当前 VS Code 配置会暂停自动下载和离线自动安装，直到再次执行安装或关联命令。
 
 ## 编辑与导航
 

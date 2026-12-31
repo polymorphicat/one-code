@@ -144,7 +144,7 @@ async function fixture(ctx) {
     calls.push('unregister');
     if(state.unregisterError) throw Error('unavailable');
   }};
-  const session = {wake:async()=>calls.push('wake'),detach:async()=>calls.push('detach'),switchTo:async p=>calls.push(p)};
+  const session = {setRemoved:value=>{state.removed=value;},wake:async()=>calls.push('wake'),detach:async()=>calls.push('detach'),switchTo:async p=>calls.push(p)};
   management(vscode,translator('en'),install,session,{service,inspect:async p=>{
     await fs.access(p);
     return {running:true,workspaceSessions:state.sessions,snapshotSessions:0};
@@ -182,11 +182,14 @@ test('download, register separately or together, and remove only the default ser
   await fs.writeFile(cache,'preserve');
   await commands.uninstallServer();
   assert.deepEqual(calls.slice(-3),['detach','unregister','stop']);
+  assert.equal(state.removed,true);
   assert.equal(await fs.readFile(other,'utf8'),'external');
   assert.equal(await fs.readFile(cache,'utf8'),'preserve');
   assert.equal(state.config,other);
   await assert.rejects(fs.access(file),{code:'ENOENT'});
   await assert.rejects(fs.access(join(serviceDirectory(),notices)),{code:'ENOENT'});
+  await commands.installServer();
+  assert.equal(state.removed,false);
 });
 
 test('connected clients and failed unregistration protect the installation', async t => {
@@ -201,6 +204,7 @@ test('connected clients and failed unregistration protect the installation', asy
   await commands.uninstallServer();
   await fs.access(file);
   assert(!calls.includes('stop'));
+  assert.equal(state.removed,false);
   assert.match(calls.at(-1),/unavailable/);
 });
 

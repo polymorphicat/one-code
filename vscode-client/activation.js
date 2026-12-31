@@ -128,6 +128,9 @@ function activateWhenTrusted(vscode, context, start, findServer, install, stop) 
   }
   let active;
   let current;
+  // globalState belongs to this VS Code profile. A deliberate uninstall must
+  // survive a reload, even with automatic downloads or an offline provider.
+  const removed = 'serverUninstalled';
   let suspended = false;
   let session;
   const disposeSession = () => {
@@ -148,7 +151,13 @@ function activateWhenTrusted(vscode, context, start, findServer, install, stop) 
     if (findServer) {
       checking = true;
       try {
-        executable = await findServer(vscode);
+        const allowProvision = !context.globalState?.get(removed);
+        executable = await findServer(vscode, allowProvision);
+        if (!executable && !allowProvision) {
+          if (manual) window.showInformationMessage(t('activation.missingServer'));
+          missing = true;
+          return;
+        }
         if (!executable && (!missing || manual)) {
           missing = true;
           if (install) executable = await install(false);
@@ -193,6 +202,7 @@ function activateWhenTrusted(vscode, context, start, findServer, install, stop) 
     const resume = () => { suspended = missing = false; return wake(); };
     context.subscriptions.push(...management(vscode, t, install, {
       wake: resume, detach,
+      setRemoved: value => context.globalState?.update(removed, value || undefined),
       async switchTo(file) {
         if (active && !sameFile(current,file)) await detach();
         await resume();

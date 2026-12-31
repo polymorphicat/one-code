@@ -44,6 +44,7 @@ function management(vscode, t, install, session, options = {}) {
     await inspect(file);
     if (!workspace.isTrusted) return;
     await save(file);
+    await session.setRemoved?.(false);
     await session.switchTo(file);
     say('download.using', file);
   }
@@ -59,6 +60,7 @@ function management(vscode, t, install, session, options = {}) {
     if (register && !await confirm(t('manage.register',target,service.name), t('manage.add'))) return;
     const file = download ? await install(true) : target;
     if (!file || !workspace.isTrusted) return;
+    await session.setRemoved?.(false);
     if (register) {
       if (!sameFile(file,target)) return say('manage.missing',target);
       await inspect(target);
@@ -102,6 +104,7 @@ function management(vscode, t, install, session, options = {}) {
         });
         await fs.rm(join(serviceDirectory(), notices), {force:true});
       }
+      await session.setRemoved?.(true);
       if (sameFile(setting(workspace,'serverPath'),target)) await save(undefined);
       say('manage.removed',target);
     } catch (err) {
@@ -127,8 +130,10 @@ function management(vscode, t, install, session, options = {}) {
     vscode.commands.registerCommand('one-lsp.' + key, async () => {
       if (!workspace.isTrusted || pending) return;
       pending = true;
-      try { await action(); }
-      catch (err) { window.showErrorMessage(t('manage.failed',err.message)); }
+      try {
+        await install.settle?.();
+        if (workspace.isTrusted) await action();
+      } catch (err) { window.showErrorMessage(t('manage.failed',err.message)); }
       finally { pending = false; }
     }));
 }

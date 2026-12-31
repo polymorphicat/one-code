@@ -88,7 +88,7 @@ async function downloadServer(workspace, signal, manifest = release, fetchStream
 
 function installer(vscode, t, download = downloadServer) {
   const { workspace, window } = vscode;
-  let pending;
+  let pending, dismissPrompt;
   async function install(explicit) {
     if (!workspace.isTrusted) return;
     const current = existing(workspace, explicit);
@@ -103,8 +103,13 @@ function installer(vscode, t, download = downloadServer) {
     }
     if (!explicit && policy !== 'automatic') {
       const accept = t('download.accept');
-      const answer = await window.showInformationMessage(t('download.prompt', release.version, target), accept);
-      if (answer !== accept) return;
+      const dismissed = new Promise(resolve => { dismissPrompt = resolve; });
+      try {
+        const prompt = window.showInformationMessage(t('download.prompt', release.version, target), accept);
+        if (await Promise.race([prompt, dismissed]) !== accept) return;
+      } finally {
+        dismissPrompt = undefined;
+      }
     }
     if (!workspace.isTrusted) return;
     const file = await window.withProgress({
@@ -125,7 +130,14 @@ function installer(vscode, t, download = downloadServer) {
     if (explicit && file) window.showInformationMessage(t('download.using', file));
     return file;
   }
-  return explicit => pending ??= install(explicit).finally(() => { pending = undefined; });
+  const request = explicit => pending ??= install(explicit).finally(() => { pending = undefined; });
+  // An explicit command supersedes the first-use prompt. If the download has
+  // already begun, wait for its atomic publish before changing installations.
+  request.settle = () => {
+    dismissPrompt?.();
+    return pending;
+  };
+  return request;
 }
 
 module.exports = { installer, downloadServer, response };

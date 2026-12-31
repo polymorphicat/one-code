@@ -65,7 +65,8 @@ function rpcEnvironment() {
 }
 
 function activate(context) {
-  return activateWhenTrusted(vscode, context, start, findServer, installer(vscode, t), async () => {
+  // Command activation must finish even when a first-use prompt is still open.
+  void activateWhenTrusted(vscode, context, start, findServer, installer(vscode, t), async () => {
     await deactivate();
     await vscode.commands.executeCommand('setContext', 'oneLsp.running', false);
     await vscode.commands.executeCommand('setContext', 'oneLsp.jvm', false);

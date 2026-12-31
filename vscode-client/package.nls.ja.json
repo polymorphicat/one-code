@@ -136,7 +136,7 @@
   "go.inactive": "有効な Go 公式拡張機能は検出されませんでした。",
   "go.view": "Go 拡張機能を表示",
   "config.serverPath": "One LSP の絶対パス。空欄ならローカルのインストールを検出します。変更後に再読み込みしてください。",
-  "activation.missingServer": "One LSP が見つかりません。One LSP Server をインストールするか one-lsp.serverPath を設定し、状態を再確認してください。",
+  "activation.missingServer": "One LSP が見つかりません。「One LSP: インストール済みサーバーを選択」を実行するか、one-lsp.serverPath と one-lsp.serverDownload を確認してからインストールしてください。",
   "config.bundledLanguages": "クライアントで使用する言語を選択し、再読み込みしてください。文法とスニペットは引き続き利用できます。",
   "activation.bundled": "信頼済みワークスペースで対応ファイルを開き、One LSP › Bundled Languages を確認してください。",
   "config.serverDownload": "One LSP がない場合、確認（ask）、自動ダウンロード（automatic）、禁止（never）から選びます。ユーザー設定のみ有効です。",

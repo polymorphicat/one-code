@@ -11,9 +11,9 @@ const run = promisify(execFile);
 const { userService } = require('./registration');
 const { binary, serviceDirectory, localServer, setting } = require('./runtime');
 
-async function findServer({ workspace, extensions }) {
+async function findServer({ workspace, extensions }, allowProvision = true) {
   const file = localServer(workspace);
-  if (file || !workspace.isTrusted || setting(workspace, 'serverPath')) return file;
+  if (file || !allowProvision || !workspace.isTrusted || setting(workspace, 'serverPath')) return file;
   const provider = await extensions.getExtension(publisher + '.one-lsp-server')?.activate();
   await provider?.ensure?.();
   return localServer(workspace);
