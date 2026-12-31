@@ -34,7 +34,7 @@ function host(test, create) {
     },
     showInformationMessage:async text => {notices.push(text);},
     showErrorMessage:async text => {errors.push(text);},
-    createOutputChannel:()=>output,
+    createOutputChannel(name){ assert.equal(name, 'One Code · ACP'); return output; },
     withProgress:async (_,callback)=>callback(null,{
       onCancellationRequested(cancel){events.cancel=cancel;return disposable;},
     }),

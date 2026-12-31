@@ -61,7 +61,7 @@ function registerAcp(vscode, context, t, createClient = options => {
     const { agent, cwd } = target;
     detach();
     if (!output) {
-      const channel = window.createOutputChannel('One LSP · ACP');
+      const channel = window.createOutputChannel('One Code · ACP');
       context.subscriptions.push(channel);
       output = transcript(channel, t);
     }
