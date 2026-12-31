@@ -3,6 +3,7 @@ const { translator } = require('./i18n');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
 const { findServer, workspaceTransport } = require('./shared');
+const { installer } = require('./download');
 const { createStatus } = require('./status');
 const { activateWhenTrusted, sourceDownloadGroups, hasJVM, watchPatterns } = require('./activation');
 
@@ -64,14 +65,18 @@ function rpcEnvironment() {
 }
 
 function activate(context) {
-  return activateWhenTrusted(vscode, context, start, findServer);
+  return activateWhenTrusted(vscode, context, start, findServer, installer(vscode, t), async () => {
+    await deactivate();
+    await vscode.commands.executeCommand('setContext', 'oneLsp.running', false);
+    await vscode.commands.executeCommand('setContext', 'oneLsp.jvm', false);
+  });
 }
 
 async function start(context, languages, documentSelector, executable) {
   const { LanguageClient, State, ErrorAction, CloseAction } = require('vscode-languageclient/node');
-  const shared = ['darwin', 'linux'].includes(process.platform) &&
+  const shared = ['darwin', 'linux', 'win32'].includes(process.platform) &&
     vscode.workspace.getConfiguration('one-lsp').get('shareWorkspaceIndex', true);
-  lifetime = new AbortController();
+  const controller = lifetime = new AbortController();
   const jvm = hasJVM(languages);
   const goBuild = () => vscode.workspace.getConfiguration('one-lsp').get('goBuild', {});
   const watchers = watchPatterns(languages).map(glob => vscode.workspace.createFileSystemWatcher(glob));
@@ -82,14 +87,14 @@ async function start(context, languages, documentSelector, executable) {
   client = new LanguageClient(
     'one-lsp',
     'One LSP',
-    shared ? workspaceTransport(executable, lifetime.signal, t) : { command: executable },
+    shared ? workspaceTransport(executable, controller.signal, t) : { command: executable },
     {
       // Restart the whole LSP session so languageclient replays didOpen with
       // current unsaved text and registers file watchers after initialize.
       errorHandler: shared ? {
         error: () => ({ action: ErrorAction.Continue, handled: true }),
         closed: () => ({
-          action: lifetime.signal.aborted ? CloseAction.DoNotRestart : CloseAction.Restart,
+          action: controller.signal.aborted ? CloseAction.DoNotRestart : CloseAction.Restart,
           handled: true,
         }),
       } : undefined,

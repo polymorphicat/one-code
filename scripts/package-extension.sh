@@ -1,5 +1,5 @@
 #!/bin/bash
-# The portable client never builds, extracts or installs a language server.
+# The portable client package does not bundle a language server.
 set -euo pipefail
 base="$(cd "$(dirname "$0")/.." && pwd)"
 host="$base/vscode-client"
@@ -13,7 +13,7 @@ case "$kind" in
 esac
 native=$(node -p 'process.platform + "-" + process.arch')
 case "$target" in
-  darwin-arm64|darwin-x64|linux-x64|linux-arm64) ;;
+  darwin-arm64|darwin-x64|linux-x64|linux-arm64|win32-x64|win32-arm64) ;;
   *) echo "Unsupported target: $target" >&2; exit 1 ;;
 esac
 if [ -e "$server/.git" ]; then
@@ -28,33 +28,36 @@ mkdir -p "$stage/bin"
 printf '%s\n' "$revision" > "$stage/bin/one-lsp.commit"
 if [ "$kind" = server ]; then
   src="$base/vscode-server"
+  os="${target%-*}"
+  binary=one-lsp
+  if [ "$os" = win32 ]; then os=windows; binary=one-lsp.exe; fi
   arch="${target#*-}"
   if [ "$arch" = x64 ]; then arch=amd64; fi
   if [ -n "${4:-}" ]; then
     # A release builder can supply its already verified cross-build directory.
-    cp "$4/"{one-lsp,THIRD_PARTY_NOTICES.txt} "$stage/bin/"
+    cp "$4/$binary" "$4/THIRD_PARTY_NOTICES.txt" "$stage/bin/"
   else
-    GOOS="${target%-*}" GOARCH="$arch" "$server/scripts/build-server.sh" "$stage/bin"
+    GOOS="$os" GOARCH="$arch" "$server/scripts/build-server.sh" "$stage/bin"
   fi
   mv "$stage/bin/THIRD_PARTY_NOTICES.txt" "$stage/"
-  chmod 755 "$stage/bin/one-lsp"
+  chmod 755 "$stage/bin/$binary"
   if [ "$target" = "$native" ]; then
-    test "$("$stage/bin/one-lsp" --version)" = "$(cd "$src" && node -p "require('./package.json').version")"
-    "$stage/bin/one-lsp" --self-test
+    test "$("$stage/bin/$binary" --version)" = "$(cd "$src" && node -p "require('./package.json').version")"
+    "$stage/bin/$binary" --self-test
   fi
-  cp "$server/scripts/install-server.sh" "$stage/bin/"
+  if [ "$os" != windows ]; then cp "$server/scripts/install-server.sh" "$stage/bin/"; fi
   cp "$src/"{package.json,extension.js,README.md} "$stage/"
   tools="$work/tools"
   mkdir "$tools"
   args=(--no-dependencies --target "$target")
 else
   src="$host"
-  cp "$src/"{package.json,extension.js,activation.js,shared.js,status.js,.vscodeignore,README.md} "$stage/"
+  cp "$src/"{package.json,extension.js,activation.js,shared.js,status.js,download.js,registration.js,management.js,server-release.json,.vscodeignore,README.md} "$stage/"
   cp -R "$src/schemas" "$stage/"
   tools="$stage"
   args=(--dependencies)
 fi
-cp "$host/"{LICENSE,i18n.js} "$stage/"
+cp "$host/"{LICENSE,i18n.js,runtime.js} "$stage/"
 cp "$src/package.nls.json" "$src"/package.nls.{zh-cn,es,pt-br,ja,de}.json "$stage/"
 cp "$src/package.nls.zh-cn.json" "$stage/package.nls.zh.json"
 cp "$src/package.nls.pt-br.json" "$stage/package.nls.pt.json"

@@ -9,20 +9,24 @@ const { pathToFileURL } = require('node:url');
 
 test('separate VSIXs support an external installation, optional provisioning and a shared daemon',
   { timeout: 90000 }, async t => {
-    const home = fs.mkdtempSync('/tmp/one-pair-');
+    const windows = process.platform === 'win32';
+    const home = fs.mkdtempSync(join(windows ? require('node:os').tmpdir() : '/tmp', 'one-pair-'));
+    process.env.LOCALAPPDATA = home;
     process.env.HOME = home;
     process.env.ONE_LSP_INDEX_CACHE = join(home, 'index');
     process.env.ONE_LSP_CACHE = join(home, 'cache');
-    const exe = join(home, '.local/share/one-lsp/one-lsp');
+    const binary = windows ? 'one-lsp.exe' : 'one-lsp';
+    const exe = join(home, windows ? 'one-lsp' : '.local/share/one-lsp', binary);
     const run = (...args) => execFileSync(exe, args, { encoding: 'utf8', timeout: 20000 }).trim();
     const status = () => JSON.parse(run('service', 'status'));
     const connections = [];
     t.after(() => {
       for (const { rpc, reader } of connections) { rpc.dispose(); reader.destroy(); }
       try { run('service', 'stop'); } catch {}
-      fs.rmSync(home, { recursive: true, force: true });
+      fs.rmSync(home, { recursive: true, force: true, maxRetries: 8 });
     });
     function unpack(vsix, name) {
+      if (fs.statSync(vsix).isDirectory()) return join(resolve(vsix), 'extension');
       const dir = join(home, name);
       execFileSync('unzip', ['-q', resolve(vsix), '-d', dir]);
       return join(dir, 'extension');
@@ -68,8 +72,8 @@ test('separate VSIXs support an external installation, optional provisioning and
     assert(!fs.existsSync(exe));
     assert.deepEqual(enabledLanguages(extensions, api.workspace), []);
     api.workspace.isTrusted = true;
-    custom = join(home, 'external server');
-    fs.copyFileSync(join(server, 'bin/one-lsp'), custom);
+    custom = join(home, windows ? 'external server.exe' : 'external server');
+    fs.copyFileSync(join(server, 'bin', binary), custom);
     fs.chmodSync(custom, 0o755);
     await activate();
     const external = await findServer(api);
@@ -83,6 +87,8 @@ test('separate VSIXs support an external installation, optional provisioning and
       assert.equal(id, serverPkg.publisher + '.' + serverPkg.name);
       return { activate };
     };
+    await activate();
+    assert(!fs.existsSync(exe), 'command registration should not provision an executable');
     assert.equal(await findServer(api), exe);
     assert.equal(run('--version'), serverPkg.version);
     assert.equal(status().running, false);

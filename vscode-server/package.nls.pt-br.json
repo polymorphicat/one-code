@@ -4,5 +4,6 @@
   "replace": "Substituir servidor",
   "confirm": "Substituir {0} pelo One LSP {1}? Outra instalação poderá ser sobrescrita. Os clientes terão que se reconectar.",
   "installed": "One LSP instalado em {0}.",
-  "failed": "Falha ao instalar One LSP. {0}"
+  "failed": "Falha ao instalar One LSP. {0}",
+  "external": "one-lsp.serverPath está configurado. Gerencie a instalação externamente ou apague a configuração."
 }

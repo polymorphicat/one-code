@@ -2,9 +2,9 @@
 
 [English](README.md) · [MIT](LICENSE) · [上游项目和授权](THIRD_PARTY.md)
 
-**开发预览版 · Client 0.27.3 · Server 0.27.2** 的命令、设置、状态栏和进度提示跟随每个 VS Code 窗口的显示语言。通过 **配置显示语言** 切换中文、英语、西班牙语、葡萄牙语、日语或德语。未支持的语言回退到英语。
+**开发预览版 · Client 0.27.4 · Server 0.27.3** 的命令、设置、状态栏和进度提示跟随每个 VS Code 窗口的显示语言。通过 **配置显示语言** 切换中文、英语、西班牙语、葡萄牙语、日语或德语。未支持的语言回退到英语。
 
-One Code 提供 Web 代码视图和 VS Code 的 13 种语言资源。[One LSP Client](vscode-client) 负责编辑器接入、命令和状态栏。[One LSP Server](vscode-server) 是可选的服务端扩展。macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。最后一个工作区或只读快照断开 30 秒后，服务自动退出，下次使用时按需启动。
+One Code 提供 Web 代码视图和 VS Code 的 13 种语言资源。[One LSP Client](vscode-client) 负责编辑器接入、命令和状态栏。[One LSP Server](vscode-server) 是可选的服务端扩展。Windows、macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。最后一个工作区或只读快照断开 30 秒后，服务自动退出，下次使用时按需启动。
 
 [One Code 服务端模块](server/README.md) 独立构建，供 Node 24 宿主注入 存储接口，读取本机 Git、持续更新 Diff 并按固定版本读取历史材料。Web 与 VS Code 扩展无需安装该模块。
 
@@ -24,23 +24,46 @@ git pull --ff-only
 
 ## 安装 VS Code 扩展
 
+在扩展面板选择“从 VSIX 安装”，只安装 Client。首次打开受支持的文件时，如果没有找到本机服务，客户端会询问是否下载并校验对应的 [GitHub Release](https://github.com/polymorphicat/one-lsp/releases/tag/v0.27.3)。也可以执行 **One LSP: 安装服务端**。在 VS Code 用户设置中将 `one-lsp.serverDownload` 设为 `automatic` 可自动下载，设为 `never` 可禁止下载。工作区不能授权下载。
+
+Windows x64 和 arm64 的默认位置是 `%LOCALAPPDATA%\one-lsp\one-lsp.exe`。macOS 和 Linux 默认安装在 `~/.local/share/one-lsp/one-lsp`。
+
+## 管理共享服务端
+
+在受信任的窗口打开命令面板，搜索 **One LSP**。
+
+| 命令 | 作用 |
+| --- | --- |
+| 安装服务端 | 下载到默认位置，已有安装就复用。 |
+| 安装服务端并注册按需启动 | 安装完成后向当前用户的系统服务管理器注册。 |
+| 为已安装的服务端注册按需启动 | 直接注册默认路径中的程序，无需下载。 |
+| 关联已安装的服务端 | 选择并校验本机程序，更新用户设置 `one-lsp.serverPath`，然后重新连接。 |
+| 解除服务端注册 | 移除注册并保留程序。 |
+| 卸载服务端 | 断开当前窗口，解除注册并删除默认安装。保留缓存和外部程序。 |
+
+普通安装无需注册。可选的按需注册在 macOS 使用 launchd 用户代理，在 Linux 使用 systemd 用户单元，在 Windows 使用没有自动触发器的计划任务。登录时不会启动。共享模式下，打开支持的文件时客户端先检查进程，缺少时才请求启动。其他客户端可以在连接前执行 `one-lsp service ensure`。最后一个连接断开 30 秒后退出。
+
+有其他会话在线或解除注册失败时，会中止卸载。只处理当前用户下指向默认程序的注册项。对于能识别的自建 One LSP 用户代理或 systemd 单元，会停用任务并保留配置文件。单独卸载 VS Code 插件会保留共享服务端。
+
+## 在 macOS 和 Linux 上从源码安装
+
 ```bash
 git clone -b dev https://github.com/polymorphicat/one-code.git
 cd one-code
-./install.sh --with-server
+./install.sh --client-only
 ```
 
 | 操作 | 安装内容 |
 | --- | --- |
-| `./install.sh` 或 `./install.sh --client-only` | 只装含 13 种语言的 Client，沿用本机已有服务 |
+| `./install.sh` 或 `./install.sh --client-only` | 只装含 13 种语言的 Client，复用本机程序或按需下载 |
 | `./install.sh --with-server` | 一次安装 Client、Server 两款扩展 |
 | `./install.sh --server-vsix` | 只安装 Server 扩展 |
 | `./install.sh --server-only` | 直接安装或更新共享程序，无需 VS Code |
 | `./install.sh --all` 或 `./install.sh go java kotlin` | 兼容模式，使用已有服务，安装模块化客户端和独立语言包 |
 
-Client 的 ID 是 `polymorphicat.one-lsp`。不同发布者的扩展会分别安装，切换时请停用或卸载旧发布者的扩展。已有服务时直接安装 Client 即可。默认路径是 `~/.local/share/one-lsp/one-lsp`。若由其他渠道安装到别处，请在 VS Code 用户设置把 `one-lsp.serverPath` 设为程序的绝对路径。工作区设置不能指定要执行的程序。找不到服务时，安装后可以执行 **One LSP: 显示状态** 重试。
+Client 的 ID 是 `polymorphicat.one-lsp`。不同发布者的扩展会分别安装，切换时请停用或卸载旧发布者的扩展。已有服务时直接安装 Client 即可。macOS 和 Linux 的默认路径是 `~/.local/share/one-lsp/one-lsp`。若由其他渠道安装到别处，请在 VS Code 用户设置把 `one-lsp.serverPath` 设为程序的绝对路径。工作区设置不能指定要执行的程序。找不到服务时，安装后可以执行 **One LSP: 显示状态** 重试。
 
-Server 的 ID 是 `polymorphicat.one-lsp-server`。首次打开受信任的工作区时，仅补装缺失的服务端。已有默认程序或指定了外部路径时跳过。升级 Server 扩展后，要替换默认程序需执行 **One LSP Server: 安装或更新** 并确认。卸载扩展会保留共享程序和缓存，其他客户端可继续使用。
+Server 的 ID 是 `polymorphicat.one-lsp-server`。客户端按需调用此扩展补装缺失的服务端。已有默认程序或指定了外部路径时跳过。升级 Server 扩展后，要替换默认程序需执行 **One LSP Server: 安装或更新** 并确认。卸载扩展会保留共享程序和缓存，其他客户端可继续使用。
 
 安装或修改配置后执行 **Developer: Reload Window**。13 语言客户端可通过用户设置 `one-lsp.bundledLanguages` 调整范围。为避免片段重复，可停用旧的独立语言包。模块化客户端沿用 `one-lsp.typescriptNavigation` 和 `one-lsp.navigationLanguages`。两种客户端 ID 相同，选择一种安装即可。各语言的检查范围见 [One LSP 诊断说明](https://github.com/polymorphicat/one-lsp/blob/dev/docs/diagnostics.md)。
 

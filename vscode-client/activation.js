@@ -113,7 +113,7 @@ function sourceDownloadGroups(workspace, enabled) {
 
 // Activation can precede didOpen. Wait for both trust and a document covered
 // by an installed language extension. Never start one client per language.
-function activateWhenTrusted(vscode, context, start, findServer) {
+function activateWhenTrusted(vscode, context, start, findServer, install, stop) {
   const { workspace, extensions, commands, window } = vscode;
   const t = translator(vscode.env?.language);
   const failed = err => window.showErrorMessage(t('activation.failed', err.message));
@@ -121,16 +121,24 @@ function activateWhenTrusted(vscode, context, start, findServer) {
     const grant = workspace.onDidGrantWorkspaceTrust(() => {
       if (!workspace.isTrusted) return;
       grant.dispose();
-      activateWhenTrusted(vscode, context, start, findServer)?.catch(failed);
+      activateWhenTrusted(vscode, context, start, findServer, install, stop)?.catch(failed);
     });
     context.subscriptions.push(grant);
     return;
   }
   let active;
+  let current;
+  let suspended = false;
+  let session;
+  const disposeSession = () => {
+    for (const disposable of session?.subscriptions.splice(0).reverse() ?? []) disposable.dispose();
+  };
+  context.subscriptions.push({dispose:disposeSession});
   let checking = false;
   let missing = false;
   const tryStart = async (doc, manual = false) => {
-    if (active || checking || !workspace.isTrusted) return;
+    if (active || checking || !workspace.isTrusted || (suspended && !manual)) return;
+    suspended = false;
     const enabled = enabledLanguages(extensions, workspace);
     if (!enabled.length) return;
     const selector = selectors(enabled);
@@ -141,24 +149,56 @@ function activateWhenTrusted(vscode, context, start, findServer) {
       checking = true;
       try {
         executable = await findServer(vscode);
+        if (!executable && (!missing || manual)) {
+          missing = true;
+          if (install) executable = await install(false);
+          else window.showInformationMessage(t('activation.missingServer'));
+        }
       } finally {
         checking = false;
       }
-      if (!workspace.isTrusted || active) return;
-      if (!executable) {
-        if (!missing || manual) window.showInformationMessage(t('activation.missingServer'));
-        missing = true;
-        return;
-      }
+      if (!workspace.isTrusted || active || suspended || !executable || !workspace.textDocuments.some(matches)) return;
     }
     active = enabled;
+    current = executable;
+    session = {subscriptions:[]};
     help.dispose();
-    return start(context, enabled, selector, executable);
+    try {
+      await start(session, enabled, selector, executable);
+    } catch (err) {
+      await detach();
+      throw err;
+    }
   };
   const wake = doc => tryStart(doc)?.catch(failed);
-  const help = commands.registerCommand('one-lsp.showStatus', () => missing
+  const registerHelp = () => commands.registerCommand('one-lsp.showStatus', () => missing
     ? tryStart(undefined, true).catch(failed)
     : window.showInformationMessage(t('activation.enable')));
+  let help = registerHelp();
+  async function detach(file) {
+    if (file && current && !require('./management').sameFile(file,current)) return;
+    suspended = true;
+    missing = true;
+    if (!active) return;
+    try {
+      await stop?.();
+    } finally {
+      disposeSession();
+      current = active = undefined;
+      help = registerHelp();
+    }
+  }
+  if (install) {
+    const { management, sameFile } = require('./management');
+    const resume = () => { suspended = missing = false; return wake(); };
+    context.subscriptions.push(...management(vscode, t, install, {
+      wake: resume, detach,
+      async switchTo(file) {
+        if (active && !sameFile(current,file)) await detach();
+        await resume();
+      },
+    }));
+  }
   const refresh = async () => {
     if (!active) return wake();
     if (enabledLanguages(extensions, workspace).join() === active.join()) return;
@@ -167,9 +207,12 @@ function activateWhenTrusted(vscode, context, start, findServer) {
       await commands.executeCommand('workbench.action.reloadWindow');
     }
   };
-  context.subscriptions.push(help, workspace.onDidOpenTextDocument(wake), extensions.onDidChange(refresh),
+  context.subscriptions.push({dispose:() => help.dispose()}, workspace.onDidOpenTextDocument(wake), extensions.onDidChange(refresh),
     workspace.onDidChangeConfiguration(event => {
-      if (event.affectsConfiguration('one-lsp.serverPath') && !active) return wake();
+      if (!active && !suspended && (event.affectsConfiguration('one-lsp.serverPath') || event.affectsConfiguration('one-lsp.serverDownload'))) {
+        missing = false;
+        return wake();
+      }
       if (event.affectsConfiguration('one-lsp.bundledLanguages') ||
           event.affectsConfiguration('one-lsp.typescriptNavigation') ||
           event.affectsConfiguration('one-lsp.navigationLanguages')) return refresh();

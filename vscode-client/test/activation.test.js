@@ -310,3 +310,35 @@ test('missing server is actionable once and a late installation starts a single 
   assert.deepEqual(starts, [[['java'], server]]);
   assert.equal(events.listenerCount('one-lsp.showStatus'), 0);
 });
+
+test('on-demand install waits for a trusted matching file and deduplicates opening bursts', async () => {
+  const doc = document('go', '/example.go');
+  const { vscode, events, context, calls } = fixture(false, new Set(['go']), []);
+  const installed = [];
+  let allow;
+  const install = explicit => new Promise(resolve => { installed.push(explicit); allow = resolve; });
+  await activateWhenTrusted(vscode, context, (_, languages, _selector, file) => calls.push([languages,file]),
+    async () => undefined, install);
+  events.emit('open',doc);
+  assert.deepEqual(installed,[]);
+  vscode.workspace.isTrusted = true;
+  events.emit('trust');
+  events.emit('open',document('xml'));
+  assert.deepEqual(installed,[]);
+  vscode.workspace.textDocuments = [doc];
+  events.emit('open',doc);
+  events.emit('open',doc);
+  await new Promise(setImmediate);
+  assert.deepEqual(installed,[false]);
+  allow(undefined);
+  await new Promise(setImmediate);
+  events.emit('open',doc);
+  await new Promise(setImmediate);
+  assert.deepEqual(installed,[false]);
+  events.emit('one-lsp.showStatus');
+  await new Promise(setImmediate);
+  assert.deepEqual(installed,[false,false]);
+  allow('/external/one-lsp');
+  await new Promise(setImmediate);
+  assert.deepEqual(calls,[[['go'],'/external/one-lsp']]);
+});

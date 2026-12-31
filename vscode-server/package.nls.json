@@ -4,5 +4,6 @@
   "replace": "Replace Server",
   "confirm": "Replace {0} with One LSP {1}? This can replace a separately managed version and reconnect active clients.",
   "installed": "One LSP is installed at {0}.",
-  "failed": "One LSP installation failed. {0}"
+  "failed": "One LSP installation failed. {0}",
+  "external": "One LSP uses one-lsp.serverPath. Manage this installation externally or clear the setting."
 }

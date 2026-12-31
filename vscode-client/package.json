@@ -8,7 +8,7 @@
     "url": "https://github.com/polymorphicat/one-code.git",
     "directory": "vscode-client"
   },
-  "version": "0.27.3",
+  "version": "0.27.4",
   "license": "MIT",
   "engines": {
     "vscode": "^1.82.0"
@@ -65,6 +65,13 @@
     "configuration": {
       "title": "One LSP",
       "properties": {
+        "one-lsp.serverDownload": {
+          "type": "string",
+          "scope": "machine",
+          "enum": ["ask", "automatic", "never"],
+          "default": "ask",
+          "description": "%config.serverDownload%"
+        },
         "one-lsp.serverPath": {
           "type": "string",
           "scope": "machine",
@@ -180,6 +187,36 @@
     },
     "commands": [
       {
+        "command": "one-lsp.uninstallServer",
+        "title": "%command.uninstallServer%",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "one-lsp.installAndRegisterServer",
+        "title": "%command.installAndRegisterServer%",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "one-lsp.registerServer",
+        "title": "%command.registerServer%",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "one-lsp.unregisterServer",
+        "title": "%command.unregisterServer%",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "one-lsp.selectServer",
+        "title": "%command.selectServer%",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "one-lsp.installServer",
+        "title": "%command.installServer%",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
         "command": "one-lsp.rescan",
         "title": "%command.rescan%",
         "enablement": "isWorkspaceTrusted && oneLsp.running"
@@ -231,7 +268,8 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "vscode-languageclient": "9.0.1"
+    "vscode-languageclient": "9.0.1",
+    "yauzl": "3.4.0"
   },
   "devDependencies": {
     "@vscode/vsce": "4.1.1"

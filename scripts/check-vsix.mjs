@@ -20,6 +20,7 @@ const revision = read('bin/one-lsp.commit').toString().trim();
 assert.match(revision, /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/);
 if (expected) assert.equal(revision, expected);
 assert(read('LICENSE.txt').equals(source('vscode-client/LICENSE')));
+assert(read('runtime.js').equals(source('vscode-client/runtime.js')));
 assert(read('i18n.js').equals(source('vscode-client/i18n.js')));
 assert(read('extension.js').equals(source(root+'/extension.js')));
 const allLanguages = pkg.contributes.configuration?.properties['one-lsp.bundledLanguages']?.default;
@@ -34,9 +35,20 @@ for (const locale of ['', 'zh-cn', 'zh', 'es', 'pt-br', 'pt', 'ja', 'de']) {
 const notices = read('THIRD_PARTY_NOTICES.txt').toString();
 const binaries = names.filter(p => p.startsWith('extension/bin/')).sort();
 if (server) {
-  assert.deepEqual(binaries,['extension/bin/install-server.sh','extension/bin/one-lsp','extension/bin/one-lsp.commit']);
+  const windows = target.startsWith('win32-');
+  if (windows) {
+    assert.deepEqual(binaries, ['extension/bin/one-lsp.commit','extension/bin/one-lsp.exe']);
+    const exe = execFileSync('unzip', ['-p', resolve(file), 'extension/bin/one-lsp.exe'], {maxBuffer: 320*1024*1024});
+    assert.equal(exe.readUInt16LE(), 0x5a4d);
+    const pe = exe.readUInt32LE(0x3c);
+    assert.equal(exe.readUInt32LE(pe), 0x4550);
+    assert.equal(exe.readUInt16LE(pe + 4), target === 'win32-x64' ? 0x8664 : 0xaa64);
+    assert.match(notices, /github.com\/Microsoft\/go-winio/);
+  } else {
+    assert.deepEqual(binaries,['extension/bin/install-server.sh','extension/bin/one-lsp','extension/bin/one-lsp.commit']);
+    assert(read('bin/install-server.sh').equals(source('vendor/one-lsp/scripts/install-server.sh')));
+  }
   assert(!names.some(p => /^extension\/(node_modules|languages|schemas)\//.test(p)));
-  assert(read('bin/install-server.sh').equals(source('vendor/one-lsp/scripts/install-server.sh')));
   const xml = execFileSync('unzip', ['-p',file,'extension.vsixmanifest'],{encoding:'utf8'});
   assert(xml.includes('TargetPlatform="' + target + '"'));
   assert.match(notices, /Go standard library\s+Copyright (?:\(c\) )?\d+ The Go Authors/i);
@@ -45,7 +57,13 @@ if (server) {
   // vscode-languageclient uses its bundled process-tree helper in private stdio mode.
   const helper = 'extension/node_modules/vscode-languageclient/lib/node/terminateProcess.sh';
   assert(!names.some(p => p !== helper && /\.(?:exe|node|sh|dylib|so|vsix)$/.test(p)));
-  for (const path of ['activation.js','shared.js','status.js']) assert(read(path).equals(source('vscode-client/'+path)));
+  for (const path of ['activation.js','shared.js','status.js','download.js','registration.js','management.js','server-release.json']) assert(read(path).equals(source('vscode-client/'+path)));
+  const pins = JSON.parse(read('server-release.json'));
+  assert.equal(pins.version, JSON.parse(source('vscode-server/package.json')).version);
+  assert.deepEqual(Object.keys(pins.sha256).sort(), [
+    'darwin-arm64', 'darwin-x64', 'linux-arm64', 'linux-x64', 'win32-arm64', 'win32-x64',
+  ]);
+  for (const hash of Object.values(pins.sha256)) assert.match(hash, /^[0-9a-f]{64}$/);
   for (const [path, dep] of Object.entries(JSON.parse(source('vscode-client/package-lock.json')).packages)) {
     if (!path || dep.dev) continue;
     const name = path.split('node_modules/').at(-1);

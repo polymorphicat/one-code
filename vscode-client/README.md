@@ -2,23 +2,61 @@
 
 [Installation](https://github.com/polymorphicat/one-code/tree/dev) · [Language coverage](https://github.com/polymorphicat/one-lsp/blob/dev/docs/language-features.md) · [Credits](https://github.com/polymorphicat/one-lsp/blob/dev/THIRD_PARTY.md)
 
-This VS Code extension connects to a separately installed One LSP server. It never installs, downloads or updates a server executable.
+Install just One LSP Client. Open a supported file in a trusted workspace or run **One LSP: Install Server**. All 13 languages use the same server.
 
-- **Already have One LSP?** Install only Client. It looks for `~/.local/share/one-lsp/one-lsp`. If another application installed the executable elsewhere, set `one-lsp.serverPath` to its absolute path in VS Code user settings.
-- **New installation?** Install the [One LSP Server extension](https://github.com/polymorphicat/one-code/tree/dev/vscode-server) for your platform as well. It provides the shared executable on first trusted activation. Only an explicit, confirmed update can replace an existing installation.
+- **Already installed?** An absolute user setting `one-lsp.serverPath` wins. An invalid override stops discovery. Otherwise Client checks the per-user directory, common system install locations, then the optional [offline provider](https://github.com/polymorphicat/one-code/tree/dev/vscode-server). It never searches the project or its PATH.
+- **First download** defaults to a prompt. Set `one-lsp.serverDownload` in user settings to `automatic` to skip the prompt or `never` to block downloads. The client fetches only the pinned version and architecture from [GitHub Releases](https://github.com/polymorphicat/one-lsp/releases). It verifies the SHA-256 stored in the VSIX before extracting, checking the version and running a local self-test. Files and project metadata are not sent with this request.
+- **Shared location** is `%LOCALAPPDATA%\one-lsp\one-lsp.exe` on Windows or `~/.local/share/one-lsp/one-lsp` on macOS and Linux. Each supports x64 and arm64. Uninstalling either extension preserves the executable and cache. Registration is optional. Existing programs are never updated automatically.
+
 - **Upgrading?** This client uses `polymorphicat.one-lsp`. Disable or uninstall copies from another publisher before enabling it. Reload the window. The 13-language client includes the language assets. Disable old One Code language packs to avoid duplicate snippets. Use `one-lsp.bundledLanguages` to narrow the selection.
 
 Open a supported file in a trusted workspace. Click **One LSP** in the status bar to inspect the current document, index activity, server version, PID and memory. If you installed a server after opening a file, run **One LSP: Show Status** to retry. Reload the window after changing a path or language setting.
 
-On macOS and Linux, trusted windows share one local service. Unsaved edits stay in their session. The service exits 30 seconds after the last workspace or snapshot disconnects. Turn off `one-lsp.shareWorkspaceIndex` for a private process. The interface follows the VS Code display language and supports English, 简体中文, Español, Português (Brasil), 日本語 and Deutsch.
+On Windows, macOS and Linux, trusted windows share one local service. Unsaved edits stay in their session. The service exits 30 seconds after the last workspace or snapshot disconnects. Turn off `one-lsp.shareWorkspaceIndex` for a private process. The interface follows the VS Code display language and supports English, 简体中文, Español, Português (Brasil), 日本語 and Deutsch.
+
+## Manage the shared server
+
+In a trusted window, open the Command Palette and search for **One LSP**.
+
+| One LSP command | Effect |
+| --- | --- |
+| Install Server | Download to the default location or reuse that installation. |
+| Install and Register Server on Demand | Install, then register with the current user's service manager. |
+| Register Installed Server on Demand | Register the default executable without downloading. |
+| Select Installed Server | Validate a selected executable, save the user setting `one-lsp.serverPath` and reconnect. |
+| Unregister Server | Remove the registration and keep the executable. |
+| Uninstall Server | Disconnect this window, unregister and remove the default installation. Keep caches and external executables. |
+
+Registration is optional. macOS uses a LaunchAgent, Linux a static systemd user unit and Windows a scheduled task without a trigger. Signing in does not start One LSP. In shared mode a client requests startup for a supported file when the service is absent. Other clients can call `one-lsp service ensure` before connecting. The last disconnect starts a 30-second idle timeout.
+
+Uninstall stops if another session is active or registration cleanup fails. The client only manages per-user entries for this executable. For a matching custom LaunchAgent or systemd unit named for One LSP it disables the job and preserves the file. Uninstalling a VS Code extension alone leaves the shared server installed.
 
 ## 中文
 
-客户端 ID 为 `polymorphicat.one-lsp`。更换发布者后，请停用或卸载旧扩展。默认连接 `~/.local/share/one-lsp/one-lsp`。已有服务时只需装 Client，其他安装位置可在 VS Code 用户设置中填写 `one-lsp.serverPath` 的绝对路径。没有服务时再安装 One LSP Server 扩展。两款扩展可独立安装和更新。
+只需安装客户端 `polymorphicat.one-lsp`。在受信任的工作区打开支持的文件，或手动执行 **One LSP: 安装服务端**。客户端先检查用户设置 `one-lsp.serverPath`、当前用户和系统的常见安装位置，再检查可选的离线安装扩展。指定的路径无效时会停止，避免安装第二份程序。
+
+没有找到服务端时，默认询问是否从 GitHub Releases 下载。用户设置 `one-lsp.serverDownload` 可选 `ask`、`automatic` 或 `never`。下载后按客户端内置的 SHA-256 校验，通过版本检查和自测后才安装。Windows 默认使用 `%LOCALAPPDATA%\one-lsp\one-lsp.exe`，macOS 和 Linux 默认使用 `~/.local/share/one-lsp/one-lsp`。已有服务端不会被自动覆盖，卸载扩展也会保留共享程序和缓存。
 
 13 语言版可用 `one-lsp.bundledLanguages` 选择语言。已有独立语言包时可停用，避免重复片段。重载窗口后打开受信任项目中的源文件。点击底栏的 One LSP 可查看文件解析状态、索引进度、版本、PID 和内存占用。如果之前没有找到服务，安装后执行 **One LSP: 显示状态** 重试。
 
 来自不同窗口的未保存编辑相互隔离。关闭最后一个工作区和只读快照连接 30 秒后，服务会退出。修改服务路径或语言选择后，请重载窗口。
+
+## 管理共享服务端
+
+在受信任的窗口打开命令面板，搜索 **One LSP**。
+
+| 命令 | 作用 |
+| --- | --- |
+| 安装服务端 | 下载到默认位置，已有安装就复用。 |
+| 安装服务端并注册按需启动 | 安装完成后向当前用户的系统服务管理器注册。 |
+| 为已安装的服务端注册按需启动 | 直接注册默认路径中的程序，无需下载。 |
+| 关联已安装的服务端 | 选择并校验本机程序，更新用户设置 `one-lsp.serverPath`，然后重新连接。 |
+| 解除服务端注册 | 移除注册并保留程序。 |
+| 卸载服务端 | 断开当前窗口，解除注册并删除默认安装。保留缓存和外部程序。 |
+
+普通安装无需注册。可选的按需注册在 macOS 使用 launchd 用户代理，在 Linux 使用 systemd 用户单元，在 Windows 使用没有自动触发器的计划任务。登录时不会启动。共享模式下，打开支持的文件时客户端先检查进程，缺少时才请求启动。其他客户端可以在连接前执行 `one-lsp service ensure`。最后一个连接断开 30 秒后退出。
+
+有其他会话在线或解除注册失败时，会中止卸载。只处理当前用户下指向默认程序的注册项。对于能识别的自建 One LSP 用户代理或 systemd 单元，会停用任务并保留配置文件。单独卸载 VS Code 插件会保留共享服务端。
 
 ## 编辑与导航
 
