@@ -11,6 +11,8 @@ ext="$work/extensions/polymorphicat.one-lsp"
 mkdir -p "$ext" "$work/probe" "$work/src" "$work/home"
 cp vscode-client/{package.json,package-lock.json,*.js,server-release.json,package.nls*.json} "$ext/"
 cp -R vscode-client/schemas "$ext/"
+mkdir -p "$ext/acp"
+cp acp/*.cjs "$ext/acp/"
 npm --prefix "$ext" ci --ignore-scripts --omit=dev --no-audit --no-fund
 ./vendor/one-lsp/scripts/build-server.sh "$work/home/.local/share/one-lsp"
 export HOME="$work/home" ONE_LSP_INDEX_CACHE="$work/cache"

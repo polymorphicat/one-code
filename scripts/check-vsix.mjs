@@ -23,9 +23,15 @@ const revision = read('one-lsp.commit').toString().trim();
 assert.match(revision, /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/);
 if (expected) assert.equal(revision, expected);
 assert(read('LICENSE.txt').equals(source('LICENSE')));
-for (const path of ['runtime.js','i18n.js','extension.js','activation.js','shared.js','status.js','download.js','registration.js','management.js']) {
+for (const path of ['runtime.js','i18n.js','extension.js','acp.js','acp-ui.js','activation.js','shared.js','status.js','download.js','registration.js','management.js']) {
   assert(read(path).equals(source(path)),path);
 }
+for (const path of ['acp/client.cjs','acp/stdio.cjs']) {
+  assert(read(path).equals(readFileSync(new URL('../' + path, import.meta.url))),path);
+}
+assert.deepEqual(pkg.contributes.configuration.properties['one-lsp.acpAgents'],
+  manifest.contributes.configuration.properties['one-lsp.acpAgents']);
+assert.equal(pkg.contributes.menus['editor/context'].filter(x => x.command === 'one-lsp.acpAskSelection').length, 1);
 for (const locale of ['', 'zh-cn', 'zh', 'es', 'pt-br', 'pt', 'ja', 'de']) {
   const catalog = tag => 'package.nls' + (tag ? '.' + tag : '') + '.json';
   const tag = {'zh':'zh-cn',pt:'pt-br'}[locale] || locale;
