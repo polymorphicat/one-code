@@ -1,6 +1,6 @@
 {
   "name": "one-lsp",
-  "displayName": "One LSP Client",
+  "displayName": "One LSP",
   "description": "%description%",
   "publisher": "polymorphicat",
   "repository": {
@@ -8,7 +8,7 @@
     "url": "https://github.com/polymorphicat/one-code.git",
     "directory": "vscode-client"
   },
-  "version": "0.27.4",
+  "version": "0.27.5",
   "license": "MIT",
   "engines": {
     "vscode": "^1.82.0"
@@ -214,6 +214,11 @@
       {
         "command": "one-lsp.installServer",
         "title": "%command.installServer%",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "one-lsp.updateServer",
+        "title": "%command.updateServer%",
         "enablement": "isWorkspaceTrusted"
       },
       {

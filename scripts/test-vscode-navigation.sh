@@ -9,7 +9,7 @@ trap 'rm -rf -- "$work"' EXIT
 work=$(cd "$work" && pwd -P)
 ext="$work/extensions/polymorphicat.one-lsp"
 mkdir -p "$ext" "$work/probe" "$work/src" "$work/home"
-cp vscode-client/{package.json,package-lock.json,activation.js,status.js,extension.js,shared.js,i18n.js,package.nls*.json} "$ext/"
+cp vscode-client/{package.json,package-lock.json,*.js,server-release.json,package.nls*.json} "$ext/"
 cp -R vscode-client/schemas "$ext/"
 npm --prefix "$ext" ci --ignore-scripts --omit=dev --no-audit --no-fund
 ./vendor/one-lsp/scripts/build-server.sh "$work/home/.local/share/one-lsp"

@@ -19,12 +19,16 @@ if [ "${1:-}" = --server-only ]; then
   # A portable archive ships the standalone installer next to this script.
   installer="$base/install-server.sh"
   if [ ! -f "$installer" ]; then installer="$base/../vendor/one-lsp/scripts/install-server.sh"; fi
-  core="${2:?expected a server VSIX or build directory}"
+  core="${2:?expected an offline One LSP VSIX or build directory}"
   if [ -d "$core" ]; then exec "$installer" "$core"; fi
   extract="$(mktemp -d "${TMPDIR:-/tmp}/one-lsp-server.XXXXXXXX")"
   trap 'rm -rf -- "$extract"' EXIT
   unzip -p "$core" extension/bin/one-lsp > "$extract/one-lsp"
-  unzip -p "$core" extension/THIRD_PARTY_NOTICES.txt > "$extract/THIRD_PARTY_NOTICES.txt"
+  notice=extension/THIRD_PARTY_NOTICES.txt
+  if unzip -Z1 "$core" | grep -Fx 'extension/bin/THIRD_PARTY_NOTICES.txt' >/dev/null; then
+    notice=extension/bin/THIRD_PARTY_NOTICES.txt
+  fi
+  unzip -p "$core" "$notice" > "$extract/THIRD_PARTY_NOTICES.txt"
   "$installer" "$extract"
   exit
 fi

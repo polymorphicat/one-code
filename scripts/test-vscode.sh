@@ -9,7 +9,6 @@ target="$(node -p 'process.platform + "-" + process.arch')"
 if [ -z "${VSIX_DIR:-}" ]; then
   VSIX_DIR="$tmp/packages"
   "$base/scripts/package-vsix.sh" "$target" "$VSIX_DIR"
-  "$base/scripts/package-vsix.sh" --server-vsix "$target" "$VSIX_DIR"
 fi
 # Never start, replace or stop the developer's own service in a host test.
 test_home="$(mktemp -d /tmp/one-code-home.XXXXXXXX)"
@@ -20,13 +19,11 @@ cleanup() {
 }
 trap cleanup EXIT
 export HOME="$test_home" ONE_CODE_TEST_HOME="$test_home"
-export ONE_CODE_TEST_CORE="$VSIX_DIR/one-lsp-server-$target.vsix"
+export ONE_CODE_TEST_CORE="$VSIX_DIR/one-lsp-$target.vsix"
 "$base/scripts/install-vsix.sh" --server-only "$ONE_CODE_TEST_CORE"
 mkdir -p "$tmp/probe"
 echo '{"name":"one-code-tests","version":"0.0.1","publisher":"local","engines":{"vscode":"^1.82.0"}}' > "$tmp/probe/package.json"
-for file in "one-lsp-$target" one-code-go one-code-java one-code-kotlin; do
-  "${CODE_CLI:-code}" --user-data-dir="$tmp/install" --extensions-dir="$tmp/extensions" --install-extension "$VSIX_DIR/$file.vsix"
-done
+"${CODE_CLI:-code}" --user-data-dir="$tmp/install" --extensions-dir="$tmp/extensions" --install-extension "$ONE_CODE_TEST_CORE"
 examples="$base/vendor/one-lsp/examples"
 mkdir -p "$tmp/mixed"
 cp -R "$examples/kotlin/"{*.gradle.kts,gradle,src} "$tmp/mixed/"
@@ -43,6 +40,7 @@ if [ "${ONE_LSP_TEST_DOWNLOADS:-}" = 1 ]; then
 fi
 for project in mixed rpc rpc-external core go java kotlin; do
   folder="$project"
+  languages='["go","java","kotlin"]'
   args=(--disable-workspace-trust --disable-gpu --skip-welcome --skip-release-notes)
   runner="$base/scripts/rpc-host.cjs"
   if [ "$project" = mixed ]; then runner="$base/scripts/combined-host.cjs"; fi
@@ -51,13 +49,11 @@ for project in mixed rpc rpc-external core go java kotlin; do
       folder=mixed
       runner="$base/scripts/language-host.cjs"
       export ONE_CODE_TEST_LANGUAGE="$project"
-      for id in go java kotlin; do
-        if [ "$id" != "$project" ]; then args+=(--disable-extension "polymorphicat.one-code-$id"); fi
-      done ;;
+      if [ "$project" = core ]; then languages='[]'; else languages="[\"$project\"]"; fi ;;
   esac
   profile="$tmp/profile-$project"
   mkdir -p "$profile/User"
-  echo '{"update.mode":"none","telemetry.telemetryLevel":"off","extensions.autoUpdate":false,"extensions.autoCheckUpdates":false,"git.enabled":false}' > "$profile/User/settings.json"
+  echo '{"one-lsp.bundledLanguages":'"$languages"',"update.mode":"none","telemetry.telemetryLevel":"off","extensions.autoUpdate":false,"extensions.autoCheckUpdates":false,"git.enabled":false}' > "$profile/User/settings.json"
   "${CODE:-code}" --user-data-dir="$profile" --extensions-dir="$tmp/extensions" \
     "${args[@]}" --extensionDevelopmentPath="$tmp/probe" --extensionTestsPath="$runner" "$tmp/$folder"
 done

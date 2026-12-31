@@ -34,20 +34,13 @@ test('the client alone never installs a server or runs a workspace-specified exe
   assert.equal(await findServer(app), undefined);
 });
 
-test('await the optional installer only for a missing default installation', async t => {
+test('server discovery never activates or depends on another extension', async t => {
   const app = fixture(t);
-  app.extensions.getExtension = id => {
-    assert.equal(id, 'polymorphicat.one-lsp-server');
-    return { async activate() {
-      await fs.promises.mkdir(join(app.file, '..'), { recursive: true });
-      await fs.promises.writeFile(app.file, '', { mode: 0o755 });
-    } };
-  };
-  assert.equal(await findServer(app, false), undefined);
-  assert(!fs.existsSync(app.file));
-  assert.equal(await findServer(app), app.file);
   app.extensions.getExtension = assert.fail;
-  assert.equal(await findServer(app, false), app.file);
+  assert.equal(await findServer(app), undefined);
+  assert(!fs.existsSync(app.file));
+  await fs.promises.mkdir(join(app.file,'..'),{recursive:true});
+  await fs.promises.writeFile(app.file,'',{mode:0o755});
   assert.equal(await findServer(app), app.file);
   for (const bad of ['one-lsp', './one-lsp', '~/.local/bin/one-lsp', app.home, join(app.home, 'absent')]) {
     app.config.globalValue = bad;

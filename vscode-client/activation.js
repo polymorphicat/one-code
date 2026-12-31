@@ -20,15 +20,15 @@ const sources = {
 const { publisher, name, contributes } = require('./package.json');
 const clientId = publisher + '.' + name;
 const properties = contributes.configuration.properties;
-const bundled = properties['one-lsp.bundledLanguages']?.default;
+const bundled = properties['one-lsp.bundledLanguages'];
 const optional = properties['one-lsp.navigationLanguages']?.items.enum || [];
 
 function enabledLanguages(extensions, workspace) {
   if (bundled) {
     if (!workspace?.isTrusted) return [];
     const selected = workspace?.getConfiguration('one-lsp').inspect('bundledLanguages')?.globalValue;
-    const enabled = Array.isArray(selected) ? selected : bundled;
-    return Object.keys(sources).filter(id => bundled.includes(id) && enabled.includes(id));
+    const enabled = Array.isArray(selected) ? selected : bundled.default;
+    return Object.keys(sources).filter(id => bundled.items.enum.includes(id) && enabled.includes(id));
   }
   // Only machine settings can opt into navigation without a language pack.
   const legacy = new Set();
@@ -129,7 +129,7 @@ function activateWhenTrusted(vscode, context, start, findServer, install, stop) 
   let active;
   let current;
   // globalState belongs to this VS Code profile. A deliberate uninstall must
-  // survive a reload, even with automatic downloads or an offline provider.
+  // survive a reload, even if the new version bundles a server.
   const removed = 'serverUninstalled';
   let suspended = false;
   let session;
@@ -152,7 +152,7 @@ function activateWhenTrusted(vscode, context, start, findServer, install, stop) 
       checking = true;
       try {
         const allowProvision = !context.globalState?.get(removed);
-        executable = await findServer(vscode, allowProvision);
+        executable = await findServer(vscode);
         if (!executable && !allowProvision) {
           if (manual) window.showInformationMessage(t('activation.missingServer'));
           missing = true;

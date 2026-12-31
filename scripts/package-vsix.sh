@@ -1,12 +1,12 @@
 #!/bin/bash
-# Build the client and optional server extensions from the pinned checkout.
+# Build exactly one VSIX from the pinned checkout.
 set -euo pipefail
 base="$(cd "$(dirname "$0")/.." && pwd)"
 server="$base/vendor/one-lsp"
 # Reject invalid selections before updating the submodule or building the core.
-mode=modular
+mode=--with-server
 case "${1:-}" in
-  --client-only|--with-server|--server-vsix|--server-only) mode="$1"; shift ;;
+  --client-only|--with-server|--server-only) mode="$1"; shift ;;
 esac
 if [ "$mode" = --server-only ]; then
   [ "$#" -eq 0 ] || { echo "Unexpected arguments for $mode" >&2; exit 1; }
@@ -25,11 +25,9 @@ else
     output="${1:-$base}"
     shift
   fi
-  if [ "$mode" = modular ]; then
-    "$base/install.sh" --list-languages "$@" >/dev/null
-  elif [ "$#" -gt 0 ]; then
-    echo "Unexpected language selection for $mode" >&2
-    exit 1
+  selection=
+  if [ "$#" -gt 0 ] && { [ "$#" -ne 1 ] || [ "$1" != --all ]; }; then
+    selection=$("$base/install.sh" --list-languages "$@")
   fi
 fi
 
@@ -76,26 +74,14 @@ if [ "$mode" = --server-only ]; then
 fi
 mkdir -p "$output"
 
-verify_revision() {
-  if [ "$(unzip -p "$1" extension/bin/one-lsp.commit)" != "$pinned" ]; then
-    echo "One LSP build revision does not match the pinned commit." >&2
-    exit 1
-  fi
-}
-
-if [ "$mode" = --server-vsix ] || [ "$mode" = --with-server ]; then
-  provider="$output/one-lsp-server-$target.vsix"
-  "$base/scripts/package-extension.sh" server "$target" "$provider"
-  verify_revision "$provider"
+kind=bundle
+vsix="$output/one-lsp-$target.vsix"
+if [ "$mode" = --client-only ]; then
+  kind=client
+  vsix="$output/one-lsp-client.vsix"
 fi
-if [ "$mode" = --client-only ] || [ "$mode" = --with-server ]; then
-  client="$output/one-lsp-client.vsix"
-  "$base/scripts/package-extension.sh" client "$target" "$client"
-  verify_revision "$client"
-fi
-if [ "$mode" = modular ]; then
-  core="$output/one-lsp-$target.vsix"
-  "$base/scripts/package-extension.sh" modular "$target" "$core"
-  verify_revision "$core"
-  "$base/scripts/package-languages.sh" "$output" "$@"
+"$base/scripts/package-extension.sh" "$kind" "$target" "$vsix" "" "$selection"
+if [ "$(unzip -p "$vsix" extension/bin/one-lsp.commit)" != "$pinned" ]; then
+  echo "One LSP build revision does not match the pinned commit." >&2
+  exit 1
 fi

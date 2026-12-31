@@ -1,5 +1,4 @@
-// Enable one language (or just Core) in the same mixed project. Prove that
-// disabled languages have neither snippets nor definition providers.
+// The single VSIX always has snippets. Only enabled languages get navigation.
 const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');
 const vscode = require('vscode');
@@ -16,7 +15,7 @@ exports.run = async () => {
   const running = async () => (await vscode.commands.getCommands()).includes('one-lsp.openRPC');
   for (const [id, name, snippet] of files.sort(([a],[b]) => Number(a === current) - Number(b === current))) {
     const enabled = id === current;
-    assert.equal(!!vscode.extensions.getExtension('polymorphicat.one-code-' + id), enabled, id);
+    assert.equal(!!vscode.extensions.getExtension('polymorphicat.one-code-' + id), false, id);
     const uri = vscode.Uri.joinPath(root, name);
     const doc = await vscode.workspace.openTextDocument(uri);
     await vscode.window.showTextDocument(doc);
@@ -29,7 +28,7 @@ exports.run = async () => {
     const defs = await execute('vscode.executeDefinitionProvider', uri, pos);
     assert.equal(defs.some(d => (d.uri || d.targetUri).toString() === uri.toString()), enabled, name);
     const entries = await execute('vscode.executeCompletionItemProvider', uri, doc.positionAt(doc.getText().length));
-    assert.equal(entries.items.some(i => (i.label.label || i.label) === snippet), enabled, snippet);
+    assert.equal(entries.items.some(i => (i.label.label || i.label) === snippet), true, snippet);
   }
   // After the server starts, a disabled file must still have no navigation.
   for (const [id,name] of files) {

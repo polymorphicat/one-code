@@ -48,22 +48,14 @@ trap 'exit 1' HUP INT TERM
 packages="$work/packages"
 server="$base/vendor/one-lsp"
 export ONE_LSP_RUST=1 ONE_LSP_RUSTC=0 GOWORK=off
-"$base/scripts/package-vsix.sh" "$target" "$packages" --all
-"$base/scripts/package-vsix.sh" --with-server "$target" "$packages"
+"$base/scripts/package-vsix.sh" "$target" "$packages"
 cp "$base/install.sh" "$base/scripts/install-vsix.sh" "$server/scripts/install-server.sh" "$packages/"
-node "$base/scripts/test-vsix-pair.cjs" "$packages/one-lsp-client.vsix" "$packages/one-lsp-server-$target.vsix"
 core="$packages/one-lsp-$target.vsix"
+vsixs=("$packages"/*.vsix)
+[ "${#vsixs[@]}" = 1 ] && [ -f "$core" ] || fail 'Expected exactly one One LSP VSIX'
 [ "$(unzip -p "$core" extension/bin/one-lsp.commit)" = "$pinned" ] || fail 'Unexpected core revision'
-version="$(node -p 'require("./vscode-server/package.json").version')"
-pack_version="$(node -p 'require("./extensions/go/package.json").version')"
-languages=("$packages"/one-code-*.vsix)
-[ "${#languages[@]}" = 13 ] || fail 'Expected all 13 language packs'
-for file in "${languages[@]}"; do
-  unzip -p "$file" extension/package.json | node -e '
-    const pkg = JSON.parse(require("node:fs").readFileSync(0))
-    if (pkg.version !== process.argv[1]) throw Error(pkg.name + " version " + pkg.version)
-  ' "$pack_version"
-done
+version=$(node -p 'require("./vscode-client/server-release.json").version')
+node "$base/scripts/test-vsix.cjs" "$core"
 (
   cd "$packages"
   if command -v sha256sum >/dev/null; then
@@ -98,4 +90,4 @@ before="$(check_service ensure)"
 "$binary" service stop >/dev/null
 node --test --test-timeout=90000 --test-concurrency=1 \
   "$server"/integration/test/{service,shared,lifetime,typescript,javascript}.test.js
-echo "PASS $target v$version One Code ${revision:0:12} One LSP ${pinned:0:12} client + server, 13 packs"
+echo "PASS $target v$version One Code ${revision:0:12} One LSP ${pinned:0:12} one VSIX, 13 languages"

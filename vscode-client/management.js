@@ -1,6 +1,6 @@
 const fs = require('node:fs/promises');
 const { isAbsolute, join, normalize } = require('node:path');
-const { binary, notices, serviceDirectory, setting, control, changeImage } = require('./runtime');
+const { binary, notices, serviceDirectory, setting, control, changeImage, unchangedFile } = require('./runtime');
 const { userService } = require('./registration');
 
 function sameFile(a, b) {
@@ -70,6 +70,25 @@ function management(vscode, t, install, session, options = {}) {
     await session.wake();
   }
 
+  async function update() {
+    const selected = setting(workspace,'serverPath');
+    if (selected && !sameFile(selected,target)) return say('manage.custom');
+    let before;
+    try {
+      before = await fs.lstat(target);
+    } catch (err) {
+      if (err.code === 'ENOENT') return say('manage.missing',target);
+      throw err;
+    }
+    if (!before.isFile()) throw Error(t('manage.external',target));
+    const version = require('./server-release.json').version;
+    if (!await confirm(t('manage.update',target,version), t('manage.replace'))) return;
+    const file = await install(true, before);
+    if (!file || !workspace.isTrusted) return;
+    await session.setRemoved?.(false);
+    await session.wake();
+  }
+
   async function remove() {
     let before;
     try {
@@ -96,8 +115,7 @@ function management(vscode, t, install, session, options = {}) {
         if ((await inspect(target)).running) await run(target, ['service','stop']);
         await changeImage(async () => {
           const after = await fs.lstat(target);
-          if (!after.isFile() || after.dev !== before.dev || after.ino !== before.ino ||
-              after.mtimeMs !== before.mtimeMs || after.size !== before.size) {
+          if (!unchangedFile(before,after)) {
             throw Error(t('manage.external',target));
           }
           await fs.unlink(target);
@@ -115,6 +133,7 @@ function management(vscode, t, install, session, options = {}) {
 
   const actions = {
     installServer: () => provision(false,true),
+    updateServer: update,
     installAndRegisterServer: () => provision(true,true),
     registerServer: () => provision(true,false),
     unregisterServer: async () => {

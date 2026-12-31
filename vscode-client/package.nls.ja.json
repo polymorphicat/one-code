@@ -1,5 +1,5 @@
 {
-  "description": "別途インストールした One LSP サーバー用の VS Code クライアント。",
+  "description": "13 言語に対応。ローカルのサーバーを検出し、インストールやオンデマンド起動も行えます。",
   "trust": "サーバー、インデックス作成、コマンドの使用にはワークスペースの信頼が必要です。",
   "config.navigationLanguages": "信頼済みのワークスペースで、対応する One Code 拡張機能をインストールせずに他の言語を有効にします。JavaScript には JSX、Scala には sbt が含まれます。有効な One Code 拡張機能の言語は常に追加されます。変更を適用するにはウィンドウを再読み込みしてください。",
   "config.typescriptNavigation": "信頼済みのワークスペースで One Code TypeScript 拡張機能なしで TypeScript と TSX を有効にします。VS Code の TypeScript サービスからも結果が返されることがあります。変更後はウィンドウを再読み込みしてください。",
@@ -139,13 +139,13 @@
   "activation.missingServer": "One LSP が見つかりません。「One LSP: インストール済みサーバーを選択」を実行するか、one-lsp.serverPath と one-lsp.serverDownload を確認してからインストールしてください。",
   "config.bundledLanguages": "クライアントで使用する言語を選択し、再読み込みしてください。文法とスニペットは引き続き利用できます。",
   "activation.bundled": "信頼済みワークスペースで対応ファイルを開き、One LSP › Bundled Languages を確認してください。",
-  "config.serverDownload": "One LSP がない場合、確認（ask）、自動ダウンロード（automatic）、禁止（never）から選びます。ユーザー設定のみ有効です。",
+  "config.serverDownload": "オンラインでのインストール時に確認（ask）、自動ダウンロード（automatic）、禁止（never）を選べます。既存のインストールやオフラインパッケージは利用できます。",
   "command.installServer": "One LSP: サーバーをインストール",
   "download.prompt": "GitHub Releases から One LSP {0}（{1}）をダウンロードしますか？現在のユーザー用にインストールし、他のローカルクライアントと共有します。",
   "download.accept": "ダウンロードしてインストール",
   "download.progress": "One LSP {0} をダウンロードして検証中",
   "download.using": "One LSP は {0} で利用できます。",
-  "download.failed": "One LSP をインストールできませんでした。{0} ネットワークを確認するか、one-lsp.serverPath を設定してください。",
+  "download.failed": "One LSP をインストールできません。{0} パッケージを確認するか、one-lsp.serverPath を設定してください。",
   "command.uninstallServer": "One LSP: サーバーをアンインストール",
   "command.installAndRegisterServer": "One LSP: サーバーをインストールしてオンデマンド起動を登録",
   "command.registerServer": "One LSP: 既存サーバーのオンデマンド起動を登録",
@@ -165,5 +165,10 @@
   "manage.unregister": "{0} から One LSP の登録を解除しますか？プログラムは保持されます。",
   "manage.disable": "解除",
   "manage.unregistered": "{0} から One LSP の登録を解除しました。",
-  "manage.failed": "One LSP を管理できませんでした。{0}"
+  "manage.failed": "One LSP を管理できませんでした。{0}",
+  "command.updateServer": "One LSP: サーバーを更新",
+  "install.progress": "One LSP {0} をインストールして検証中",
+  "manage.update": "{0} を One LSP {1} で置き換えますか？別途管理されているバージョンを上書きする場合があります。接続中のクライアントは再接続が必要です。",
+  "manage.replace": "サーバーを置換",
+  "manage.custom": "one-lsp.serverPath が設定されています。外部で管理するか設定を解除してください。"
 }

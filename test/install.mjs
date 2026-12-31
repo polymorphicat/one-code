@@ -34,7 +34,7 @@ test('source packaging validates selections before the gitlink or build', () => 
 })
 
 test('localized installer help leaves machine-readable language IDs unchanged', () => {
-  const translations = { en: 'Default: Client', zh_CN: '默认安装', es_MX: 'Por defecto', 'pt-BR': 'Por padrão', ja: '既定', de_AT: 'Standardmäßig', xx: 'Default: Client' }
+  const translations = { en: 'Default: One VSIX', zh_CN: '默认安装', es_MX: 'Por defecto', 'pt-BR': 'Por padrão', ja: '既定', de_AT: 'Standardmäßig', xx: 'Default: One VSIX' }
   for (const [tag, expected] of Object.entries(translations)) {
     const options = { encoding: 'utf8', env: { ...process.env, LC_ALL: '', LC_MESSAGES: tag } }
     assert.ok(execFileSync('./install.sh', ['--help'], options).includes(expected), tag)
@@ -87,15 +87,14 @@ test('install follows the gitlink without overwriting local work', t => {
   }
   const client = 'one-lsp-client.vsix'
   const target = process.platform + '-' + process.arch
-  const provider = 'one-lsp-server-' + target + '.vsix'
   const core = 'one-lsp-' + target + '.vsix'
-  assert.deepEqual(succeeds(), [client]) // uninitialized
+  assert.deepEqual(succeeds(), [core]) // uninitialized
   assert.deepEqual(succeeds('--client-only'), [client])
-  assert.deepEqual(succeeds('--server-vsix'), [provider])
-  assert.deepEqual(succeeds('--with-server'), [provider, client])
-  assert.deepEqual(succeeds('go'), [core, vsix('go')])
-  assert.deepEqual(succeeds('scala', 'typescript', 'scala'), [core, ...['scala', 'typescript'].map(vsix)])
-  assert.deepEqual(succeeds('--all').sort(), [core, ...all.map(vsix)].sort())
+  assert.notEqual(install('--server-vsix').status, 0)
+  assert.deepEqual(succeeds('--with-server'), [core])
+  assert.deepEqual(succeeds('go'), [core])
+  assert.deepEqual(succeeds('scala', 'typescript', 'scala'), [core])
+  assert.deepEqual(succeeds('--all'), [core])
   git(server, 'checkout', '-q', '--detach', first)
   succeeds() // old but clean
   git(server, 'checkout', '-q', '--detach', first)
@@ -181,19 +180,30 @@ test('Linux archives install all languages, selected languages or just the servi
   assert.doesNotMatch(corrupt.stdout, /installed/)
 })
 
-test('split Mac packages install only the requested components and require exact checksums', t => {
-  const { dir, install, installed, archive } = standalone(t, 'Darwin', 'arm64', 'darwin-arm64')
-  const server = 'one-lsp-server-darwin-arm64.vsix'
+test('a portable archive still installs exactly one extension without requiring an offline package', t => {
+  const { dir, install, installed, archive } = standalone(t, 'Linux', 'x86_64', 'linux-x64')
   const client = 'one-lsp-client.vsix'
   archive([], [client])
   assert.deepEqual(installed(), [join(dir, client)])
-  assert.equal(install('--with-server').status, 1)
-  archive([], [client, server + '.old'])
-  writeFileSync(join(dir, server), server)
-  assert.match(install('--server-vsix').stderr, /Missing checksum/)
-  archive([], [client, server])
   assert.deepEqual(installed('--client-only'), [join(dir, client)])
-  assert.deepEqual(installed('--server-vsix'), [join(dir, server)])
-  assert.deepEqual(installed('--with-server'), [join(dir, server), join(dir, client)])
-  assert.deepEqual(installed('--server-only'), ['--server-only', join(dir, server)])
+  assert.notEqual(install('--server-only').status, 0)
+  assert.notEqual(install('--with-server').status, 0)
+})
+
+test('one VSIX installs all languages and includes a server-only extraction path', t => {
+  const { dir, install, installed, archive, corePath } = standalone(t, 'Darwin', 'arm64', 'darwin-arm64')
+  const core = 'one-lsp-darwin-arm64.vsix'
+  const client = 'one-lsp-client.vsix'
+  archive([])
+  assert.deepEqual(installed(), [corePath])
+  assert.deepEqual(installed('--with-server'), [corePath])
+  assert.deepEqual(installed('--all'), [corePath])
+  assert.deepEqual(installed('--server-only'), ['--server-only',corePath])
+  assert.notEqual(install('--server-vsix').status, 0)
+  archive([], [core, client + '.old'])
+  writeFileSync(join(dir, client), client)
+  assert.match(install('--client-only').stderr, /Missing checksum/)
+  archive([], [core, client])
+  assert.deepEqual(installed('--client-only'), [join(dir,client)])
+  assert.deepEqual(installed(), [corePath])
 })

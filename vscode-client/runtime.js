@@ -1,4 +1,4 @@
-// Shared by the portable client and the optional offline provider.
+// One per-user installation, independent of the extension directory.
 const fs = require('node:fs');
 const os = require('node:os');
 const { isAbsolute, join } = require('node:path');
@@ -77,8 +77,28 @@ async function changeImage(operation) {
   }
 }
 
-// Windows locks a running image. Only the offline provider's confirmed
-// replacement can stop the existing service, and only restart it if in use.
+function unchangedFile(before, after) {
+  return before.isFile() && after.isFile() && after.dev === before.dev && after.ino === before.ino &&
+    after.mtimeMs === before.mtimeMs && after.size === before.size;
+}
+
+// Keep the old inode until the new service acknowledges the upgrade. An idle
+// installation stays idle, including when rolling back a failed upgrade.
+async function replaceUnix(source, target) {
+  const { running } = JSON.parse(await control(source, ['service', 'status']));
+  const backup = source + '.previous';
+  await fs.promises.link(target, backup);
+  await fs.promises.rename(source, target);
+  try {
+    await control(target, ['service', 'upgrade']);
+  } catch (err) {
+    await fs.promises.rename(backup, target);
+    if (running) await control(target, ['service', 'ensure']);
+    throw err;
+  }
+}
+
+// Windows locks a running image, so stop it before publishing an update.
 async function replaceWindows(source, target) {
   const { running } = JSON.parse(await control(source, ['service', 'status']));
   const backup = source + '.previous';
@@ -106,8 +126,9 @@ async function publish(stage, version, workspace, {signal, replace = false, expl
   await control(file, ['--self-test'], signal);
   signal?.throwIfAborted();
   if (!workspace.isTrusted) return;
-  if (replace && windows) {
-    await replaceWindows(file, target);
+  if (replace) {
+    if (!unchangedFile(replace, await fs.promises.lstat(target))) throw Error('One LSP installation changed');
+    await (windows ? replaceWindows : replaceUnix)(file, target);
   } else {
     const installed = localServer(workspace);
     if (!explicit && (installed || setting(workspace, 'serverPath'))) return installed;
@@ -123,4 +144,4 @@ async function publish(stage, version, workspace, {signal, replace = false, expl
   return target;
 }
 
-module.exports = { executable, binary, notices, serviceDirectory, localServer, setting, stageInstallation, publish, control, changeImage };
+module.exports = { executable, binary, notices, serviceDirectory, localServer, setting, stageInstallation, publish, control, changeImage, unchangedFile };

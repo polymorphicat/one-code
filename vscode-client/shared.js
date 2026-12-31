@@ -5,17 +5,12 @@ const { join } = require('node:path');
 const { setTimeout: delay } = require('node:timers/promises');
 const { promisify } = require('node:util');
 
-const { publisher } = require('./package.json');
 const run = promisify(execFile);
 
 const { userService } = require('./registration');
-const { binary, serviceDirectory, localServer, setting } = require('./runtime');
+const { binary, serviceDirectory, localServer } = require('./runtime');
 
-async function findServer({ workspace, extensions }, allowProvision = true) {
-  const file = localServer(workspace);
-  if (file || !allowProvision || !workspace.isTrusted || setting(workspace, 'serverPath')) return file;
-  const provider = await extensions.getExtension(publisher + '.one-lsp-server')?.activate();
-  await provider?.ensure?.();
+function findServer({workspace}) {
   return localServer(workspace);
 }
 

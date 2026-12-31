@@ -1,5 +1,5 @@
 #!/bin/bash
-# Install the VS Code client. The server is a separate opt-in component.
+# Install one VS Code extension or the standalone server.
 set -euo pipefail
 base="$(cd "$(dirname "$0")" && pwd)"
 # Keep the language list in this standalone script. Platform archives ship
@@ -42,29 +42,35 @@ resolve_languages() {
   echo "$selected"
 }
 
-mode=modular
-# Preserve the original default selection when using a legacy offline archive.
-if [ "$#" = 0 ] && { [ -f "$base/scripts/package-vsix.sh" ] || [ -f "$base/one-lsp-client.vsix" ]; }; then
-  set -- --client-only
+mode=--with-server
+# A portable archive can contain the same extension without a binary.
+if [ "$#" = 0 ] && [ ! -f "$base/scripts/package-vsix.sh" ] &&
+   [ -f "$base/one-lsp-client.vsix" ] && ! compgen -G "$base/one-lsp-*-*.vsix" >/dev/null; then
+  mode=--client-only
+fi
+# Old distribution archives stored language assets in separate packages.
+legacy=false
+if [ ! -f "$base/scripts/package-vsix.sh" ] && compgen -G "$base/one-code-*.vsix" >/dev/null; then
+  legacy=true
 fi
 if [ "${1:-}" = --list-languages ]; then
   # Shared validation for both packaging entry points. No platform checks or builds.
   shift
   resolve_languages "$@"
   exit
-elif [ "$#" = 1 ] && [[ "$1" =~ ^--(client-only|with-server|server-vsix|server-only)$ ]]; then
+elif [ "$#" = 1 ] && [[ "$1" =~ ^--(client-only|with-server|server-only)$ ]]; then
   mode="$1"
   shift
 elif [ "$#" = 1 ] && { [ "$1" = --help ] || [ "$1" = -h ]; }; then
-  echo './install.sh [--client-only | --with-server | --server-vsix | --server-only | LANGUAGE ... | --all]'
+  echo './install.sh [--with-server | --client-only | --server-only | LANGUAGE ... | --all]'
   echo "$supported"
-  install_message 'Default: Client (13 languages). --with-server installs both extensions. --server-vsix installs only the Server extension.' '默认安装含 13 种语言的客户端。--with-server 安装两个扩展，--server-vsix 只安装服务端扩展。' \
-    'Por defecto se instala Client (13 lenguajes). --with-server instala ambas extensiones. --server-vsix instala únicamente Server.' 'Por padrão instala Client (13 linguagens). --with-server instala as duas extensões. --server-vsix instala apenas Server.' \
-    '既定では Client（13 言語）をインストールします。--with-server は両方の拡張機能、--server-vsix は Server のみをインストールします。' 'Standardmäßig wird Client (13 Sprachen) installiert. --with-server installiert beide Erweiterungen. --server-vsix installiert nur Server.'
-  echo '--server-only = standalone executable, no VS Code. LANGUAGE ... / --all = modular client and separate packs.'
+  install_message 'Default: One VSIX with 13 languages and the server. --client-only omits the binary.' '默认安装一个 VSIX，包含 13 种语言和服务端。--client-only 省略服务端程序。' \
+    'Por defecto se instala un VSIX con 13 lenguajes y el servidor. --client-only omite el binario.' 'Por padrão, um VSIX com 13 linguagens e o servidor. --client-only omite o executável.' \
+    '既定では 13 言語とサーバーを含む VSIX を 1 つインストールします。--client-only はサーバーを含みません。' 'Standardmäßig ein VSIX mit 13 Sprachen und Server. --client-only lässt die Programmdatei weg.'
+  echo '--server-only = standalone executable, no VS Code. LANGUAGE ... = initial language selection.'
   echo 'Kotlin + KTS, TypeScript + TSX, JavaScript + JSX, Scala + sbt'
   exit 0
-else
+elif [ "$#" -gt 0 ] || [ "$legacy" = true ]; then
   selection=$(resolve_languages "$@")
   read -r -a languages <<< "$selection"
   set -- "${languages[@]}"
@@ -83,7 +89,7 @@ if [ -f "$base/scripts/package-vsix.sh" ]; then
     exec "$base/scripts/package-vsix.sh" --server-only
   fi
   tools=(node npm unzip)
-  if [ "$mode" = --with-server ] || [ "$mode" = --server-vsix ]; then tools+=(go cc); fi
+  if [ "$mode" = --with-server ]; then tools+=(go cc); fi
   if [ -e "$base/.git" ]; then tools+=(git); fi
   for tool in "${tools[@]}"; do
     if ! command -v "$tool" >/dev/null; then
@@ -100,11 +106,8 @@ if [ -f "$base/scripts/package-vsix.sh" ]; then
   packages="$(mktemp -d "${TMPDIR:-/tmp}/one-code-install.XXXXXXXX")"
   trap 'rm -rf -- "$packages"' EXIT
   # The shared packaging step also synchronizes a clean checkout to the gitlink.
-  if [ "$mode" = modular ]; then
-    "$base/scripts/package-vsix.sh" "$target" "$packages" "$@"
-  else
-    "$base/scripts/package-vsix.sh" "$mode" "$target" "$packages"
-  fi
+  "$base/scripts/package-vsix.sh" "$mode" "$target" "$packages" "$@"
+  set --
   installer="$base/scripts/install-vsix.sh"
 else
   packages="$base"
@@ -134,17 +137,12 @@ else
 fi
 core="$packages/one-lsp-$target.vsix"
 client="$packages/one-lsp-client.vsix"
-provider="$packages/one-lsp-server-$target.vsix"
-case "$mode" in
-  --server-only)
-    # Older archives carried the standalone runtime in the platform core.
-    if [ ! -f "$provider" ]; then provider="$core"; fi
-    files=("$provider") ;;
-  --with-server) files=("$provider" "$client") ;;
-  --server-vsix) files=("$provider") ;;
-  --client-only) files=("$client") ;;
-  modular) files=("$core") ;;
-esac
+if [ "$mode" = --client-only ]; then
+  files=("$client")
+else
+  files=("$core")
+fi
+if [ "$legacy" != true ]; then set --; fi
 for language in "$@"; do
   file="$packages/one-code-$language.vsix"
   if [ ! -f "$file" ]; then
@@ -162,5 +160,5 @@ for file in "${files[@]}"; do
     exit 1
   fi
 done
-if [ "$mode" = --server-only ]; then exec "$installer" --server-only "$provider"; fi
+if [ "$mode" = --server-only ]; then exec "$installer" --server-only "$core"; fi
 "$installer" "${files[@]}"

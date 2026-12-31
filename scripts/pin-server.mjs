@@ -2,7 +2,7 @@
 // network-provided checksum to authorize a download at activation time.
 import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync} from 'node:fs';
-const version = JSON.parse(readFileSync(new URL('../vscode-server/package.json', import.meta.url))).version;
+import {serverVersion as version} from './server-version.mjs';
 const path = process.argv[2];
 if (!path) throw Error('Usage: node scripts/pin-server.mjs SHA256SUMS');
 const sha256 = {};

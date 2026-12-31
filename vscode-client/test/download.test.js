@@ -6,8 +6,8 @@ const { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, readdir
 const { join, dirname } = require('node:path');
 const { tmpdir } = require('node:os');
 const { execFileSync } = require('node:child_process');
-const { installer, downloadServer, response } = require('../download');
-const { serviceDirectory, binary, notices } = require('../runtime');
+const { installer, installServer, response } = require('../download');
+const { serviceDirectory, binary, notices, stageInstallation, publish } = require('../runtime');
 const { workspaceEndpoint } = require('../shared');
 const { translator } = require('../i18n');
 
@@ -94,10 +94,10 @@ test('declined URLs and checksum failures cannot publish or run an executable', 
     await assert.rejects(response(url), /Unexpected/);
   }
   const manifest = {version:'0.1.0', sha256:{[target]: '0'.repeat(64)}};
-  await assert.rejects(downloadServer(workspace, undefined, manifest, async url => {
+  await assert.rejects(installServer(workspace, undefined, {manifest, fetchStream: async url => {
     assert.equal(url,'https://github.com/polymorphicat/one-lsp/releases/download/v0.1.0/one-lsp-'+target+'.zip');
     return Readable.from([Buffer.from('corrupt')]);
-  }), /SHA-256/);
+  }}), /SHA-256/);
   assert(!existsSync(file));
   assert.deepEqual(readdirSync(dirname(file)), []);
 });
@@ -111,7 +111,7 @@ test('verified archives are self-tested, published once, and reused offline', {s
     if (extra) { writeFileSync(join(home,'extra'),'unexpected'); files.push('extra'); }
     const body = execFileSync('zip',['-q','-',...files],{cwd:home});
     const digest = createHash('sha256').update(body).digest('hex');
-    return () => downloadServer(workspace, undefined, {version:'0.1.0',sha256:{[target]:digest}}, async () => Readable.from([body]));
+    return () => installServer(workspace, undefined, {manifest:{version:'0.1.0',sha256:{[target]:digest}}, fetchStream:async () => Readable.from([body])});
   };
   await assert.rejects(make('exit 0',true)(), /archive/);
   await assert.rejects(make('exit 1')());
@@ -120,7 +120,7 @@ test('verified archives are self-tested, published once, and reused offline', {s
   assert.deepEqual(await Promise.all([download(), download()]), [file, file]);
   assert.equal(readFileSync(join(dirname(file),notices),'utf8'),'Notices');
   const installed = statSync(file).ino;
-  assert.equal(await downloadServer(workspace, undefined, {}, assert.fail),file);
+  assert.equal(await installServer(workspace, undefined, {fetchStream:assert.fail}),file);
   assert.equal(statSync(file).ino, installed);
   assert.deepEqual(readdirSync(dirname(file)).sort(), [notices,binary].sort());
 });
@@ -138,4 +138,39 @@ test('an explicit command supersedes a pending prompt and a late reply cannot st
   reply(t('download.accept'));
   await new Promise(setImmediate);
   assert.deepEqual(events,['download']);
+});
+
+test('a failed Unix server replacement restores the original executable and notices', {skip: process.platform === 'win32'}, async ctx => {
+  const {workspace,file} = fixture(ctx);
+  const directory = dirname(file);
+  mkdirSync(directory, {recursive:true});
+  const original = '#!/bin/sh\necho original\n';
+  writeFileSync(file, original, {mode:0o755});
+  writeFileSync(join(directory,notices),'Original notices');
+  const before = statSync(file);
+  const attempt = () => stageInstallation(dir => {
+    writeFileSync(join(dir,binary), [
+      '#!/bin/sh',
+      'case "$*" in',
+      '  --version) echo 1.2.3 ;;',
+      '  --self-test) exit 0 ;;',
+      '  "service status") echo \'{"running":false}\' ;;',
+      '  "service upgrade") echo "upgrade failed" >&2; exit 1 ;;',
+      '  *) exit 2 ;;',
+      'esac',
+    ].join('\n'));
+    writeFileSync(join(dir,notices),'New notices');
+    return publish(dir, '1.2.3', workspace, {replace:before, explicit:true});
+  });
+
+  await assert.rejects(attempt(), /upgrade failed/);
+  assert.equal(statSync(file).ino, before.ino);
+  assert.equal(readFileSync(file,'utf8'),original);
+  assert.equal(readFileSync(join(directory,notices),'utf8'),'Original notices');
+
+  // An update confirmed in one window must not overwrite another window's newer installation.
+  writeFileSync(file, original + '# installed elsewhere\n');
+  await assert.rejects(attempt(), /installation changed/);
+  assert.equal(readFileSync(file,'utf8'),original + '# installed elsewhere\n');
+  assert.deepEqual(readdirSync(directory).sort(), [notices,binary].sort());
 });

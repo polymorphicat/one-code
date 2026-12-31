@@ -24,15 +24,17 @@ const packages = {
   scala: ['scclass', 'scdef'],
 };
 
-test('the client, server extension and scoped packages share one publisher', () => {
+test('one standalone extension and the scoped packages share one publisher', () => {
   const publisher = 'polymorphicat';
-  for (const [folder, name] of [['vscode-client', 'one-lsp'], ['vscode-server', 'one-lsp-server']]) {
-    const manifest = read(folder + '/package.json');
-    assert.equal(manifest.publisher, publisher);
-    assert.equal(manifest.name, name);
-    assert.equal(manifest.repository.directory, folder);
-    assert.equal(manifest.extensionDependencies, undefined);
-  }
+  const manifest = read('vscode-client/package.json');
+  assert.equal(manifest.publisher, publisher);
+  assert.equal(manifest.name, 'one-lsp');
+  assert.equal(manifest.repository.directory, 'vscode-client');
+  assert.equal(manifest.extensionDependencies, undefined);
+  assert.equal(manifest.extensionPack, undefined);
+  const commands = manifest.contributes.commands.map(({command}) => command);
+  for (const id of ['installServer','updateServer','registerServer','installAndRegisterServer','unregisterServer','selectServer','uninstallServer'])
+    assert(commands.includes('one-lsp.'+id),id);
   for (const [folder, name] of [['', 'one-code'], ['server/', 'one-code-server']]) {
     const id = '@' + publisher + '/' + name;
     const lock = read(folder + 'package-lock.json');

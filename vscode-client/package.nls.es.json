@@ -1,5 +1,5 @@
 {
-  "description": "Cliente de VS Code para un servidor One LSP instalado por separado.",
+  "description": "Un servidor para 13 lenguajes, con detección local, instalación e inicio bajo demanda.",
   "trust": "El servidor, la indexación y los comandos requieren un área de trabajo de confianza.",
   "config.navigationLanguages": "Habilita otros lenguajes sin instalar sus extensiones de One Code en áreas de trabajo de confianza. JavaScript incluye JSX y Scala incluye sbt. Las extensiones de One Code habilitadas siempre añaden sus lenguajes. Recargue la ventana para aplicar los cambios.",
   "config.typescriptNavigation": "Habilita TypeScript y TSX sin la extensión One Code TypeScript en áreas de trabajo de confianza. El servicio TypeScript de VS Code también puede proporcionar resultados. Recargue la ventana para aplicar los cambios.",
@@ -139,13 +139,13 @@
   "activation.missingServer": "No se encontró One LSP. Ejecuta “One LSP: Seleccionar servidor instalado” o revisa one-lsp.serverPath y one-lsp.serverDownload antes de instalar.",
   "config.bundledLanguages": "Lenguajes activos en el cliente. Recarga la ventana para aplicar. Se conservan las gramáticas y los fragmentos.",
   "activation.bundled": "Abre un archivo compatible en un espacio de trabajo de confianza. Revisa One LSP › Bundled Languages.",
-  "config.serverDownload": "Si falta One LSP, preguntar (ask), descargar automáticamente (automatic) o impedir descargas (never). Solo se aplica la configuración del usuario.",
+  "config.serverDownload": "Para la instalación en línea, preguntar (ask), descargar automáticamente (automatic) o bloquear las descargas (never). Las instalaciones locales y los paquetes sin conexión siguen disponibles.",
   "command.installServer": "One LSP: Instalar servidor",
   "download.prompt": "¿Descargar One LSP {0} para {1} desde GitHub Releases? Se instalará para este usuario y se compartirá con otros clientes locales.",
   "download.accept": "Descargar e instalar",
   "download.progress": "Descargando y verificando One LSP {0}",
   "download.using": "One LSP está disponible en {0}.",
-  "download.failed": "No se pudo instalar One LSP. {0} Comprueba la red o configura one-lsp.serverPath.",
+  "download.failed": "No se pudo instalar One LSP. {0} Revisa el paquete o configura one-lsp.serverPath.",
   "command.uninstallServer": "One LSP: Desinstalar servidor",
   "command.installAndRegisterServer": "One LSP: Instalar y registrar el servidor bajo demanda",
   "command.registerServer": "One LSP: Registrar el servidor instalado bajo demanda",
@@ -165,5 +165,10 @@
   "manage.unregister": "¿Quitar el registro de One LSP en {0}? El programa seguirá instalado.",
   "manage.disable": "Quitar",
   "manage.unregistered": "Registro de One LSP eliminado de {0}.",
-  "manage.failed": "No se pudo administrar One LSP. {0}"
+  "manage.failed": "No se pudo administrar One LSP. {0}",
+  "command.updateServer": "One LSP: Actualizar servidor",
+  "install.progress": "Instalando y verificando One LSP {0}",
+  "manage.update": "¿Reemplazar {0} con One LSP {1}? Puede sobrescribir otra instalación. Los clientes tendrán que volver a conectarse.",
+  "manage.replace": "Reemplazar servidor",
+  "manage.custom": "Se ha configurado one-lsp.serverPath. Gestiona la instalación externamente o borra la opción."
 }

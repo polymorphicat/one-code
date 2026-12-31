@@ -57,51 +57,68 @@ function existing(workspace, explicit) {
   return executable(target) ? target : undefined;
 }
 
-async function downloadServer(workspace, signal, manifest = release, fetchStream = response, explicit = false) {
+// Check bytes on the destination volume before executing or unpacking.
+// A bundled build reads only the fixed files in this extension.
+async function verifiedCopy(input, path, limit, digest, signal) {
+  const hash = createHash('sha256');
+  let bytes = 0;
+  await pipeline(input, async function* (source) {
+    for await (const chunk of source) {
+      bytes += chunk.length;
+      if (bytes > limit) throw Error('One LSP file too large');
+      hash.update(chunk);
+      yield chunk;
+    }
+  }, fs.createWriteStream(path, {flags:'wx', mode:0o600}), {signal});
+  if (!bytes || hash.digest('hex') !== digest) throw Error('One LSP SHA-256 mismatch');
+}
+
+async function stageServer(dir, manifest, signal, fetchStream) {
+  if (manifest.bundle) {
+    if (manifest.bundle.target !== target) throw Error('One LSP platform mismatch: ' + target);
+    for (const [name, limit] of [[binary, 320 * 1024 * 1024], [notices, 8 * 1024 * 1024]]) {
+      const source = fs.createReadStream(join(__dirname,'bin',name));
+      await verifiedCopy(source, join(dir,name), limit, manifest.bundle.sha256[name], signal);
+    }
+    return;
+  }
+  const digest = manifest.sha256[target];
+  if (!/^[a-f0-9]{64}$/.test(digest)) throw Error('No One LSP package for ' + target);
+  const url = 'https://github.com/polymorphicat/one-lsp/releases/download/v' +
+    manifest.version + '/one-lsp-' + target + '.zip';
+  const archive = join(dir, 'server.zip');
+  await verifiedCopy(await fetchStream(url, signal), archive, maxArchive, digest, signal);
+  await unpack(archive, dir, signal);
+}
+
+async function installServer(workspace, signal, {manifest = release, fetchStream = response,
+  explicit = false, replace} = {}) {
   if (!workspace.isTrusted) return;
   const current = existing(workspace, explicit);
-  if (current || (!explicit && setting(workspace, 'serverPath'))) return current;
-  const digest = manifest.sha256[target];
-  if (!/^[a-f0-9]{64}$/.test(digest) || !/^\d+\.\d+\.\d+$/.test(manifest.version)) {
-    throw Error('No One LSP package for ' + target);
-  }
+  if (!replace && (current || (!explicit && setting(workspace, 'serverPath')))) return current;
+  if (!/^\d+\.\d+\.\d+$/.test(manifest.version)) throw Error('Invalid One LSP version');
   return stageInstallation(async dir => {
-    const url = 'https://github.com/polymorphicat/one-lsp/releases/download/v' +
-      manifest.version + '/one-lsp-' + target + '.zip';
-    const path = join(dir, 'server.zip');
-    const hash = createHash('sha256');
-    let bytes = 0;
-    const input = await fetchStream(url, signal);
-    await pipeline(input, async function* (source) {
-      for await (const chunk of source) {
-        bytes += chunk.length;
-        if (bytes > maxArchive) throw Error('One LSP download too large');
-        hash.update(chunk);
-        yield chunk;
-      }
-    }, fs.createWriteStream(path, {flags:'wx', mode:0o600}), {signal});
-    if (hash.digest('hex') !== digest) throw Error('One LSP SHA-256 mismatch');
-    await unpack(path, dir, signal);
-    return publish(dir, manifest.version, workspace, {signal, explicit});
+    await stageServer(dir, manifest, signal, fetchStream);
+    return publish(dir, manifest.version, workspace, {signal, explicit, replace});
   });
 }
 
-function installer(vscode, t, download = downloadServer) {
+function installer(vscode, t, provision = installServer) {
   const { workspace, window } = vscode;
   let pending, dismissPrompt;
-  async function install(explicit) {
+  async function install(explicit, replace) {
     if (!workspace.isTrusted) return;
     const current = existing(workspace, explicit);
-    if (current) {
+    if (current && !replace) {
       if (explicit) window.showInformationMessage(t('download.using', current));
       return current;
     }
     const policy = setting(workspace, 'serverDownload');
-    if ((!explicit && setting(workspace, 'serverPath')) || policy === 'never') {
+    if ((!explicit && setting(workspace, 'serverPath')) || (!release.bundle && policy === 'never')) {
       window.showInformationMessage(t('activation.missingServer'));
       return;
     }
-    if (!explicit && policy !== 'automatic') {
+    if (!release.bundle && !explicit && policy !== 'automatic') {
       const accept = t('download.accept');
       const dismissed = new Promise(resolve => { dismissPrompt = resolve; });
       try {
@@ -113,13 +130,13 @@ function installer(vscode, t, download = downloadServer) {
     }
     if (!workspace.isTrusted) return;
     const file = await window.withProgress({
-      location: vscode.ProgressLocation.Notification, title: t('download.progress', release.version), cancellable: true,
+      location: vscode.ProgressLocation.Notification, title: t(release.bundle ? 'install.progress' : 'download.progress', release.version), cancellable: true,
     }, async (_, token) => {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 180000);
       const subscription = token.onCancellationRequested(() => controller.abort());
       try {
-        return await download(workspace, controller.signal, undefined, undefined, explicit);
+        return await provision(workspace, controller.signal, {explicit, replace});
       } catch (err) {
         if (!token.isCancellationRequested) window.showErrorMessage(t('download.failed', err.message));
       } finally {
@@ -130,7 +147,7 @@ function installer(vscode, t, download = downloadServer) {
     if (explicit && file) window.showInformationMessage(t('download.using', file));
     return file;
   }
-  const request = explicit => pending ??= install(explicit).finally(() => { pending = undefined; });
+  const request = (explicit, replace) => pending ??= install(explicit, replace).finally(() => { pending = undefined; });
   // An explicit command supersedes the first-use prompt. If the download has
   // already begun, wait for its atomic publish before changing installations.
   request.settle = () => {
@@ -140,4 +157,4 @@ function installer(vscode, t, download = downloadServer) {
   return request;
 }
 
-module.exports = { installer, downloadServer, response };
+module.exports = { installer, installServer, response };

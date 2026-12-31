@@ -14,7 +14,7 @@ test('portable client installs a pinned release, shares the service and reuses i
     process.env.ONE_LSP_INDEX_CACHE = join(home, 'index');
     process.env.ONE_LSP_CACHE = join(home, 'cache');
     const use = createRequire(resolve(process.argv[2], 'extension', 'extension.js'));
-    const { downloadServer } = use('./download');
+    const { installServer } = use('./download');
     const { findServer, workspaceTransport } = use('./shared');
     const { binary, serviceDirectory, notices } = use('./runtime');
     const { management, inspectServer } = use('./management');
@@ -30,13 +30,15 @@ test('portable client installs a pinned release, shares the service and reuses i
     });
     const workspace = { isTrusted:true, getConfiguration: () => ({ inspect:() => undefined }) };
     const local = process.argv[3];
-    assert.equal(await downloadServer(workspace, AbortSignal.timeout(180000), undefined,
-      local ? () => fs.createReadStream(local) : undefined), target);
+    assert.equal(use('./server-release.json').bundle, undefined, 'use a portable build to test network installation');
+    assert.equal(await installServer(workspace, AbortSignal.timeout(180000), {
+      fetchStream: local ? () => fs.createReadStream(local) : undefined,
+    }), target);
     assert.equal(run('--version'),version);
     assert.match(fs.readFileSync(join(serviceDirectory(), notices),'utf8'), /Go standard library/);
     assert.equal(JSON.parse(run('service','status')).running,false);
     assert.equal(await findServer({workspace, extensions:{getExtension:assert.fail}}),target);
-    assert.equal(await downloadServer(workspace, undefined, {}, assert.fail),target);
+    assert.equal(await installServer(workspace, undefined, {fetchStream:assert.fail}),target);
     const connect = () => workspaceTransport(target, new AbortController().signal, use('./i18n').translator('en'))();
     streams.push(...await Promise.all([connect(),connect()]));
     assert.equal((await inspectServer(target)).workspaceSessions,2);

@@ -7,10 +7,10 @@ const { join, resolve } = require('node:path');
 const { test } = require('node:test');
 const { pathToFileURL } = require('node:url');
 
-test('separate VSIXs support an external installation, optional provisioning and a shared daemon',
-  { timeout: 90000 }, async t => {
+test('one VSIX supports local discovery, offline install, updates and shared Kotlin navigation',
+  { timeout: 145000 }, async t => {
     const windows = process.platform === 'win32';
-    const home = fs.mkdtempSync(join(windows ? require('node:os').tmpdir() : '/tmp', 'one-pair-'));
+    const home = fs.mkdtempSync(join(windows ? require('node:os').tmpdir() : '/tmp', 'one-vsix-'));
     process.env.LOCALAPPDATA = home;
     process.env.HOME = home;
     process.env.ONE_LSP_INDEX_CACHE = join(home, 'index');
@@ -32,73 +32,86 @@ test('separate VSIXs support an external installation, optional provisioning and
       return join(dir, 'extension');
     }
     const client = unpack(process.argv[2], 'client package');
-    const server = unpack(process.argv[3], 'server package');
     const use = createRequire(join(client, 'extension.js'));
-    const load = createRequire(join(server, 'extension.js'));
     const { findServer, workspaceTransport } = use('./shared');
     const { enabledLanguages } = use('./activation');
+    const { installer, installServer } = use('./download');
+    const { management } = use('./management');
     const translate = use('./i18n').translator('en');
-    const provider = load('./extension');
-    const serverPkg = load('./package.json');
-    const extensions = { getExtension: () => undefined };
-    let custom, update, consent = false;
+    const release = use('./server-release.json');
+    const commands = {};
+    let custom, consent = false;
     const api = {
-      env: { language: 'en' }, extensions,
-      commands: { registerCommand(id, handler) {
-        assert.equal(id, 'one-lsp-server.install');
-        update = handler;
-      } },
+      env: { language: 'en' }, extensions:{getExtension:assert.fail},
+      ProgressLocation:{Notification:1},
+      commands: { registerCommand(id, handler) { commands[id]=handler; } },
       window: {
-        showErrorMessage: assert.fail, showInformationMessage() {},
+        showErrorMessage: assert.fail,
+        showInformationMessage: (_,option) => { assert(!option,'unexpected download prompt'); },
         showWarningMessage: async (_, opts, choice) => {
           assert.equal(opts.modal, true);
           if (consent) return choice;
         },
+        withProgress: (_,work) => work({},{onCancellationRequested:()=>({dispose(){}})}),
       },
       workspace: {
         isTrusted: true,
-        getConfiguration: () => ({ inspect: key => key === 'serverPath' ? { globalValue: custom } : {} }),
+        getConfiguration: () => ({ inspect: key => ({
+          globalValue: {serverPath: custom, serverDownload:'never'}[key],
+        }) }),
       },
     };
-    const activate = () => provider.activate({
-      extension: { packageJSON: serverPkg }, extensionPath: server,
-      asAbsolutePath: path => join(server, path), subscriptions: [],
-    }, api);
-    const languages = enabledLanguages(extensions, api.workspace);
+    const install = installer(api, translate, (workspace,signal,options) =>
+      installServer(workspace,signal,{...options,fetchStream:assert.fail}));
+    const events = [];
+    const session = {wake:async()=>{},detach:async()=>{},setRemoved:removed=>events.push(removed)};
+    const service = {name:'test',unregister:async()=>events.push('unregistered')};
+    management(api,translate,install,session,{service});
+    const update = commands['one-lsp.updateServer'];
+    const remove = commands['one-lsp.uninstallServer'];
+    const languages = enabledLanguages(api.extensions, api.workspace);
     assert.equal(languages.length, 13);
     assert.equal(await findServer(api), undefined);
+    assert(!fs.existsSync(exe), 'command registration should not provision an executable');
     api.workspace.isTrusted = false;
-    await activate();
+    assert.equal(await install(false),undefined);
     assert(!fs.existsSync(exe));
-    assert.deepEqual(enabledLanguages(extensions, api.workspace), []);
+    assert.deepEqual(enabledLanguages(api.extensions, api.workspace), []);
     api.workspace.isTrusted = true;
     custom = join(home, windows ? 'external server.exe' : 'external server');
-    fs.copyFileSync(join(server, 'bin', binary), custom);
+    fs.copyFileSync(join(client, 'bin', binary), custom);
     fs.chmodSync(custom, 0o755);
-    await activate();
     const external = await findServer(api);
     assert.equal(external, custom);
+    assert.equal(await install(false), custom);
     const standalone = await workspaceTransport(external, new AbortController().signal, translate)();
     standalone.reader.destroy();
     execFileSync(external, ['service', 'stop'], { timeout: 20000 });
     assert(!fs.existsSync(exe));
     custom = undefined;
-    extensions.getExtension = id => {
-      assert.equal(id, serverPkg.publisher + '.' + serverPkg.name);
-      return { activate };
-    };
-    await activate();
-    assert(!fs.existsSync(exe), 'command registration should not provision an executable');
-    assert.equal(await findServer(api), exe);
-    assert.equal(run('--version'), serverPkg.version);
+    const bad = {...release,bundle:{...release.bundle,sha256:{...release.bundle.sha256,[binary]:'0'.repeat(64)}}};
+    await assert.rejects(installServer(api.workspace, undefined, {manifest:bad,fetchStream:assert.fail}),/SHA-256/);
+    assert(!fs.existsSync(exe));
+    assert.equal(await install(false),exe);
+    assert.equal(run('--version'), release.version);
     assert.equal(status().running, false);
     const previous = fs.statSync(exe).ino;
-    await activate();
+    assert.equal(await findServer(api),exe);
+    await commands['one-lsp.installServer']();
     await update();
     assert.equal(fs.statSync(exe).ino, previous);
     consent = true;
+    custom = external;
+    await update();
+    assert.equal(fs.statSync(exe).ino, previous);
+    custom = undefined;
     await update();
     assert.notEqual(fs.statSync(exe).ino, previous);
+    assert(!status().running, 'updating an idle installation must not start it');
+    const oldPID = JSON.parse(run('service','ensure')).pid;
+    await update();
+    assert(status().running);
+    assert.notEqual(status().pid,oldPID);
 
     // Connect one client via each executable. Both should see the same process.
     const { createMessageConnection, StreamMessageReader, StreamMessageWriter } = use('vscode-jsonrpc/node');
@@ -129,4 +142,16 @@ test('separate VSIXs support an external installation, optional provisioning and
     assert.equal(a, b);
     assert.equal(status().workspaceSessions, 2);
     assert.equal(status().pid, a);
+    await remove();
+    assert(fs.existsSync(exe) && !events.includes('unregistered'));
+    for (const {rpc,reader} of connections.splice(0)) { rpc.dispose(); reader.destroy(); }
+    for (let i=0; i<50 && status().workspaceSessions; i++) await new Promise(resolve => setTimeout(resolve,60));
+    await remove();
+    assert.deepEqual(events.slice(-2),['unregistered',true]);
+    assert(!fs.existsSync(exe));
+    assert(fs.existsSync(external));
+    assert(fs.existsSync(join(client, 'bin', binary)));
+    await commands['one-lsp.installServer']();
+    assert(fs.existsSync(exe));
+    assert.equal(status().running,false);
   });

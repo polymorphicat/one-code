@@ -1,14 +1,14 @@
-# One LSP Client
+# One LSP
 
 [Installation](https://github.com/polymorphicat/one-code/tree/dev) · [Language coverage](https://github.com/polymorphicat/one-lsp/blob/dev/docs/language-features.md) · [Credits](https://github.com/polymorphicat/one-lsp/blob/dev/THIRD_PARTY.md)
 
-Install just One LSP Client. Open a supported file in a trusted workspace or run **One LSP: Install Server**. All 13 languages use the same server.
+Install one VSIX for your VS Code host. **One LSP** (`polymorphicat.one-lsp`) includes 13 languages, the VS Code client and a server for Windows, macOS or Linux on x64 or arm64.
 
-- **Already installed?** An absolute user setting `one-lsp.serverPath` wins. An invalid override stops discovery. Otherwise Client checks the per-user directory, common system install locations, then the optional [offline provider](https://github.com/polymorphicat/one-code/tree/dev/vscode-server). It never searches the project or its PATH.
-- **First download** defaults to a prompt. Set `one-lsp.serverDownload` in user settings to `automatic` to skip the prompt or `never` to block downloads. The client fetches only the pinned version and architecture from [GitHub Releases](https://github.com/polymorphicat/one-lsp/releases). It verifies the SHA-256 stored in the VSIX before extracting, checking the version and running a local self-test. Files and project metadata are not sent with this request.
-- **Shared location** is `%LOCALAPPDATA%\one-lsp\one-lsp.exe` on Windows or `~/.local/share/one-lsp/one-lsp` on macOS and Linux. Each supports x64 and arm64. Uninstalling either extension preserves the executable and cache. Registration is optional. Existing programs are never updated automatically.
-
-- **Upgrading?** This client uses `polymorphicat.one-lsp`. Disable or uninstall copies from another publisher before enabling it. Reload the window. The 13-language client includes the language assets. Disable old One Code language packs to avoid duplicate snippets. Use `one-lsp.bundledLanguages` to narrow the selection.
+- **First use.** Open a supported file in a trusted workspace or run **One LSP: Install Server**. Without a local installation, the extension verifies the bundled executable and notices against SHA-256 hashes, checks the version and runs a self-test. This works offline.
+- **Local installations.** The absolute user setting `one-lsp.serverPath` takes priority. Invalid overrides stop discovery. Without an override, the extension checks the per-user directory and common system locations. It never searches the project or its PATH.
+- **Shared location.** The default executable is `%LOCALAPPDATA%\one-lsp\one-lsp.exe` on Windows or `~/.local/share/one-lsp/one-lsp` on macOS and Linux. Updating the extension preserves existing installations. Use **One LSP: Update Server** to confirm replacement of the default program. Manage custom paths through their original channel.
+- **Network access.** For source builds that omit the binary, `one-lsp.serverDownload` defaults to `ask`. Use `automatic` to skip the prompt or `never` to block server downloads. The extension checks the archive from [GitHub Releases](https://github.com/polymorphicat/one-lsp/releases) against the SHA-256 pinned for that release and architecture. This request includes no project metadata or source files. The setting leaves offline installation available.
+- **Migration.** Remove old One Code language packs, the separate Server extension and copies from other publishers. Keep the default executable if other applications share it. Adjust `one-lsp.bundledLanguages` in user settings and reload the window.
 
 Open a supported file in a trusted workspace. Click **One LSP** in the status bar to inspect the current document, index activity, server version, PID and memory. If you installed a server after opening a file, run **One LSP: Show Status** to retry. Reload the window after changing a path or language setting.
 
@@ -20,7 +20,8 @@ In a trusted window, open the Command Palette and search for **One LSP**.
 
 | One LSP command | Effect |
 | --- | --- |
-| Install Server | Download to the default location or reuse that installation. |
+| Install Server | Install at the default location or reuse that installation. |
+| Update Server | Confirm replacement of the default program with the version specified by this extension. |
 | Install and Register Server on Demand | Install, then register with the current user's service manager. |
 | Register Installed Server on Demand | Register the default executable without downloading. |
 | Select Installed Server | Validate a selected executable, save the user setting `one-lsp.serverPath` and reconnect. |
@@ -33,11 +34,11 @@ Uninstall stops if another session is active or registration cleanup fails. The 
 
 ## 中文
 
-只需安装客户端 `polymorphicat.one-lsp`。在受信任的工作区打开支持的文件，或手动执行 **One LSP: 安装服务端**。客户端先检查用户设置 `one-lsp.serverPath`、当前用户和系统的常见安装位置，再检查可选的离线安装扩展。指定的路径无效时会停止，避免安装第二份程序。
+只需安装一个与平台匹配的 One LSP 扩展（`polymorphicat.one-lsp`）。首次在受信任的工作区打开支持的文件时，扩展会检查用户设置 `one-lsp.serverPath`、当前用户及系统的常见安装位置。路径配置失效时会停止，请修正或清除该设置。没有本机程序时，扩展会校验内置程序及声明文件的 SHA-256，检查版本，执行自测并离线安装。
 
-没有找到服务端时，默认询问是否从 GitHub Releases 下载。用户设置 `one-lsp.serverDownload` 可选 `ask`、`automatic` 或 `never`。下载后按客户端内置的 SHA-256 校验，通过版本检查和自测后才安装。Windows 默认使用 `%LOCALAPPDATA%\one-lsp\one-lsp.exe`，macOS 和 Linux 默认使用 `~/.local/share/one-lsp/one-lsp`。已有服务端不会被自动覆盖，卸载扩展也会保留共享程序和缓存。
+Windows 默认使用 `%LOCALAPPDATA%\one-lsp\one-lsp.exe`，macOS 和 Linux 默认使用 `~/.local/share/one-lsp/one-lsp`。只有省略内置程序的构建才需要联网下载服务端。用户设置 `one-lsp.serverDownload` 可选 `ask`、`automatic` 或 `never`。此设置不影响离线安装。
 
-13 语言版可用 `one-lsp.bundledLanguages` 选择语言。已有独立语言包时可停用，避免重复片段。重载窗口后打开受信任项目中的源文件。点击底栏的 One LSP 可查看文件解析状态、索引进度、版本、PID 和内存占用。如果之前没有找到服务，安装后执行 **One LSP: 显示状态** 重试。
+已有独立语言包时，先卸载旧语言包，再卸载旧的 Server 扩展及其他发布者的副本。更新扩展不会自动覆盖本机的服务端。用 `one-lsp.bundledLanguages` 选择语言。重载窗口后打开受信任项目中的源文件。点击底栏的 **One LSP** 查看文件解析状态、索引进度、版本、PID 和内存占用。如果之前没有找到服务，安装后执行 **One LSP: 显示状态** 重试。
 
 来自不同窗口的未保存编辑相互隔离。关闭最后一个工作区和只读快照连接 30 秒后，服务会退出。修改服务路径或语言选择后，请重载窗口。
 
@@ -47,7 +48,8 @@ Uninstall stops if another session is active or registration cleanup fails. The 
 
 | 命令 | 作用 |
 | --- | --- |
-| 安装服务端 | 下载到默认位置，已有安装就复用。 |
+| 安装服务端 | 安装到默认位置，已有安装就复用。 |
+| 更新服务端 | 确认后用扩展指定的版本替换默认位置的程序。 |
 | 安装服务端并注册按需启动 | 安装完成后向当前用户的系统服务管理器注册。 |
 | 为已安装的服务端注册按需启动 | 直接注册默认路径中的程序，无需下载。 |
 | 关联已安装的服务端 | 选择并校验本机程序，更新用户设置 `one-lsp.serverPath`，然后重新连接。 |
@@ -72,7 +74,7 @@ Uninstall stops if another session is active or registration cleanup fails. The 
 
 Core 和服务端 0.20 起，在“问题”面板按来源 `one-lsp` 查看语法警告与 Go 错误。Go 支持预览重命名、整理导入及未导入标准库的补全。可在当前窗口的设置 JSON 中指定 `"one-lsp.goBuild": {"tags":["pro"],"mod":"mod","goWork":"off"}`，改为 `{}` 恢复默认。保存设置后自动重新筛选已加载的文件，未保存的编辑仍然保留。
 
-在混合项目中启用调用方和被调用方的语言扩展，即可使用跨语言导航。默认缓存已保存的源码和 JAR 索引。可在用户设置中关闭 `one-lsp.indexCache` 并重载。详情见 [服务端说明](https://github.com/polymorphicat/one-lsp/tree/dev)。
+在混合项目中启用调用方和被调用方的语言，即可使用跨语言导航。默认缓存已保存的源码和 JAR 索引。可在用户设置中关闭 `one-lsp.indexCache` 并重载。详情见 [服务端说明](https://github.com/polymorphicat/one-lsp/tree/dev)。
 
 在 Kotlin、KTS 或 Java 的 `import` 路径上按 F12 或 ⌘ 单击。可信项目中会优先用本地源码，必要时按版本下载允许的公开依赖，完成后直接跳转。普通悬停保持离线，按住修饰键预览定义也可能触发下载。没有匹配源码时可查看只读 JAR 签名。
 
@@ -84,8 +86,8 @@ Core 和服务端 0.20 起，在“问题”面板按来源 `one-lsp` 查看语�
 
 默认 `one-lsp.indexMode` 为 `onDemand`。启动时先发现文件，打开和导航时加载相关源码，查引用会继续加载调用方。`preload` 在启动时处理全部已启用的源码。修改后重新加载窗口。状态栏的「已解析」表示当前文档已处理，「按需加载 3/40」表示当前输入中的 40 个候选文件已处理 3 个。点击状态栏查看详细覆盖情况。
 
-## 模块化安装和开发
+## 从源码安装和测试
 
-使用 One Code 的 `./install.sh kotlin java` 可安装模块化客户端和所选独立语言包。这种安装方式沿用 `one-lsp.navigationLanguages` 和 `one-lsp.typescriptNavigation`。两种客户端使用同一个扩展 ID，选择一种即可。
+在 [One Code](https://github.com/polymorphicat/one-code/tree/dev) 仓库运行 `./install.sh` 安装一个包含全部语言和服务端的扩展。若希望初始仅启用 Kotlin 和 Java，运行 `./install.sh kotlin java`。
 
-在 One Code 仓库根目录运行 `npm ci --ignore-scripts` 和 `npm test` 测试编辑器接入。运行 `./scripts/verify-package.sh` 可在临时目录测试两个 VSIX 及共享服务，无需打开编辑器。
+运行 `npm ci --ignore-scripts` 和 `npm test` 测试编辑器接入。运行 `./scripts/verify-package.sh` 在临时目录测试单个 VSIX 和共享服务，无需打开编辑器。
