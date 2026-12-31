@@ -29,7 +29,7 @@ const indexLabels = {
 function indexLanguage(doc) {
   if (doc?.uri.scheme !== 'file') return;
   const name = basename(doc.fileName);
-  if (name === 'pubspec.yaml' || doc.uri.path?.endsWith('/.dart_tool/package_config.json')) return 'buildInputs';
+  if (name === 'compile_commands.json' || name === 'pubspec.yaml' || doc.uri.path?.endsWith('/.dart_tool/package_config.json')) return 'buildInputs';
   if (['Cargo.toml', 'Cargo.lock', 'tsconfig.json', 'jsconfig.json'].includes(name)) return 'buildInputs';
   if (name.endsWith('.kts') && name !== 'gradle.kts' && !name.endsWith('.gradle.kts')) return 'kotlin';
   if (name.endsWith('.scala') || name.endsWith('.sbt')) return 'scala';
@@ -84,7 +84,8 @@ function createStatus(vscode, client, State, languages) {
     const key = indexLanguage(doc);
     if (key === 'buildInputs') {
       const name = basename(doc.fileName);
-      const inputs = name.startsWith('Cargo.') ? ['rust']
+      const inputs = name === 'compile_commands.json' ? ['c', 'cpp']
+        : name.startsWith('Cargo.') ? ['rust']
         : ['pubspec.yaml', 'package_config.json'].includes(name) ? ['dart'] : ['typescript', 'javascript'];
       return inputs.some(id => languages.includes(id)) ? key : undefined;
     }

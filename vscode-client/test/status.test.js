@@ -171,7 +171,7 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
     await delay(0);
     assert.doesNotMatch(item.tooltip, /需要 One LSP/);
   }
-  for (const fileName of ['pubspec.yaml', '.dart_tool/package_config.json', 'Cargo.toml', 'Cargo.lock', 'tsconfig.json', 'jsconfig.json']) {
+  for (const fileName of ['compile_commands.json', 'pubspec.yaml', '.dart_tool/package_config.json', 'Cargo.toml', 'Cargo.lock', 'tsconfig.json', 'jsconfig.json']) {
     const uri = { scheme: 'file', path: '/demo/' + fileName, toString: () => 'file:///demo/' + fileName };
     window.activeTextEditor = { document: { ...document, uri, fileName, languageId: 'plaintext' } };
     events.change();

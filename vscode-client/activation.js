@@ -59,7 +59,7 @@ function hasJVM(enabled) {
 // Keep metadata handled only on disk in watchPatterns instead.
 function sharedPatterns(enabled) {
   const patterns = [];
-  if (enabled.includes('c') || enabled.includes('cpp')) patterns.push('**/*.h', '**/{CMakeLists.txt,*.cmake}');
+  if (enabled.includes('c') || enabled.includes('cpp')) patterns.push('**/*.h', '**/{CMakeLists.txt,*.cmake}', '**/compile_commands.json');
   if (enabled.includes('dart')) patterns.push('**/.dart_tool/package_config.json');
   if (enabled.includes('rust')) patterns.push('**/{Cargo.toml,Cargo.lock}');
   if (enabled.includes('typescript') || enabled.includes('javascript')) patterns.push('**/{tsconfig,tsconfig.*,jsconfig}.json');

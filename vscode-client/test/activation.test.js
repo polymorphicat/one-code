@@ -188,6 +188,8 @@ test('a matching build file or alternate language ID alone can start one client 
     ['typescript', 'jsonc', 'tsconfig.json'],
     ['typescript', 'jsonc', 'settings/tsconfig.base.json'],
     ['javascript', 'json', 'tsconfig.web.dev.json'],
+    ['c', 'json', 'compile_commands.json'],
+    ['cpp', 'json', 'build/compile_commands.json'],
     ['dart', 'json', 'app/.dart_tool/package_config.json'],
     ['dart', 'yaml', 'app/pubspec.yaml'],
     ['rust', 'toml', 'Cargo.toml'],
@@ -257,8 +259,11 @@ test('packs and machine settings form a stable union with no duplicated watchers
   }
 });
 
-test('Dart package maps are watched only in the Dart configuration directory', () => {
+test('compilation databases and Dart package maps activate only their intended language watchers', () => {
   const watches = (id, file) => watchPatterns([id]).some(pattern => matchesGlob('/repo/' + file, pattern));
+  assert(watches('c', 'compile_commands.json'));
+  assert(watches('cpp', 'build/compile_commands.json'));
+  assert(!watches('go', 'compile_commands.json'));
   assert(watches('dart', 'app/.dart_tool/package_config.json'));
   assert(watches('dart', 'app/pubspec.yaml'));
   assert(!watches('lua', 'app/.dart_tool/package_config.json'));
