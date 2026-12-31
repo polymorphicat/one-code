@@ -2,9 +2,9 @@
 
 [中文指南](README.zh-CN.md) · [One LSP server](https://github.com/polymorphicat/one-lsp/tree/dev) · [Language comparisons](https://github.com/polymorphicat/one-lsp/blob/dev/docs/language-features.md) · [Report a problem](https://github.com/polymorphicat/one-code/issues/new/choose)
 
-Install just the VS Code languages you use. Thirteen small language packs share [One LSP Core](https://github.com/polymorphicat/one-lsp/tree/dev/vscode), one local service and one status bar. Trusted windows can share saved-file indexes while keeping unsaved edits separate.
+Install just the VS Code languages you use. Thirteen small language packs share [One LSP Core](https://github.com/polymorphicat/one-lsp/tree/dev/vscode), one local service and one status bar. Trusted windows can share saved-file indexes while keeping unsaved edits separate. The service exits 30 seconds after the last workspace or read-only snapshot disconnects and starts again on demand.
 
-**Developer preview · 0.27.1 · macOS and Linux**
+**Developer preview · 0.27.2 · macOS and Linux**
 
 For completion quality, formatting, response times and memory by language, see [real-project benchmarks](https://github.com/polymorphicat/one-lsp/blob/dev/docs/editing-026.md).
 

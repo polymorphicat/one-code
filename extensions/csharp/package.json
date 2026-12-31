@@ -1,7 +1,7 @@
 {
   "name": "one-code-csharp",
   "publisher": "rivetcat",
-  "version": "0.27.1",
+  "version": "0.27.2",
   "displayName": "One Code · C#",
   "description": "C# snippets and navigation with the shared One LSP service.",
   "engines": {

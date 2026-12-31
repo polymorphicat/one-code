@@ -1,7 +1,7 @@
 {
   "name": "one-code-kotlin",
   "publisher": "rivetcat",
-  "version": "0.27.1",
+  "version": "0.27.2",
   "license": "MIT",
   "displayName": "One Code · Kotlin",
   "description": "Kotlin, Kotlin scripts and Gradle Kotlin DSL syntax, snippets and One LSP navigation.",

@@ -1,7 +1,7 @@
 {
   "name": "one-code-go",
   "publisher": "rivetcat",
-  "version": "0.27.1",
+  "version": "0.27.2",
   "displayName": "One Code · Go",
   "description": "Go snippets and One LSP navigation for Go workspaces.",
   "engines": {

@@ -2,9 +2,9 @@
 
 [English](README.md) · [MIT](LICENSE) · [上游项目和授权](THIRD_PARTY.md)
 
-**0.27.1 开发预览版** 的命令、设置、状态栏和进度提示跟随每个 VS Code 窗口的显示语言。通过 **配置显示语言** 切换中文、英语、西班牙语、葡萄牙语、日语或德语。未支持的语言回退到英语。
+**0.27.2 开发预览版** 的命令、设置、状态栏和进度提示跟随每个 VS Code 窗口的显示语言。通过 **配置显示语言** 切换中文、英语、西班牙语、葡萄牙语、日语或德语。未支持的语言回退到英语。
 
-One Code 提供 Web 代码视图和 13 个可独立安装的 VS Code 语言扩展。[One LSP Core](https://github.com/polymorphicat/one-lsp/tree/dev/vscode) 负责语言客户端、服务端、命令、状态栏和缓存。macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。
+One Code 提供 Web 代码视图和 13 个可独立安装的 VS Code 语言扩展。[One LSP Core](https://github.com/polymorphicat/one-lsp/tree/dev/vscode) 负责语言客户端、服务端、命令、状态栏和缓存。macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。最后一个工作区或只读快照断开 30 秒后，服务自动退出，下次使用时按需启动。
 
 [One Code 服务端模块](server/README.md) 独立构建，供 Node 24 宿主注入 存储接口，读取本机 Git、持续更新 Diff 并按固定版本读取历史材料。Web 与 VS Code 扩展无需安装该模块。
 
