@@ -139,7 +139,7 @@
   "activation.missingServer": "未找到 One LSP。请执行“One LSP: 关联已安装的服务端”，或检查 one-lsp.serverPath 和 one-lsp.serverDownload 后安装。",
   "config.bundledLanguages": "选择客户端启用的语言。重新加载窗口后生效。语法和代码片段始终可用。",
   "activation.bundled": "请在受信任的工作区中打开支持的文件。可在 One LSP › Bundled Languages 中选择语言。",
-  "config.serverDownload": "需要联网安装时，选择先询问（ask）、自动下载（automatic）或禁止下载（never）。不影响已有安装和离线包。",
+  "config.serverDownload": "选择从 GitHub Releases 下载服务端的方式。默认先询问（ask），可改为自动下载（automatic）或禁止下载（never）。已有的本机安装不受影响。",
   "command.installServer": "One LSP: 安装服务端",
   "download.prompt": "从 GitHub Releases 下载 One LSP {0}（{1}）吗？程序安装到当前用户目录，可供其他本地客户端共用。",
   "download.accept": "下载并安装",
@@ -167,7 +167,6 @@
   "manage.unregistered": "已解除 {0} 中的 One LSP 注册。",
   "manage.failed": "无法管理 One LSP。{0}",
   "command.updateServer": "One LSP: 更新服务端",
-  "install.progress": "正在安装并校验 One LSP {0}",
   "manage.update": "是否使用 One LSP {1} 替换 {0}？这可能覆盖由其他渠道管理的版本，已连接的客户端需要重新连接。",
   "manage.replace": "替换服务端",
   "manage.custom": "已指定 one-lsp.serverPath，请通过原安装渠道管理服务端，或清空该设置。"

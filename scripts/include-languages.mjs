@@ -6,7 +6,7 @@ import {appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readd
 import {dirname, join, resolve} from 'node:path';
 
 const [stage, source] = process.argv.slice(2,4).map(dir => resolve(dir));
-const [kind,target,selection] = process.argv.slice(4);
+const selection = process.argv[4];
 const read = path => readFileSync(path, 'utf8');
 const json = path => JSON.parse(read(path));
 const save = (file, data) => writeFileSync(join(stage, file), JSON.stringify(data, null, 2) + '\n');
@@ -18,14 +18,7 @@ const enabled = selection ? selection.split(' ') : ids;
 assert(enabled.length && enabled.every(id => ids.includes(id)), 'Unknown language');
 const pins = json(join(stage,'server-release.json'));
 assert.equal(pins.version,serverVersion,'Run scripts/pin-server.mjs for the pinned server release');
-if (kind === 'bundle') {
-  const binary = target.startsWith('win32-') ? 'one-lsp.exe' : 'one-lsp';
-  const sha256 = {};
-  for (const name of [binary,'THIRD_PARTY_NOTICES.txt']) {
-    sha256[name] = createHash('sha256').update(readFileSync(join(stage,'bin',name))).digest('hex');
-  }
-  save('server-release.json',{...pins,bundle:{target,sha256}});
-}
+assert.deepEqual(Object.keys(pins).sort(), ['sha256', 'version']);
 const {contributes} = manifest;
 const props = contributes.configuration.properties;
 delete props['one-lsp.navigationLanguages'];

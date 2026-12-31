@@ -42,15 +42,11 @@ resolve_languages() {
   echo "$selected"
 }
 
-mode=--with-server
-# A portable archive can contain the same extension without a binary.
-if [ "$#" = 0 ] && [ ! -f "$base/scripts/package-vsix.sh" ] &&
-   [ -f "$base/one-lsp-client.vsix" ] && ! compgen -G "$base/one-lsp-*-*.vsix" >/dev/null; then
-  mode=--client-only
-fi
-# Old distribution archives stored language assets in separate packages.
+mode=--client-only
+# Support previously exported archives without producing any new platform VSIXs.
 legacy=false
-if [ ! -f "$base/scripts/package-vsix.sh" ] && compgen -G "$base/one-code-*.vsix" >/dev/null; then
+if [ ! -f "$base/scripts/package-vsix.sh" ] && [ ! -f "$base/one-lsp.vsix" ] &&
+   compgen -G "$base/one-code-*.vsix" >/dev/null; then
   legacy=true
 fi
 if [ "${1:-}" = --list-languages ]; then
@@ -58,15 +54,15 @@ if [ "${1:-}" = --list-languages ]; then
   shift
   resolve_languages "$@"
   exit
-elif [ "$#" = 1 ] && [[ "$1" =~ ^--(client-only|with-server|server-only)$ ]]; then
+elif [ "$#" = 1 ] && [[ "$1" =~ ^--(client-only|server-only)$ ]]; then
   mode="$1"
   shift
 elif [ "$#" = 1 ] && { [ "$1" = --help ] || [ "$1" = -h ]; }; then
-  echo './install.sh [--with-server | --client-only | --server-only | LANGUAGE ... | --all]'
+  echo './install.sh [--server-only | LANGUAGE ... | --all]'
   echo "$supported"
-  install_message 'Default: One VSIX with 13 languages and the server. --client-only omits the binary.' '默认安装一个 VSIX，包含 13 种语言和服务端。--client-only 省略服务端程序。' \
-    'Por defecto se instala un VSIX con 13 lenguajes y el servidor. --client-only omite el binario.' 'Por padrão, um VSIX com 13 linguagens e o servidor. --client-only omite o executável.' \
-    '既定では 13 言語とサーバーを含む VSIX を 1 つインストールします。--client-only はサーバーを含みません。' 'Standardmäßig ein VSIX mit 13 Sprachen und Server. --client-only lässt die Programmdatei weg.'
+  install_message 'One universal VSIX for 13 languages. Reuse a local server or download it on demand.' '默认安装一个跨平台轻量 VSIX，支持 13 种语言。优先复用本机程序，缺少时按需下载。' \
+    'Un VSIX universal para 13 lenguajes. Usa un servidor local o descárgalo bajo demanda.' 'Um VSIX universal para 13 linguagens. Use um servidor local ou baixe sob demanda.' \
+    '13 言語対応の共通 VSIX をインストールします。既存のサーバーを使うか、必要に応じてダウンロードします。' 'Ein universelles VSIX für 13 Sprachen. Lokalen Server verwenden oder bei Bedarf herunterladen.'
   echo '--server-only = standalone executable, no VS Code. LANGUAGE ... = initial language selection.'
   echo 'Kotlin + KTS, TypeScript + TSX, JavaScript + JSX, Scala + sbt'
   exit 0
@@ -75,21 +71,11 @@ elif [ "$#" -gt 0 ] || [ "$legacy" = true ]; then
   read -r -a languages <<< "$selection"
   set -- "${languages[@]}"
 fi
-case "$(uname -s)-$(uname -m)" in
-  Darwin-arm64) target=darwin-arm64 ;;
-  Darwin-x86_64) target=darwin-x64 ;;
-  Linux-x86_64) target=linux-x64 ;;
-  Linux-aarch64) target=linux-arm64 ;;
-  *) install_message 'Requires macOS or Linux on x64 or arm64.' '仅支持 Apple Silicon、Intel Mac 和 Linux x64/arm64。' \
-       'Se requiere macOS o Linux en x64 o arm64.' 'Requer macOS ou Linux em x64 ou arm64.' \
-       'macOS または Linux の x64 または arm64 が必要です。' 'Erfordert macOS oder Linux auf x64 oder arm64.' >&2; exit 1 ;;
-esac
 if [ -f "$base/scripts/package-vsix.sh" ]; then
   if [ "$mode" = --server-only ]; then
     exec "$base/scripts/package-vsix.sh" --server-only
   fi
   tools=(node npm unzip)
-  if [ "$mode" = --with-server ]; then tools+=(go cc); fi
   if [ -e "$base/.git" ]; then tools+=(git); fi
   for tool in "${tools[@]}"; do
     if ! command -v "$tool" >/dev/null; then
@@ -106,10 +92,22 @@ if [ -f "$base/scripts/package-vsix.sh" ]; then
   packages="$(mktemp -d "${TMPDIR:-/tmp}/one-code-install.XXXXXXXX")"
   trap 'rm -rf -- "$packages"' EXIT
   # The shared packaging step also synchronizes a clean checkout to the gitlink.
-  "$base/scripts/package-vsix.sh" "$mode" "$target" "$packages" "$@"
-  set --
-  installer="$base/scripts/install-vsix.sh"
+  "$base/scripts/package-vsix.sh" --out-dir "$packages" "$@"
+  "$base/scripts/install-vsix.sh" "$packages/one-lsp.vsix"
+  exit
 else
+  target=universal
+  if [ ! -f "$base/one-lsp.vsix" ] && [ ! -f "$base/one-lsp-client.vsix" ]; then
+    case "$(uname -s)-$(uname -m)" in
+      Darwin-arm64) target=darwin-arm64 ;;
+      Darwin-x86_64) target=darwin-x64 ;;
+      Linux-x86_64) target=linux-x64 ;;
+      Linux-aarch64) target=linux-arm64 ;;
+      *) install_message 'Requires macOS or Linux on x64 or arm64.' '仅支持 Apple Silicon、Intel Mac 和 Linux x64/arm64。' \
+           'Se requiere macOS o Linux en x64 o arm64.' 'Requer macOS ou Linux em x64 ou arm64.' \
+           'macOS または Linux の x64 または arm64 が必要です。' 'Erfordert macOS oder Linux auf x64 oder arm64.' >&2; exit 1 ;;
+    esac
+  fi
   packages="$base"
   installer="$base/install-vsix.sh"
   if [ ! -f "$base/SHA256SUMS" ] || [ ! -f "$installer" ]; then
@@ -136,12 +134,15 @@ else
   fi
 fi
 core="$packages/one-lsp-$target.vsix"
-client="$packages/one-lsp-client.vsix"
-if [ "$mode" = --client-only ]; then
-  files=("$client")
-else
-  files=("$core")
+if [ "$target" = universal ]; then
+  if [ "$mode" = --server-only ]; then
+    echo 'The universal extension contains no server. Use the source checkout or a server ZIP.' >&2
+    exit 1
+  fi
+  core="$packages/one-lsp.vsix"
+  if [ ! -f "$core" ]; then core="$packages/one-lsp-client.vsix"; fi
 fi
+files=("$core")
 if [ "$legacy" != true ]; then set --; fi
 for language in "$@"; do
   file="$packages/one-code-$language.vsix"

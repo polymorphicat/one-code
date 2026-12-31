@@ -57,8 +57,7 @@ function existing(workspace, explicit) {
   return executable(target) ? target : undefined;
 }
 
-// Check bytes on the destination volume before executing or unpacking.
-// A bundled build reads only the fixed files in this extension.
+// Verify the archive on the destination volume before extracting or executing anything.
 async function verifiedCopy(input, path, limit, digest, signal) {
   const hash = createHash('sha256');
   let bytes = 0;
@@ -74,14 +73,6 @@ async function verifiedCopy(input, path, limit, digest, signal) {
 }
 
 async function stageServer(dir, manifest, signal, fetchStream) {
-  if (manifest.bundle) {
-    if (manifest.bundle.target !== target) throw Error('One LSP platform mismatch: ' + target);
-    for (const [name, limit] of [[binary, 320 * 1024 * 1024], [notices, 8 * 1024 * 1024]]) {
-      const source = fs.createReadStream(join(__dirname,'bin',name));
-      await verifiedCopy(source, join(dir,name), limit, manifest.bundle.sha256[name], signal);
-    }
-    return;
-  }
   const digest = manifest.sha256[target];
   if (!/^[a-f0-9]{64}$/.test(digest)) throw Error('No One LSP package for ' + target);
   const url = 'https://github.com/polymorphicat/one-lsp/releases/download/v' +
@@ -114,11 +105,11 @@ function installer(vscode, t, provision = installServer) {
       return current;
     }
     const policy = setting(workspace, 'serverDownload');
-    if ((!explicit && setting(workspace, 'serverPath')) || (!release.bundle && policy === 'never')) {
+    if ((!explicit && setting(workspace, 'serverPath')) || policy === 'never') {
       window.showInformationMessage(t('activation.missingServer'));
       return;
     }
-    if (!release.bundle && !explicit && policy !== 'automatic') {
+    if (!explicit && policy !== 'automatic') {
       const accept = t('download.accept');
       const dismissed = new Promise(resolve => { dismissPrompt = resolve; });
       try {
@@ -130,7 +121,7 @@ function installer(vscode, t, provision = installServer) {
     }
     if (!workspace.isTrusted) return;
     const file = await window.withProgress({
-      location: vscode.ProgressLocation.Notification, title: t(release.bundle ? 'install.progress' : 'download.progress', release.version), cancellable: true,
+      location: vscode.ProgressLocation.Notification, title: t('download.progress', release.version), cancellable: true,
     }, async (_, token) => {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 180000);

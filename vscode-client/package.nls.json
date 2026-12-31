@@ -139,7 +139,7 @@
   "activation.missingServer": "One LSP was not found. Run “One LSP: Select Installed Server” or check one-lsp.serverPath and one-lsp.serverDownload before installing.",
   "config.bundledLanguages": "Languages handled by the client. Reload to apply. Snippets and grammars remain available.",
   "activation.bundled": "Open a supported file in a trusted workspace. Check One LSP › Bundled Languages.",
-  "config.serverDownload": "For network installs, ask before downloading (ask), download automatically (automatic), or block downloads (never). Local installations and offline packages still work.",
+  "config.serverDownload": "Choose whether to ask before downloading the server from GitHub Releases (ask), download automatically (automatic) or block downloads (never). Existing local installations still work.",
   "command.installServer": "One LSP: Install Server",
   "download.prompt": "Download One LSP {0} for {1} from GitHub Releases? It will be installed for this user and shared with other local clients.",
   "download.accept": "Download and Install",
@@ -167,7 +167,6 @@
   "manage.unregistered": "Unregistered One LSP from {0}.",
   "manage.failed": "Could not manage One LSP. {0}",
   "command.updateServer": "One LSP: Update Server",
-  "install.progress": "Installing and verifying One LSP {0}",
   "manage.update": "Replace {0} with One LSP {1}? This can replace a separately managed version and reconnect active clients.",
   "manage.replace": "Replace Server",
   "manage.custom": "One LSP uses one-lsp.serverPath. Manage this installation externally or clear the setting."

@@ -5,10 +5,9 @@ base="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/one-code-host.XXXXXXXX")"
 trap 'rm -rf -- "$tmp"' EXIT
 cd "$base"
-target="$(node -p 'process.platform + "-" + process.arch')"
 if [ -z "${VSIX_DIR:-}" ]; then
   VSIX_DIR="$tmp/packages"
-  "$base/scripts/package-vsix.sh" "$target" "$VSIX_DIR"
+  "$base/scripts/package-vsix.sh" --out-dir "$VSIX_DIR"
 fi
 # Never start, replace or stop the developer's own service in a host test.
 test_home="$(mktemp -d /tmp/one-code-home.XXXXXXXX)"
@@ -18,12 +17,13 @@ cleanup() {
   rm -rf -- "$tmp" "$test_home"
 }
 trap cleanup EXIT
+export ONE_CODE_TEST_CORE="$tmp/native"
+"$base/vendor/one-lsp/scripts/build-server.sh" "$ONE_CODE_TEST_CORE"
 export HOME="$test_home" ONE_CODE_TEST_HOME="$test_home"
-export ONE_CODE_TEST_CORE="$VSIX_DIR/one-lsp-$target.vsix"
 "$base/scripts/install-vsix.sh" --server-only "$ONE_CODE_TEST_CORE"
 mkdir -p "$tmp/probe"
 echo '{"name":"one-code-tests","version":"0.0.1","publisher":"local","engines":{"vscode":"^1.82.0"}}' > "$tmp/probe/package.json"
-"${CODE_CLI:-code}" --user-data-dir="$tmp/install" --extensions-dir="$tmp/extensions" --install-extension "$ONE_CODE_TEST_CORE"
+"${CODE_CLI:-code}" --user-data-dir="$tmp/install" --extensions-dir="$tmp/extensions" --install-extension "$VSIX_DIR/one-lsp.vsix"
 examples="$base/vendor/one-lsp/examples"
 mkdir -p "$tmp/mixed"
 cp -R "$examples/kotlin/"{*.gradle.kts,gradle,src} "$tmp/mixed/"

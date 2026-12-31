@@ -2,9 +2,9 @@
 
 [English](README.md) · [MIT](LICENSE) · [上游项目和授权](THIRD_PARTY.md)
 
-**开发预览版 · 扩展 0.27.5 · 服务端 0.27.3** 的命令、设置、状态栏和进度提示跟随每个 VS Code 窗口的显示语言。通过 **配置显示语言** 切换中文、英语、西班牙语、葡萄牙语、日语或德语。未支持的语言回退到英语。
+**开发预览版 · 扩展 0.27.6 · 服务端 0.27.3** 的命令、设置、状态栏和进度提示跟随每个 VS Code 窗口的显示语言。通过 **配置显示语言** 切换中文、英语、西班牙语、葡萄牙语、日语或德语。未支持的语言回退到英语。
 
-One Code 提供 Web 代码视图和 [One LSP 扩展](vscode-client)。VS Code 只需安装一个 VSIX，包含 13 种语言的编辑器资源和匹配当前平台的服务端。Windows、macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。最后一个工作区或只读快照断开 30 秒后，服务自动退出，下次使用时按需启动。
+One Code 提供 Web 代码视图和 [One LSP 扩展](vscode-client)。VS Code 只需安装一个跨平台轻量 VSIX，包含 13 种语言的编辑器资源。服务端优先复用本机安装，缺少时再下载。Windows、macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。最后一个工作区或只读快照断开 30 秒后，服务自动退出，下次使用时按需启动。
 
 [One Code 服务端模块](server/README.md) 独立构建，供 Node 24 宿主注入存储接口，读取本机 Git、持续更新 Diff 并按固定版本读取历史材料。Web 与 VS Code 扩展无需安装该模块。
 
@@ -12,7 +12,7 @@ One Code 提供 Web 代码视图和 [One LSP 扩展](vscode-client)。VS Code �
 
 ## 在 Apple Silicon 上验收
 
-在 macOS 13 以上的原生 arm64 终端运行。需要 Git、Xcode 命令行工具、Go 1.26+、Node.js 22+、npm、unzip，以及构建内置 Rust 引擎所需的 Cargo 和 Rust 1.98+。首次编译会下载依赖，可能耗时数分钟。
+在 macOS 13 以上的原生 arm64 终端运行。需要 Git、Xcode 命令行工具、Go 1.26+、Node.js 22+、npm、unzip、Python 3，以及构建内置 Rust 引擎所需的 Cargo 和 Rust 1.98+。首次编译会下载依赖，可能耗时数分钟。
 
 ```bash
 git switch dev
@@ -20,11 +20,13 @@ git pull --ff-only
 ./scripts/verify-package.sh
 ```
 
-请在干净的 One Code 工作区运行。脚本自动同步没有本地修改的子模块，确认只构建一个 VSIX，核对架构及版本，检查离线安装、外部安装路径和两个会话共用同一进程时的 Kotlin 跳转，在临时目录验证安装、运行中的服务升级、重新连接、共享工程回收与 JS/TS 未保存编辑。全程通过协议测试，不打开编辑器。退出后保留构建缓存，原有插件和服务不受影响。成功时最后一行显示 `PASS darwin-arm64`、版本和两个提交号。Linux x86-64 也能运行同一套检查。
+请在干净的 One Code 工作区运行。脚本自动同步没有本地修改的子模块，构建一个通用 VSIX 和单独的测试用服务端 ZIP，核对架构及版本，检查下载确认、校验失败、外部安装路径和两个会话共用同一进程时的 Kotlin 跳转，在临时目录验证安装、运行中的服务升级、重新连接、共享工程回收与 JS/TS 未保存编辑。全程通过协议测试，不打开编辑器。退出后保留构建缓存，原有插件和服务不受影响。成功时最后一行显示 `PASS darwin-arm64`、版本和两个提交号。Linux x86-64 也能运行同一套检查。
 
 ## 安装 VS Code 扩展
 
-选择与 VS Code 扩展宿主系统和处理器匹配的 VSIX。在扩展面板选择“从 VSIX 安装”，重载窗口。首次在受信任的工作区打开支持的文件时，扩展会优先复用本机已有的程序。未找到时，扩展会校验内置程序和声明文件的 SHA-256，检查版本并运行自测，再安装到默认位置。此过程可离线完成。也可以手动执行 **One LSP: 安装服务端**。
+Windows、macOS 和 Linux 使用同一份 VSIX。在扩展面板选择“从 VSIX 安装”，重载窗口。首次在受信任的工作区打开支持的文件时，扩展会优先复用本机程序。未找到时，默认询问是否从 [GitHub Releases](https://github.com/polymorphicat/one-lsp/releases) 下载对应平台的服务端。扩展核对内置的 SHA-256、程序版本和自测结果，再安装到默认位置。也可以手动执行 **One LSP: 安装服务端**。
+
+用户设置 `one-lsp.serverDownload` 可选 `ask`（默认）、`automatic` 或 `never`。项目设置无法授权下载。若尚未发布对应版本，可以在本机运行 `./install.sh --server-only` 编译安装，或解压校验过的服务端 ZIP 后关联程序。
 
 从旧版本迁移时，先卸载旧的 One Code 独立语言包，再卸载独立的 One LSP Server 和其他发布者的旧版扩展。新扩展沿用 `polymorphicat.one-lsp`，可以直接更新同 ID 的客户端。共享服务端可保留。
 
@@ -36,7 +38,7 @@ Windows x64 和 arm64 的默认位置是 `%LOCALAPPDATA%\one-lsp\one-lsp.exe`。
 
 | 命令 | 作用 |
 | --- | --- |
-| 安装服务端 | 使用内置程序安装到默认位置，已有安装就复用。 |
+| 安装服务端 | 下载到默认位置，已有安装就复用。 |
 | 更新服务端 | 确认后用扩展指定的版本替换默认位置的程序。 |
 | 安装服务端并注册按需启动 | 安装完成后向当前用户的系统服务管理器注册。 |
 | 为已安装的服务端注册按需启动 | 直接注册默认路径中的程序，无需下载。 |
@@ -46,7 +48,7 @@ Windows x64 和 arm64 的默认位置是 `%LOCALAPPDATA%\one-lsp\one-lsp.exe`。
 
 普通安装无需注册。可选的按需注册在 macOS 使用 launchd 用户代理，在 Linux 使用 systemd 用户单元，在 Windows 使用没有自动触发器的计划任务。登录时不会启动。共享模式下，打开支持的文件时客户端先检查进程，缺少时才请求启动。其他客户端可以在连接前执行 `one-lsp service ensure`。最后一个连接断开 30 秒后退出。
 
-有其他会话在线或解除注册失败时，会中止卸载。只处理当前用户下指向默认程序的注册项。对于能识别的自建 One LSP 用户代理或 systemd 单元，会停用任务并保留配置文件。单独卸载 VS Code 插件会保留共享服务端。执行“卸载服务端”后，当前 VS Code 配置会暂停自动下载和离线自动安装，直到再次执行安装或关联命令。
+有其他会话在线或解除注册失败时，会中止卸载。只处理当前用户下指向默认程序的注册项。对于能识别的自建 One LSP 用户代理或 systemd 单元，会停用任务并保留配置文件。单独卸载 VS Code 插件会保留共享服务端。执行“卸载服务端”后，当前 VS Code 配置会暂停自动下载，直到再次执行安装或关联命令。
 
 ## 在 macOS 和 Linux 上从源码安装
 
@@ -58,9 +60,8 @@ cd one-code
 
 | 操作 | 安装内容 |
 | --- | --- |
-| `./install.sh` | 一个 VSIX，包含 13 种语言和服务端 |
+| `./install.sh` | 一个跨平台轻量 VSIX，默认启用 13 种语言 |
 | `./install.sh go java kotlin` | 同一个扩展，初始只启用上述三种语言 |
-| `./install.sh --client-only` | 省略内置程序，适合已有服务端或需要从发布页下载的场景，扩展 ID 相同 |
 | `./install.sh --server-only` | 直接安装或更新共享程序，无需 VS Code |
 
 执行 **Developer: Reload Window** 使更改生效。在 VS Code 用户设置中用 `one-lsp.bundledLanguages` 调整语言范围。使用外部程序时，通过“关联已安装的服务端”选择绝对路径。若手动配置的 `one-lsp.serverPath` 失效，请先清除或更新该设置，再执行 **One LSP: 显示状态**。工作区设置不能指定可执行程序。各语言的检查范围见 [One LSP 诊断说明](https://github.com/polymorphicat/one-lsp/blob/dev/docs/diagnostics.md)。
@@ -123,8 +124,7 @@ Use the `dev` branch and Node 24. Build, test and package locally. One Code is a
 ```sh
 npm ci --ignore-scripts
 npm test
-npm run vsix                     # one offline VSIX for this host
-npm run vsix -- --client-only    # same extension ID, omit the executable
+npm run vsix                     # one universal VSIX for all supported hosts
 ./scripts/verify-package.sh      # local protocol and packaging checks
 npm run test:host                # isolated VS Code 1.108 integration tests
 ```

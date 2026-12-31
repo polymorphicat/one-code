@@ -3,27 +3,15 @@
 set -euo pipefail
 base="$(cd "$(dirname "$0")/.." && pwd)"
 server="$base/vendor/one-lsp"
-# Reject invalid selections before updating the submodule or building the core.
-mode=--with-server
-case "${1:-}" in
-  --client-only|--with-server|--server-only) mode="$1"; shift ;;
-esac
-if [ "$mode" = --server-only ]; then
-  [ "$#" -eq 0 ] || { echo "Unexpected arguments for $mode" >&2; exit 1; }
+# A source-only server installation shares the same submodule check.
+if [ "${1:-}" = --server-only ]; then
+  [ "$#" -eq 1 ] || { echo 'Unexpected arguments for --server-only' >&2; exit 1; }
 else
-  target=$(node -p 'process.platform + "-" + process.arch')
-  if [ "$#" -gt 0 ] && [ "$1" != --all ]; then
-    target="${1:-$target}"
-    shift
-  fi
-  case "$target" in
-    darwin-arm64|darwin-x64|linux-x64|linux-arm64|win32-x64|win32-arm64) ;;
-    *) echo "Unsupported target: $target" >&2; exit 1 ;;
-  esac
+  if [ "${1:-}" = --client-only ]; then shift; fi
   output="$base"
-  if [ "$#" -gt 0 ] && [ "$1" != --all ]; then
-    output="${1:-$base}"
-    shift
+  if [ "${1:-}" = --out-dir ]; then
+    output="${2:?Expected a directory after --out-dir}"
+    shift 2
   fi
   selection=
   if [ "$#" -gt 0 ] && { [ "$#" -ne 1 ] || [ "$1" != --all ]; }; then
@@ -69,19 +57,14 @@ else
   # A source archive may include a pre-exported submodule and its revision.
   pinned=$(cat "$server/.one-lsp.commit")
 fi
-if [ "$mode" = --server-only ]; then
+if [ "${1:-}" = --server-only ]; then
   exec "$server/install.sh" --server-only
 fi
 mkdir -p "$output"
 
-kind=bundle
-vsix="$output/one-lsp-$target.vsix"
-if [ "$mode" = --client-only ]; then
-  kind=client
-  vsix="$output/one-lsp-client.vsix"
-fi
-"$base/scripts/package-extension.sh" "$kind" "$target" "$vsix" "" "$selection"
-if [ "$(unzip -p "$vsix" extension/bin/one-lsp.commit)" != "$pinned" ]; then
+vsix="$output/one-lsp.vsix"
+"$base/scripts/package-extension.sh" "$vsix" "$selection"
+if [ "$(unzip -p "$vsix" extension/one-lsp.commit)" != "$pinned" ]; then
   echo "One LSP build revision does not match the pinned commit." >&2
   exit 1
 fi

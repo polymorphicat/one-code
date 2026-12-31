@@ -14,7 +14,7 @@ case "$(uname -s)-$(uname -m)" in
   Linux-x86_64) target=linux-x64 ;;
   *) fail 'Run natively on Apple Silicon (no Rosetta) or Linux x86-64' ;;
 esac
-for tool in git go cc node npm unzip cargo rustc; do
+for tool in git go cc node npm unzip cargo rustc python3; do
   command -v "$tool" >/dev/null || fail "Missing $tool"
 done
 [ "$(node -p 'process.platform + "-" + process.arch')" = "$target" ] || fail "Use native Node.js for $target"
@@ -48,29 +48,24 @@ trap 'exit 1' HUP INT TERM
 packages="$work/packages"
 server="$base/vendor/one-lsp"
 export ONE_LSP_RUST=1 ONE_LSP_RUSTC=0 GOWORK=off
-"$base/scripts/package-vsix.sh" "$target" "$packages"
-cp "$base/install.sh" "$base/scripts/install-vsix.sh" "$server/scripts/install-server.sh" "$packages/"
-core="$packages/one-lsp-$target.vsix"
+"$base/scripts/package-vsix.sh" --out-dir "$packages"
+core="$packages/one-lsp.vsix"
 vsixs=("$packages"/*.vsix)
-[ "${#vsixs[@]}" = 1 ] && [ -f "$core" ] || fail 'Expected exactly one One LSP VSIX'
-[ "$(unzip -p "$core" extension/bin/one-lsp.commit)" = "$pinned" ] || fail 'Unexpected core revision'
+[ "${#vsixs[@]}" = 1 ] && [ -f "$core" ] || fail 'Expected exactly one universal One LSP VSIX'
+[ "$(unzip -p "$core" extension/one-lsp.commit)" = "$pinned" ] || fail 'Unexpected server revision'
 version=$(node -p 'require("./vscode-client/server-release.json").version')
-node "$base/scripts/test-vsix.cjs" "$core"
-(
-  cd "$packages"
-  if command -v sha256sum >/dev/null; then
-    sha256sum *.vsix install*.sh > SHA256SUMS
-  else
-    shasum -a 256 *.vsix install*.sh > SHA256SUMS
-  fi
-)
+# Build a separate, local server ZIP for testing. No network downloads of release assets.
+native="$work/native"
+"$server/scripts/build-server.sh" "$native"
+python3 "$server/scripts/package-release.py" "$target" "$native" "$packages"
+node "$base/scripts/test-vsix.cjs" "$core" "$packages/one-lsp-$target.zip" --local-build
 cp "$server"/integration/package{,-lock}.json "$work/"
 npm --prefix "$work" ci --include=dev --ignore-scripts --no-audit --no-fund
 # From here on even a failed upgrade uses only the temporary HOME and cache.
 mkdir "$profile"
 export HOME="$profile" TMPDIR="$work" ONE_LSP_CACHE="$work/state" ONE_LSP_INDEX_CACHE="$work/index"
 export NODE_PATH="$work/node_modules" LSP_BINARY="$binary"
-"$packages/install.sh" --server-only
+"$server/scripts/install-server.sh" "$native"
 if [ "$target" = darwin-arm64 ]; then
   [ "$(lipo -archs "$binary")" = arm64 ] || fail 'Expected an arm64 Mach-O binary'
 fi
@@ -85,9 +80,9 @@ check_service() {
 }
 before="$(check_service ensure)"
 [ "$(check_service status)" = "$before" ] || fail 'Service changed during startup'
-"$packages/install.sh" --server-only
+"$server/scripts/install-server.sh" "$native"
 [ "$(check_service status)" != "$before" ] || fail 'Upgrade did not restart the running service'
 "$binary" service stop >/dev/null
 node --test --test-timeout=90000 --test-concurrency=1 \
   "$server"/integration/test/{service,shared,lifetime,typescript,javascript}.test.js
-echo "PASS $target v$version One Code ${revision:0:12} One LSP ${pinned:0:12} one VSIX, 13 languages"
+echo "PASS $target v$version One Code ${revision:0:12} One LSP ${pinned:0:12} one universal VSIX, 13 languages"

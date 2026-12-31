@@ -24,7 +24,7 @@ test('source packaging validates selections before the gitlink or build', () => 
     assert.match(run.stderr, /不支持的语言/)
   }
   for (const [cmd, ...args] of [
-    ['./scripts/package-vsix.sh', 'linux-x64', '.'],
+    ['./scripts/package-vsix.sh', '--out-dir', '.'],
     ['./scripts/package-languages.sh', '.'],
   ]) {
     const run = spawnSync(cmd, [...args, 'go', 'invalid'], { encoding: 'utf8' })
@@ -34,7 +34,7 @@ test('source packaging validates selections before the gitlink or build', () => 
 })
 
 test('localized installer help leaves machine-readable language IDs unchanged', () => {
-  const translations = { en: 'Default: One VSIX', zh_CN: '默认安装', es_MX: 'Por defecto', 'pt-BR': 'Por padrão', ja: '既定', de_AT: 'Standardmäßig', xx: 'Default: One VSIX' }
+  const translations = { en: 'One universal VSIX', zh_CN: '默认安装', es_MX: 'Un VSIX universal', 'pt-BR': 'Um VSIX universal', ja: '13 言語', de_AT: 'Ein universelles', xx: 'One universal VSIX' }
   for (const [tag, expected] of Object.entries(translations)) {
     const options = { encoding: 'utf8', env: { ...process.env, LC_ALL: '', LC_MESSAGES: tag } }
     assert.ok(execFileSync('./install.sh', ['--help'], options).includes(expected), tag)
@@ -60,7 +60,7 @@ test('install follows the gitlink without overwriting local work', t => {
     git(cwd, 'init', '-q', '-b', 'dev')
   }
   // Exercise the real installer and git submodule commands. Stub only the builds and editor.
-  script(join(app, 'scripts/package-extension.sh'), 'cd "$(dirname "$0")/.."\nmkdir -p extension/bin\ngit -C vendor/one-lsp rev-parse HEAD > extension/bin/one-lsp.commit\nzip -q "$3" extension/bin/one-lsp.commit')
+  script(join(app, 'scripts/package-extension.sh'), 'cd "$(dirname "$0")/.."\nmkdir -p extension\ngit -C vendor/one-lsp rev-parse HEAD > extension/one-lsp.commit\nzip -q "$1" extension/one-lsp.commit')
   script(join(remote, 'install.sh'), 'test "$1" = --server-only && echo server-updated')
   script(join(app, 'scripts/install-vsix.sh'), 'echo installed; for file in "$@"; do basename "$file"; done')
   writeFileSync(join(app, '.gitignore'), '/extension/\n')
@@ -85,13 +85,11 @@ test('install follows the gitlink without overwriting local work', t => {
     assert.equal(git(server, 'rev-parse', 'HEAD'), pin)
     return run.stdout.trim().split('installed\n').at(-1).split('\n')
   }
-  const client = 'one-lsp-client.vsix'
-  const target = process.platform + '-' + process.arch
-  const core = 'one-lsp-' + target + '.vsix'
+  const core = 'one-lsp.vsix'
   assert.deepEqual(succeeds(), [core]) // uninitialized
-  assert.deepEqual(succeeds('--client-only'), [client])
+  assert.deepEqual(succeeds('--client-only'), [core])
   assert.notEqual(install('--server-vsix').status, 0)
-  assert.deepEqual(succeeds('--with-server'), [core])
+  assert.notEqual(install('--with-server').status, 0)
   assert.deepEqual(succeeds('go'), [core])
   assert.deepEqual(succeeds('scala', 'typescript', 'scala'), [core])
   assert.deepEqual(succeeds('--all'), [core])
@@ -180,30 +178,21 @@ test('Linux archives install all languages, selected languages or just the servi
   assert.doesNotMatch(corrupt.stdout, /installed/)
 })
 
-test('a portable archive still installs exactly one extension without requiring an offline package', t => {
-  const { dir, install, installed, archive } = standalone(t, 'Linux', 'x86_64', 'linux-x64')
-  const client = 'one-lsp-client.vsix'
-  archive([], [client])
-  assert.deepEqual(installed(), [join(dir, client)])
-  assert.deepEqual(installed('--client-only'), [join(dir, client)])
-  assert.notEqual(install('--server-only').status, 0)
-  assert.notEqual(install('--with-server').status, 0)
+test('the same universal archive installs once on every host and cannot extract a server', t => {
+  const client = 'one-lsp.vsix'
+  for (const [os,cpu] of [['Linux','x86_64'],['Linux','aarch64'],['Darwin','arm64'],['Darwin','x86_64'],['Windows','x86_64'],['Windows','arm64']]) {
+    const { dir, install, installed, archive } = standalone(t, os, cpu, 'unused')
+    archive([], [client])
+    for (const options of [[], ['--client-only'], ['--all']]) assert.deepEqual(installed(...options), [join(dir,client)])
+    for (const flag of ['--server-only','--with-server','--server-vsix']) assert.notEqual(install(flag).status, 0)
+    archive([], [client + '.old'])
+    assert.match(install().stderr, /Missing checksum/)
+  }
 })
 
-test('one VSIX installs all languages and includes a server-only extraction path', t => {
-  const { dir, install, installed, archive, corePath } = standalone(t, 'Darwin', 'arm64', 'darwin-arm64')
-  const core = 'one-lsp-darwin-arm64.vsix'
+test('the old client-only archive still installs without a separate server extension', t => {
+  const { dir, installed, archive } = standalone(t, 'Linux', 'x86_64', 'linux-x64')
   const client = 'one-lsp-client.vsix'
-  archive([])
-  assert.deepEqual(installed(), [corePath])
-  assert.deepEqual(installed('--with-server'), [corePath])
-  assert.deepEqual(installed('--all'), [corePath])
-  assert.deepEqual(installed('--server-only'), ['--server-only',corePath])
-  assert.notEqual(install('--server-vsix').status, 0)
-  archive([], [core, client + '.old'])
-  writeFileSync(join(dir, client), client)
-  assert.match(install('--client-only').stderr, /Missing checksum/)
-  archive([], [core, client])
-  assert.deepEqual(installed('--client-only'), [join(dir,client)])
-  assert.deepEqual(installed(), [corePath])
+  archive([], [client])
+  assert.deepEqual(installed(), [join(dir,client)])
 })

@@ -2,12 +2,13 @@
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
+const { createHash } = require('node:crypto');
 const { createRequire } = require('node:module');
 const { join, resolve } = require('node:path');
 const { test } = require('node:test');
 const { pathToFileURL } = require('node:url');
 
-test('one VSIX supports local discovery, offline install, updates and shared Kotlin navigation',
+test('one VSIX supports local discovery, verified download, updates and shared Kotlin navigation',
   { timeout: 145000 }, async t => {
     const windows = process.platform === 'win32';
     const home = fs.mkdtempSync(join(windows ? require('node:os').tmpdir() : '/tmp', 'one-vsix-'));
@@ -39,15 +40,38 @@ test('one VSIX supports local discovery, offline install, updates and shared Kot
     const { management } = use('./management');
     const translate = use('./i18n').translator('en');
     const release = use('./server-release.json');
+    const platform = process.platform + '-' + process.arch;
+    const archive = process.argv[3];
+    assert(archive, 'Pass a release ZIP for ' + platform);
+    assert(!fs.existsSync(join(client,'bin')));
+    assert.equal(release.bundle, undefined);
+    // Local source builds can differ from the published bytes. Only this test
+    // harness can inject a fixture pin, never configuration in a workspace.
+    const manifest = structuredClone(release);
+    if (process.argv[4] === '--local-build') {
+      manifest.sha256[platform] = createHash('sha256').update(fs.readFileSync(archive)).digest('hex');
+    }
     const commands = {};
-    let custom, consent = false;
+    let custom, consent = false, policy = 'never', downloads = 0, prompts = 0;
+    const fetchStream = url => {
+      assert.equal(url, 'https://github.com/polymorphicat/one-lsp/releases/download/v' +
+        release.version + '/one-lsp-' + platform + '.zip');
+      downloads++;
+      return fs.createReadStream(archive);
+    };
     const api = {
       env: { language: 'en' }, extensions:{getExtension:assert.fail},
       ProgressLocation:{Notification:1},
       commands: { registerCommand(id, handler) { commands[id]=handler; } },
       window: {
         showErrorMessage: assert.fail,
-        showInformationMessage: (_,option) => { assert(!option,'unexpected download prompt'); },
+        showInformationMessage: async (text,option) => {
+          if (!option) return;
+          assert.equal(option,translate('download.accept'));
+          assert(text.includes(platform) && text.includes(release.version));
+          prompts++;
+          if (consent) return option;
+        },
         showWarningMessage: async (_, opts, choice) => {
           assert.equal(opts.modal, true);
           if (consent) return choice;
@@ -57,12 +81,12 @@ test('one VSIX supports local discovery, offline install, updates and shared Kot
       workspace: {
         isTrusted: true,
         getConfiguration: () => ({ inspect: key => ({
-          globalValue: {serverPath: custom, serverDownload:'never'}[key],
+          globalValue: {serverPath: custom, serverDownload:policy}[key],
         }) }),
       },
     };
     const install = installer(api, translate, (workspace,signal,options) =>
-      installServer(workspace,signal,{...options,fetchStream:assert.fail}));
+      installServer(workspace,signal,{...options,manifest,fetchStream}));
     const events = [];
     const session = {wake:async()=>{},detach:async()=>{},setRemoved:removed=>events.push(removed)};
     const service = {name:'test',unregister:async()=>events.push('unregistered')};
@@ -78,23 +102,35 @@ test('one VSIX supports local discovery, offline install, updates and shared Kot
     assert(!fs.existsSync(exe));
     assert.deepEqual(enabledLanguages(api.extensions, api.workspace), []);
     api.workspace.isTrusted = true;
-    custom = join(home, windows ? 'external server.exe' : 'external server');
-    fs.copyFileSync(join(client, 'bin', binary), custom);
-    fs.chmodSync(custom, 0o755);
-    const external = await findServer(api);
-    assert.equal(external, custom);
-    assert.equal(await install(false), custom);
-    const standalone = await workspaceTransport(external, new AbortController().signal, translate)();
-    standalone.reader.destroy();
-    execFileSync(external, ['service', 'stop'], { timeout: 20000 });
+    assert.equal(await install(false),undefined);
+    await commands['one-lsp.installServer']();
+    assert.equal(prompts,0);
+    assert.equal(downloads,0);
+    policy = 'ask';
+    assert.equal(await install(false),undefined);
+    assert.equal(prompts,1);
+    assert.equal(downloads,0);
     assert(!fs.existsSync(exe));
-    custom = undefined;
-    const bad = {...release,bundle:{...release.bundle,sha256:{...release.bundle.sha256,[binary]:'0'.repeat(64)}}};
-    await assert.rejects(installServer(api.workspace, undefined, {manifest:bad,fetchStream:assert.fail}),/SHA-256/);
+
+    const bad = {...manifest,sha256:{...manifest.sha256,[platform]:'0'.repeat(64)}};
+    await assert.rejects(installServer(api.workspace, undefined, {manifest:bad,fetchStream}),/SHA-256/);
     assert(!fs.existsSync(exe));
-    assert.equal(await install(false),exe);
+    consent = true;
+    assert.deepEqual(await Promise.all([install(false),install(false)]),[exe,exe]);
+    assert.equal(prompts,2);
+    assert.equal(downloads,2); // One rejection above and a shared download.
     assert.equal(run('--version'), release.version);
     assert.equal(status().running, false);
+    const external = join(home, windows ? 'external server.exe' : 'external server');
+    fs.copyFileSync(exe, external);
+    fs.chmodSync(external, 0o755);
+    custom = external;
+    assert.equal(await findServer(api),external);
+    assert.equal(await install(false),external);
+    custom = undefined;
+    assert.equal(await install(false),exe);
+    assert.equal(downloads,2);
+    consent = false;
     const previous = fs.statSync(exe).ino;
     assert.equal(await findServer(api),exe);
     await commands['one-lsp.installServer']();
@@ -150,8 +186,14 @@ test('one VSIX supports local discovery, offline install, updates and shared Kot
     assert.deepEqual(events.slice(-2),['unregistered',true]);
     assert(!fs.existsSync(exe));
     assert(fs.existsSync(external));
-    assert(fs.existsSync(join(client, 'bin', binary)));
+    custom = external;
+    assert.equal(await install(false),external);
+    assert(!fs.existsSync(exe));
+    custom = undefined;
+    const previousDownloads = downloads;
     await commands['one-lsp.installServer']();
+    assert.equal(downloads,previousDownloads + 1);
+    assert.equal(prompts,2);
     assert(fs.existsSync(exe));
     assert.equal(status().running,false);
   });

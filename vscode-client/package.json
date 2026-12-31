@@ -8,7 +8,7 @@
     "url": "https://github.com/polymorphicat/one-code.git",
     "directory": "vscode-client"
   },
-  "version": "0.27.5",
+  "version": "0.27.6",
   "license": "MIT",
   "engines": {
     "vscode": "^1.82.0"

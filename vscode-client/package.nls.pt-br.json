@@ -139,7 +139,7 @@
   "activation.missingServer": "One LSP não encontrado. Execute “One LSP: Selecionar servidor instalado” ou verifique one-lsp.serverPath e one-lsp.serverDownload antes de instalar.",
   "config.bundledLanguages": "Linguagens ativas no cliente. Recarregue a janela para aplicar. Gramáticas e trechos de código continuam disponíveis.",
   "activation.bundled": "Abra um arquivo compatível em um espaço de trabalho confiável. Confira One LSP › Bundled Languages.",
-  "config.serverDownload": "Para instalação online, perguntar (ask), baixar automaticamente (automatic) ou bloquear downloads (never). Instalações locais e pacotes offline continuam disponíveis.",
+  "config.serverDownload": "Perguntar antes de baixar o servidor do GitHub Releases (ask), baixar automaticamente (automatic) ou bloquear downloads (never). As instalações locais continuam disponíveis.",
   "command.installServer": "One LSP: Instalar servidor",
   "download.prompt": "Baixar o One LSP {0} para {1} do GitHub Releases? Será instalado para este usuário e compartilhado com outros clientes locais.",
   "download.accept": "Baixar e instalar",
@@ -167,7 +167,6 @@
   "manage.unregistered": "Registro do One LSP removido de {0}.",
   "manage.failed": "Falha ao gerenciar o One LSP. {0}",
   "command.updateServer": "One LSP: Atualizar servidor",
-  "install.progress": "Instalando e verificando One LSP {0}",
   "manage.update": "Substituir {0} pelo One LSP {1}? Outra instalação poderá ser sobrescrita. Os clientes terão que se reconectar.",
   "manage.replace": "Substituir servidor",
   "manage.custom": "one-lsp.serverPath está configurado. Gerencie a instalação externamente ou apague a configuração."

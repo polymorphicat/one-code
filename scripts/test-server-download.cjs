@@ -30,7 +30,7 @@ test('portable client installs a pinned release, shares the service and reuses i
     });
     const workspace = { isTrusted:true, getConfiguration: () => ({ inspect:() => undefined }) };
     const local = process.argv[3];
-    assert.equal(use('./server-release.json').bundle, undefined, 'use a portable build to test network installation');
+    assert.equal(use('./server-release.json').bundle, undefined, 'the extension must never include a native server');
     assert.equal(await installServer(workspace, AbortSignal.timeout(180000), {
       fetchStream: local ? () => fs.createReadStream(local) : undefined,
     }), target);

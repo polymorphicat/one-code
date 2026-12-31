@@ -2,7 +2,7 @@
 
 Target **dev**. Keep language packs independent and static. This repository owns the [One LSP extension](vscode-client), its server installer and the single VSIX build. Keep all six message catalogs in sync. The [pinned One LSP submodule](vendor/one-lsp) owns the native executable and protocol tests. Update the pinned submodule only after its commit is available to users.
 
-Run local checks with Node 24. Building the offline VSIX also requires Go 1.26+ and a C compiler. These commands do not require starting an editor.
+Run local checks with Node 24. Packaging the universal VSIX needs Git, Node.js, npm and unzip. Only native server builds require Go and a C compiler. These commands do not require starting an editor.
 
 ```sh
 npm ci --ignore-scripts

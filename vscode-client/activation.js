@@ -129,7 +129,7 @@ function activateWhenTrusted(vscode, context, start, findServer, install, stop) 
   let active;
   let current;
   // globalState belongs to this VS Code profile. A deliberate uninstall must
-  // survive a reload, even if the new version bundles a server.
+  // survive a reload without a new automatic download.
   const removed = 'serverUninstalled';
   let suspended = false;
   let session;

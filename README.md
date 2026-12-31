@@ -2,16 +2,16 @@
 
 [中文指南](README.zh-CN.md) · [One LSP server](https://github.com/polymorphicat/one-lsp/tree/dev) · [Language comparisons](https://github.com/polymorphicat/one-lsp/blob/dev/docs/language-features.md) · [Report a problem](https://github.com/polymorphicat/one-code/issues/new/choose)
 
-[One LSP](vscode-client) brings navigation, references, rename, completion and diagnostics to mixed-language projects in VS Code. One platform-specific VSIX includes all 13 languages and the local server. Trusted windows share saved-file indexes and keep unsaved edits separate. The service exits 30 seconds after the last workspace or read-only snapshot disconnects.
+[One LSP](vscode-client) brings navigation, references, rename, completion and diagnostics to mixed-language projects in VS Code. One lightweight VSIX works on all supported platforms. It includes the editor resources for 13 languages and manages a separate local server. Trusted windows share saved-file indexes and keep unsaved edits separate. The service exits 30 seconds after the last workspace or read-only snapshot disconnects.
 
-**Developer preview · Extension 0.27.5 · Server 0.27.3 · Windows, macOS and Linux**
+**Developer preview · Extension 0.27.6 · Server 0.27.3 · Windows, macOS and Linux**
 
 Compare completion, formatting, response times and memory by language in the [real-project benchmarks](https://github.com/polymorphicat/one-lsp/blob/dev/docs/editing-026.md).
 
 ## Install one extension
 
-1. Choose the VSIX for your VS Code extension host and CPU. Run **Extensions: Install from VSIX...** and reload the window. The extension ID is `polymorphicat.one-lsp`.
-2. Open a supported file in a trusted workspace. The extension looks for an installed server first. If missing, it verifies the bundled executable and notices, runs a self-test and installs the server offline. You can also run **One LSP: Install Server**.
+1. Use the same VSIX on Windows, macOS and Linux. Run **Extensions: Install from VSIX...** and reload the window. The extension ID is `polymorphicat.one-lsp`.
+2. Open a supported file in a trusted workspace. The extension looks for an installed server first. If missing, it asks before downloading a [release ZIP](https://github.com/polymorphicat/one-lsp/releases) for the extension host. It checks the archive against the SHA-256 in the extension, verifies the version and runs a self-test before installing. You can also run **One LSP: Install Server**.
 3. Click **One LSP** in the status bar to see the file status, index progress, server version, PID and memory.
 
 | Platform | Default executable |
@@ -19,13 +19,15 @@ Compare completion, formatting, response times and memory by language in the [re
 | Windows x64 / arm64 | `%LOCALAPPDATA%\one-lsp\one-lsp.exe` |
 | macOS and Linux x64 / arm64 | `~/.local/share/one-lsp/one-lsp` |
 
+Set `one-lsp.serverDownload` in user settings to `ask` (default), `automatic` or `never`. A working local installation needs no download. If the release is unavailable, build the server locally with `./install.sh --server-only` or extract the verified ZIP with its notices.
+
 Use **One LSP: Select Installed Server** to associate an external executable. Only user settings can specify `one-lsp.serverPath`. If an override is invalid, correct it or clear it before retrying. Startup is on demand. [Optional per-user registration](vscode-client/README.md#manage-the-shared-server) is available for launchd, systemd and Windows Task Scheduler.
 
 **Upgrading from older packages?** Remove old One Code language packs first, then the separate One LSP Server extension and any copies from another publisher. The current extension replaces the client with the same ID. You can keep the shared executable.
 
 ## Install from source on macOS or Linux
 
-Use Git, VS Code 1.82+ with the `code` command, Node.js 22+, npm, unzip, Go 1.26+ and a C compiler. On macOS use Xcode Command Line Tools. For embedded Rust analysis, install Cargo, rustc 1.98+ and rust-src. The first build downloads dependencies. The installer synchronizes the [server submodule](vendor/one-lsp) to its pinned revision when it is safe to do so.
+Use Git, VS Code 1.82+ with the `code` command, Node.js 22+, npm and unzip. Building the optional standalone server locally also requires Go 1.26+ and a C compiler. For embedded Rust analysis in a local server build, install Cargo, rustc 1.98+ and rust-src. The first build downloads dependencies. The installer synchronizes the [server submodule](vendor/one-lsp) to its pinned revision when it is safe to do so.
 
 ```sh
 git clone --branch dev https://github.com/polymorphicat/one-code.git
@@ -35,11 +37,10 @@ cd one-code
 
 | Command | Result |
 | --- | --- |
-| `./install.sh` | Install one extension with all languages and the server |
+| `./install.sh` | Install the universal extension with all 13 languages enabled |
 | `./install.sh go java kotlin` | Install the same extension with three languages initially enabled |
-| `./install.sh --client-only` | Build the same extension ID without a binary for an existing server or a verified release download |
 | `./install.sh --server-only` | Install or update the standalone executable without VS Code |
-| `npm run vsix` | Build one offline VSIX for the host platform without installing it |
+| `npm run vsix` | Build `one-lsp.vsix` for all supported hosts without installing it |
 
 Change `one-lsp.bundledLanguages` in user settings and reload to adjust the selection. Choose from `go java kotlin typescript javascript python c cpp rust csharp php shellscript scala`. Kotlin includes Gradle KTS, TypeScript includes TSX, JavaScript includes JSX and Scala includes sbt. Static syntax and snippets remain available.
 
@@ -68,7 +69,9 @@ To remove the shared installation as well, close other clients and run **One LSP
 
 ## Verify the package without an editor
 
-Run `./scripts/verify-package.sh` in a clean `dev` checkout on Apple Silicon (macOS 13+, native arm64 shell) or Linux x86-64. Use the tools above including Cargo and Rust. The script builds one VSIX and tests it in a temporary home. It checks external and offline installations, a live upgrade, shared Kotlin navigation, separate workspace and snapshot sessions, release on disconnect and unsaved JS/TS edits. A successful run ends with `PASS`, the platform, version and both commit IDs. Build caches may persist.
+Run `./scripts/verify-package.sh` in a clean `dev` checkout on Apple Silicon (macOS 13+, native arm64 shell) or Linux x86-64. Use the tools above including Go, Cargo, Rust and Python 3. The script builds a universal VSIX and a separate local server ZIP to exercise installation in a temporary home. It checks the download prompt, archive validation, local reuse, a live upgrade, shared Kotlin navigation, separate workspace and snapshot sessions, release on disconnect and unsaved JS/TS edits. A successful run ends with `PASS`, the platform, version and both commit IDs. Build caches may persist.
+
+To check the exact published files, unzip `one-lsp.vsix` into an empty directory and run `node scripts/test-server-download.cjs /path/to/unpacked-vsix`. Add a local release ZIP as the second argument to test its pinned checksum and installation without a network connection.
 
 ## Libraries and development
 
