@@ -113,7 +113,7 @@
   "index.count": "Índice {0}",
   "index.versions": "Versão do editor {0}  ·  Versão processada pelo servidor {1}",
   "index.totals": "Arquivos de código indexados {0}  ·  JARs {1}",
-  "index.previewServer": "{0} requer o One LSP 0.28.0 ou mais recente. Compile o servidor da branch dev e selecione-o como servidor instalado.",
+  "index.previewServer": "{0} requer o One LSP 0.28.0 ou mais recente. Execute “One Code: Atualizar servidor” ou “One Code: Selecionar servidor instalado”.",
   "index.server": "Versão do servidor One LSP {0}",
   "memory.go": "Heap do Go",
   "memory.process": "Processo one-lsp {0}  ·  {1} {2}",

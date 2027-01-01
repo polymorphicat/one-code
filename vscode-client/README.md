@@ -6,7 +6,7 @@ Install the same lightweight VSIX on Windows, macOS or Linux. **One Code** (`pol
 
 **Migrating from One LSP?** Remove older language packs, the separate One LSP Server extension and the old `polymorphicat.one-lsp` client before installing One Code. You can keep the server executable and the `one-lsp.*` settings.
 
-**Zig, Lua, Dart and Groovy** require the 0.28.0 development server. The VSIX pins downloads to 0.27.3, which supports the other 13 languages. To try all 17, run `./install.sh --server-only` from the One Code `dev` checkout, then install the VSIX. Use **One Code: Select Installed Server** to select a separate installation.
+**Zig, Lua, Dart and Groovy** require One LSP 0.28.0 or later. The VSIX checks downloads against the six pinned 0.28.0 archives. If the status bar still shows an older server, run **One Code: Update Server** for the default installation or **One Code: Select Installed Server** for a separate installation.
 
 For [optional ACP sessions](https://github.com/polymorphicat/one-code/blob/dev/acp/README.md), install a trusted adapter and set its absolute executable in `one-lsp.acpAgents` in user settings. Run **One Code: Ask ACP Agent** or right-click selected code. Agents can execute commands and share data with a provider under your account. No agent starts on file open.
 

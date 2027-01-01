@@ -113,7 +113,7 @@
   "index.count": "Indiziert {0}",
   "index.versions": "Editorversion {0}  ·  Vom Server verarbeitete Version {1}",
   "index.totals": "Indizierte Quelldateien {0}  ·  JARs {1}",
-  "index.previewServer": "{0} benötigt One LSP 0.28.0 oder neuer. Erstelle den Server aus dem dev-Branch und wähle ihn als installierten Server aus.",
+  "index.previewServer": "{0} benötigt One LSP 0.28.0 oder neuer. Führe „One Code: Server aktualisieren“ oder „One Code: Installierten Server auswählen“ aus.",
   "index.server": "One LSP-Serverversion {0}",
   "memory.go": "Go-Heap",
   "memory.process": "one-lsp-Prozess {0}  ·  {1} {2}",

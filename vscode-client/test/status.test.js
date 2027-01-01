@@ -170,7 +170,9 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
     events.change();
     (await waitRequest())({ ...stats, state: 'unsupported', serverVersion: '0.27.3' });
     await delay(0);
-    assert.match(item.tooltip, /需要 One LSP 0.28.0/);
+    assert.match(item.tooltip, /需要 One LSP 0\.28\.0/);
+    assert.match(item.tooltip, /One Code: 更新服务端/);
+    assert.match(item.tooltip, /One Code: 关联已安装的服务端/);
     events.change();
     (await waitRequest())({ ...stats, state: 'unsupported', serverVersion: '0.28.0' });
     await delay(0);

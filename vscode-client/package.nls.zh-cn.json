@@ -113,7 +113,7 @@
   "index.count": "索引 {0}",
   "index.versions": "编辑器版本 {0}  ·  服务端已处理版本 {1}",
   "index.totals": "索引中有 {0} 个源文件、{1} 个 JAR",
-  "index.previewServer": "{0} 需要 One LSP 0.28.0 或更新版本。请构建 dev 分支的服务端，再运行“关联已安装的服务端”。",
+  "index.previewServer": "{0} 需要 One LSP 0.28.0 或更新版本。请运行“One Code: 更新服务端”或“One Code: 关联已安装的服务端”。",
   "index.server": "One LSP 服务版本 {0}",
   "memory.go": "Go 堆",
   "memory.process": "one-lsp 进程 {0}  ·  {1} {2}",

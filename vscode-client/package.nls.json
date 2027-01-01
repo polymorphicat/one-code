@@ -113,7 +113,7 @@
   "index.count": "Indexed {0}",
   "index.versions": "Editor version {0}  ·  Version processed by server {1}",
   "index.totals": "Indexed source files {0}  ·  JARs {1}",
-  "index.previewServer": "{0} needs One LSP 0.28.0 or later. Build the dev server and run “One Code: Select Installed Server”.",
+  "index.previewServer": "{0} needs One LSP 0.28.0 or later. Run “One Code: Update Server” or “One Code: Select Installed Server”.",
   "index.server": "One LSP server version {0}",
   "memory.go": "Go heap",
   "memory.process": "one-lsp process {0}  ·  {1} {2}",

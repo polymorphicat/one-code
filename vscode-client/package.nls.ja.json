@@ -113,7 +113,7 @@
   "index.count": "登録済み {0}",
   "index.versions": "エディターのバージョン {0}  ·  サーバー処理済みバージョン {1}",
   "index.totals": "登録済みソースファイル {0} 件  ·  JAR {1} 件",
-  "index.previewServer": "{0} には One LSP 0.28.0 以降が必要です。dev ブランチでビルドし、インストール済みのサーバーを選択してください。",
+  "index.previewServer": "{0} には One LSP 0.28.0 以降が必要です。「One Code: サーバーを更新」または「One Code: インストール済みサーバーを選択」を実行してください。",
   "index.server": "One LSP サーバーバージョン {0}",
   "memory.go": "Go ヒープ",
   "memory.process": "one-lsp プロセス {0}  ·  {1} {2}",

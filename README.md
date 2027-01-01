@@ -4,9 +4,9 @@
 
 [One Code](vscode-client) brings navigation, references, rename, completion and diagnostics to mixed-language projects in VS Code. One lightweight VSIX works on all supported platforms. It includes the editor resources for 17 languages and manages a separate local server. Trusted windows share saved-file indexes and keep unsaved edits separate. The service exits 30 seconds after the last workspace or read-only snapshot disconnects.
 
-**Developer preview · Extension 0.28.0 · Server 0.28.0 from source · Windows, macOS and Linux**
+**Developer preview · Extension 0.28.0 · Server 0.28.0 · Windows, macOS and Linux**
 
-**Zig, Lua, Dart and Groovy** require the 0.28.0 development server. The VSIX pins downloads to 0.27.3, which supports the other 13 languages. To try all 17, run `./install.sh --server-only` from the One Code `dev` checkout, then install the VSIX. Use **One Code: Select Installed Server** to select a separate installation.
+**Zig, Lua, Dart and Groovy** require One LSP 0.28.0 or later. The VSIX checks downloads against the six pinned 0.28.0 archives. If the status bar still shows an older server, run **One Code: Update Server** for the default installation or **One Code: Select Installed Server** for a separate installation.
 
 Compare completion, formatting, response times and memory by language in the [real-project benchmarks](https://github.com/polymorphicat/one-lsp/blob/dev/docs/editing-026.md).
 
