@@ -233,7 +233,7 @@ async function start(context, languages, documentSelector, executable) {
     vscode.commands.registerCommand('one-lsp.importBuild', () => run('import')),
     vscode.commands.registerCommand('one-lsp.forgetBuild', () => run('forget')),
   );
-  context.subscriptions.push(createStatus(vscode, client, State, languages));
+  context.subscriptions.push(createStatus(vscode, client, State, languages, shared));
   await client.start();
   if (languages.includes('go')) {
     context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(async event => {

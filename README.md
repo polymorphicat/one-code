@@ -46,7 +46,9 @@ cd one-code
 | `./install.sh --server-only` | Install or update the standalone executable without VS Code |
 | `npm run vsix` | Build `one-code.vsix` for all supported hosts without installing it |
 
-Change `one-lsp.bundledLanguages` in user settings and reload to adjust the selection. Choose from `go java kotlin typescript javascript python c cpp rust csharp php shellscript scala zig lua dart groovy`. [Groovy](extensions/groovy) covers sources and `Jenkinsfile`. Gradle Groovy build files use the JVM build index. Kotlin includes Gradle KTS, TypeScript includes TSX, JavaScript includes JSX and Scala includes sbt. Static syntax and snippets remain available.
+Change `one-lsp.bundledLanguages` in user settings and reload to adjust the selection. The 17 default IDs are `go java kotlin typescript javascript python c cpp rust csharp php shellscript scala zig lua dart groovy`. [Groovy](extensions/groovy) covers sources and `Jenkinsfile`. Gradle Groovy build files use the JVM build index. Kotlin includes Gradle KTS, TypeScript includes TSX, JavaScript includes JSX and Scala includes sbt. Static syntax and snippets remain available.
+
+**[Optional navigation preview](vscode-client/README.md#optional-navigation-preview)** adds `ruby r swift sql powershell perl elixir haskell julia clojure` to the available settings. The pinned One LSP 0.28.0 download lacks these languages. Build One LSP from a source revision that supports them and run **One Code: Select Installed Server**. In a trusted workspace, add the IDs you want to your existing `one-lsp.bundledLanguages` list in user settings and reload. These languages are off by default and have no bundled grammar or snippets.
 
 ## Make a first jump
 

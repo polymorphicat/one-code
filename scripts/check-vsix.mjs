@@ -66,9 +66,13 @@ for (const [path, dep] of Object.entries(JSON.parse(source('package-lock.json'))
 }
 assert(!names.some(p => /\/node_modules\/(?:@shikijs|@polymorphicat\/one-code)\//.test(p)));
 const languages = pkg.contributes.configuration.properties['one-lsp.bundledLanguages'];
-assert.equal(languages.items.enum.length,17);
-assert.deepEqual(languages.default,selection ? selection.split(' ') : languages.items.enum);
-for (const id of languages.items.enum) assert(pkg.contributes.snippets.some(s=>s.language===id));
+const assets = names.map(path => path.match(/^extension\/languages\/([a-z]+)\/LICENSE\.txt$/)?.[1]).filter(Boolean).sort();
+const optional = manifest.contributes.configuration.properties['one-lsp.navigationLanguages'].items.enum;
+assert.equal(assets.length, 17);
+assert.deepEqual(languages.items.enum, [...new Set([...assets, ...optional])]);
+assert.deepEqual(languages.default, selection ? selection.split(' ') : assets);
+for (const id of assets) assert(pkg.contributes.snippets.some(s=>s.language===id));
+for (const id of languages.items.enum) assert(pkg.activationEvents.includes('onLanguage:' + id));
 for (const key of ['languages','grammars','snippets']) {
   for (const row of pkg.contributes[key]) {
     const path = row.path || row.configuration;

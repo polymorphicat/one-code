@@ -48,6 +48,8 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
     },
   };
   const requests = [];
+  const warnings = [];
+  window.showWarningMessage = text => warnings.push(text);
   const client = {
     onDidChangeState: listen('state'),
     onNotification: (method, cb) => listen(method)(cb),
@@ -58,7 +60,16 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
     assert.equal(requests.length, 1);
     return requests.shift();
   };
-  const status = createStatus(vscode, client, { Starting: 1, Running: 2, Stopped: 3 }, ['go', 'java', 'kotlin', 'typescript', 'javascript', 'python', 'rust', 'scala', 'cpp', 'zig', 'lua', 'dart', 'groovy']);
+  const previews = [
+    ['ruby', 'Ruby', 'main.rb'], ['r', 'R', 'fit.R', 'fit.r'], ['swift', 'Swift', 'main.swift'],
+    ['sql', 'SQL', 'query.sql'], ['powershell', 'PowerShell', 'Run.ps1', 'Tools.psm1'],
+    ['perl', 'Perl', 'demo.pl', 'Demo.pm'], ['elixir', 'Elixir', 'app.ex', 'mix.exs'],
+    ['haskell', 'Haskell', 'Main.hs'], ['julia', 'Julia', 'demo.jl'], ['clojure', 'Clojure', 'app.clj', 'lib.cljc'],
+  ];
+  const status = createStatus(vscode, client, { Starting: 1, Running: 2, Stopped: 3 }, [
+    'go', 'java', 'kotlin', 'typescript', 'javascript', 'python', 'rust', 'scala', 'cpp', 'zig', 'lua', 'dart', 'groovy',
+    ...previews.map(([id]) => id),
+  ], true);
   t.after(() => status.dispose());
   assert.match(item.text, /启动中/);
   events.state({ newState: 2 });
@@ -164,6 +175,42 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
     assert.match(item.text, /已解析/);
     assert(item.text.includes(expected), item.text);
   }
+  // A source build can report the same version as the published release.
+  // Use the server's per-document state to decide when to suggest a build.
+  for (const [languageId, fileName] of [['ruby','Gemfile'], ['perl','test.t'], ['clojure','other.cljs']]) {
+    const uri = { scheme: 'file', path: '/demo/' + fileName, toString: () => 'file:///demo/' + fileName };
+    window.activeTextEditor = { document: { ...document, uri, fileName, languageId } };
+    events.change();
+    events.focus({ focused: true });
+    (await waitRequest())({ state: 'unsupported', serverVersion: '0.28.0' });
+    await delay(0);
+    assert.doesNotMatch(item.tooltip, /关联已安装的服务端|shareWorkspaceIndex/);
+  }
+  assert.deepEqual(warnings, []);
+  for (const [id, label, ...names] of previews) {
+    for (const fileName of names) {
+      const uri = { scheme: 'file', path: '/demo/' + fileName, toString: () => 'file:///demo/' + fileName };
+      window.activeTextEditor = { document: { ...document, uri, fileName, languageId: 'plaintext' } };
+      events.change();
+      events.focus({ focused: true });
+      (await waitRequest())({ state: 'parsed', version: 2, serverVersion: '0.28.0',
+        indexMemory: { [id]: { files: 1, estimatedBytes: 2048 } } });
+      await delay(0);
+      assert.match(item.text, /已解析/);
+      assert(item.text.includes(label + ' ≈2.0 KiB'), fileName);
+      assert.doesNotMatch(item.tooltip, /关联已安装的服务端/);
+      window.activeTextEditor.document.languageId = id;
+      events.change();
+      events.focus({ focused: true });
+      (await waitRequest())({ state: 'unsupported', serverVersion: '0.28.0' });
+      await delay(0);
+      assert.match(item.tooltip, /0\.28\.0 不支持此语言.*One Code: 关联已安装的服务端/);
+      assert.doesNotMatch(item.tooltip, /更新服务端/);
+    }
+  }
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /one-lsp\.shareWorkspaceIndex/);
+  assert.match(item.tooltip, /one-lsp\.shareWorkspaceIndex/);
   for (const name of ['dart', 'lua', 'zig', 'groovy']) {
     const uri = { scheme: 'file', path: '/demo/main.' + name, toString: () => 'file:///demo/main.' + name };
     window.activeTextEditor = { document: { ...document, uri, fileName: 'main.' + name, languageId: name } };

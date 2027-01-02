@@ -1,6 +1,6 @@
-const { basename } = require('node:path');
+const { basename, extname } = require('node:path');
 
-const { hasJVM } = require('./activation');
+const { hasJVM, previewSources } = require('./activation');
 const { translator } = require('./i18n');
 
 const states = {
@@ -24,12 +24,19 @@ const indexLabels = {
   go: 'Go', kotlin: 'Kotlin', java: 'Java', gradleKts: 'Gradle KTS', typescript: 'TypeScript',
   javascript: 'JavaScript', python: 'Python', c: 'C', cpp: 'C++', rust: 'Rust', csharp: 'C#',
   zig: 'Zig', lua: 'Lua', dart: 'Dart', groovy: 'Groovy',
+  ruby: 'Ruby', r: 'R', swift: 'Swift', sql: 'SQL', powershell: 'PowerShell',
+  perl: 'Perl', elixir: 'Elixir', haskell: 'Haskell', julia: 'Julia', clojure: 'Clojure',
   php: 'PHP', shellscript: 'Shell', scala: 'Scala / sbt', jvmBuild: 'Maven / Gradle', cmake: 'CMake', buildInputs: 'buildInputs',
 };
+
+const previewByExtension = new Map(Object.entries(previewSources)
+  .flatMap(([id, suffixes]) => suffixes.map(suffix => ['.' + suffix, id])));
 
 function indexLanguage(doc) {
   if (doc?.uri.scheme !== 'file') return;
   const name = basename(doc.fileName);
+  const preview = previewByExtension.get(extname(name));
+  if (preview) return preview;
   if (name === 'compile_commands.json' || name === 'pubspec.yaml' || doc.uri.path?.endsWith('/.dart_tool/package_config.json')) return 'buildInputs';
   if (['Cargo.toml', 'Cargo.lock', 'tsconfig.json', 'jsconfig.json'].includes(name)) return 'buildInputs';
   if (name.endsWith('.kts') && name !== 'gradle.kts' && !name.endsWith('.gradle.kts')) return 'kotlin';
@@ -41,7 +48,7 @@ function indexLanguage(doc) {
   if (doc.languageId === 'typescriptreact') return 'typescript';
   if (doc.languageId === 'javascriptreact') return 'javascript';
   if (name.endsWith('.h')) return 'c';
-  if (Object.hasOwn(indexLabels, doc.languageId)) return doc.languageId;
+  if (!Object.hasOwn(previewSources, doc.languageId) && Object.hasOwn(indexLabels, doc.languageId)) return doc.languageId;
 }
 
 function formatSize(bytes) {
@@ -79,7 +86,7 @@ function progressText(t, progress) {
   return prefix + t('progress.' + key, done, total);
 }
 
-function createStatus(vscode, client, State, languages) {
+function createStatus(vscode, client, State, languages, shared = false) {
   const t = translator(vscode.env?.language);
   const languageLabel = key => key === 'buildInputs' ? t('index.buildInputs') : indexLabels[key];
   const selectedLanguage = doc => {
@@ -101,6 +108,7 @@ function createStatus(vscode, client, State, languages) {
   item.name = 'One Code';
   item.command = 'one-lsp.showStatus';
   let running = false, disposed = false, busy = false, again = false;
+  let notifiedSharedPreview = false;
   let generation = 0, timer, progress, stats;
   let state = 'starting';
   let mode, lastSeq = 0;
@@ -142,6 +150,10 @@ function createStatus(vscode, client, State, languages) {
       const mib = Number.isFinite(stats.memoryBytes) && (stats.memoryBytes / 1048576).toFixed(1) + ' MiB';
       const memory = stats.indexMemory;
       const active = selectedLanguage(doc);
+      if (state === 'unsupported' && Object.hasOwn(previewSources, active)) {
+        detail.push(languageLabel(active) + ' · ' + t('activation.sourceServer', t('command.selectServer')));
+        if (shared) detail.push(t('activation.sharedPreview'));
+      }
       if (state === 'unsupported' && ['dart', 'lua', 'zig', 'groovy'].includes(active) && /^0\.(?:[0-9]|1[0-9]|2[0-7])\./.test(stats.serverVersion)) {
         detail.push(t('index.previewServer', languageLabel(active)));
       }
@@ -231,6 +243,14 @@ function createStatus(vscode, client, State, languages) {
       state = selected;
       if (selected === 'pending') {
         state = result.version === version || result.state === 'unsupported' ? result.state : 'pending';
+      }
+      // Two binaries can have the same version. Only warn on an explicit
+      // per-file rejection by the live shared process. Other clients may
+      // still need it, so never replace it or launch a second daemon here.
+      if (shared && !notifiedSharedPreview && selected === 'pending' && state === 'unsupported' &&
+          Object.hasOwn(previewSources, selectedLanguage(doc))) {
+        notifiedSharedPreview = true;
+        void window.showWarningMessage(t('activation.sharedPreview'));
       }
       if (state === 'parsed' && selectedLanguage(doc) === 'buildInputs') state = 'config';
       if (!Object.hasOwn(states, state)) state = 'offline';

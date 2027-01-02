@@ -45,6 +45,16 @@
     "onLanguage:yaml",
     "onLanguage:sbt",
     "onLanguage:groovy",
+    "onLanguage:ruby",
+    "onLanguage:r",
+    "onLanguage:swift",
+    "onLanguage:sql",
+    "onLanguage:powershell",
+    "onLanguage:perl",
+    "onLanguage:elixir",
+    "onLanguage:haskell",
+    "onLanguage:julia",
+    "onLanguage:clojure",
     "onLanguage:xml",
     "onLanguage:cmake",
     "onLanguage:gradle",
@@ -105,7 +115,10 @@
           "scope": "machine",
           "items": {
             "type": "string",
-            "enum": ["javascript", "python", "c", "cpp", "rust", "csharp", "php", "shellscript", "scala", "zig", "lua", "dart", "groovy"]
+            "enum": [
+              "javascript", "python", "c", "cpp", "rust", "csharp", "php", "shellscript", "scala", "zig", "lua", "dart", "groovy",
+              "ruby", "r", "swift", "sql", "powershell", "perl", "elixir", "haskell", "julia", "clojure"
+            ]
           },
           "uniqueItems": true,
           "default": [],

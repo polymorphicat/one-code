@@ -1,5 +1,6 @@
 // Add declarative One Code assets to a client without installing additional VSIXs.
 import assert from 'node:assert/strict';
+import {bundleLanguages} from './bundled-languages.mjs';
 import {checkDownloadVersion} from './server-version.mjs';
 import {createHash} from 'node:crypto';
 import {appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
@@ -20,13 +21,7 @@ const pins = json(join(stage,'server-release.json'));
 checkDownloadVersion(pins.version);
 assert.deepEqual(Object.keys(pins).sort(), ['sha256', 'version']);
 const {contributes} = manifest;
-const props = contributes.configuration.properties;
-delete props['one-lsp.navigationLanguages'];
-delete props['one-lsp.typescriptNavigation'];
-props['one-lsp.bundledLanguages'] = {
-  type:'array', scope:'machine', items:{type:'string',enum:ids},
-  uniqueItems:true, default:enabled, description:'%config.bundledLanguages%'
-};
+bundleLanguages(contributes.configuration.properties, ids, enabled);
 manifest.categories.push('Snippets');
 for (const file of readdirSync(stage).filter(name => /^package\.nls(\..+)?\.json$/.test(name))) {
   const catalog = json(join(stage,file));

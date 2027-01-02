@@ -5,6 +5,12 @@ const { matchesGlob } = require('node:path');
 const { activateWhenTrusted, enabledLanguages, selectors, watchPatterns } = require('../activation');
 const manifest = require('../package.json');
 
+const previews = {
+  ruby: ['app.rb'], r: ['model.R', 'model.r'], swift: ['main.swift'], sql: ['schema.sql'],
+  powershell: ['build.ps1', 'Tools.psm1'], perl: ['hello.pl', 'Server.pm'], elixir: ['lib.ex', 'mix.exs'],
+  haskell: ['Main.hs'], julia: ['app.jl'], clojure: ['main.clj', 'shared.cljc'],
+};
+
 function document(languageId, path = '', scheme = 'file') {
   return { languageId, uri: { scheme, path } };
 }
@@ -126,7 +132,7 @@ test('optional language navigation uses one trusted client, ignores workspace ov
   const setting = manifest.contributes.configuration.properties['one-lsp.navigationLanguages'];
   assert.deepEqual(setting.default, []);
   assert.equal(setting.scope,'machine');
-  const ids = ['javascript','python','c','cpp','rust','csharp','php','shellscript','scala','zig','lua','dart','groovy'];
+  const ids = ['javascript','python','c','cpp','rust','csharp','php','shellscript','scala','zig','lua','dart','groovy', ...Object.keys(previews)];
   assert.deepEqual(setting.items.enum,ids);
   for (const id of [...ids,'javascriptreact']) assert(manifest.activationEvents.includes('onLanguage:'+id));
   const {vscode,calls,events,activate}=fixture(true,new Set(),[document('javascriptreact')]);
@@ -162,6 +168,131 @@ const packs = {
   dart: ['app.dart'],
   groovy: ['Example.groovy','script.gvy','script.gy','script.gsh','Jenkinsfile'],
 };
+
+test('preview languages require trusted user opt-in, even with a matching extension or workspace setting', async () => {
+  for (const [id, names] of Object.entries(previews)) {
+    const docs = names.map(name => document('plaintext', '/src/' + name));
+    const { activate, calls, events, vscode } = fixture(false, new Set([id]), docs);
+    const option = { workspaceValue: [id], workspaceFolderValue: [id], globalLanguageValue: [id] };
+    vscode.workspace.getConfiguration = () => ({ inspect: key => key === 'navigationLanguages' ? option : undefined });
+    await activate();
+    option.globalValue = [id];
+    assert.deepEqual(enabledLanguages(vscode.extensions, vscode.workspace), []);
+    events.emit('open', docs[0]);
+    assert.deepEqual(calls, []);
+    option.globalValue = [];
+    vscode.workspace.isTrusted = true;
+    events.emit('trust');
+    events.emit('open', document(id, docs[0].uri.path));
+    assert.deepEqual(calls, [], id);
+    option.globalValue = [id];
+    events.emit('configuration', { affectsConfiguration: key => key === 'one-lsp.navigationLanguages' });
+    for (const doc of docs) events.emit('open', doc);
+    assert.deepEqual(calls, [[id]], id);
+    option.globalValue = [];
+    assert.deepEqual(enabledLanguages(vscode.extensions, vscode.workspace), []);
+  }
+});
+
+test('preview selectors and watches cover the server suffixes once and stay isolated by language and scheme', () => {
+  const all = { ...packs, ...previews };
+  for (const [id, names] of Object.entries(previews)) {
+    const selected = selectors([id]);
+    assert(!selected.some(item => item.language === id));
+    for (const name of names) {
+      const path = '/project/src/' + name;
+      assert.equal(match(selected, document(id, path)), 1);
+      for (const scheme of ['git', 'one-lsp', 'untitled']) assert.equal(match(selected, document(id, path, scheme)), 0);
+      for (const other of Object.keys(all)) {
+        assert.equal(match(selectors([other]), document('plaintext', path)), Number(other === id), other + ' selecting ' + name);
+        const hits = watchPatterns([other]).filter(pattern => matchesGlob(path, pattern));
+        assert.equal(hits.length, Number(other === id), other + ' watching ' + name);
+      }
+      assert.equal(watchPatterns(Object.keys(all)).filter(pattern => matchesGlob(path, pattern)).length, 1, name);
+    }
+  }
+  for (const name of ['Gemfile', 'doc.Rmd', 'script.psd1', 'test.t', 'main.lhs', 'browser.cljs', 'schema.sql.bak']) {
+    const doc = document('plaintext', '/src/' + name);
+    assert.equal(match(selectors(Object.keys(previews)), doc), 0, name);
+    for (const id of Object.keys(previews)) assert.equal(match(selectors([id]), document(id, doc.uri.path)), 0, name);
+    assert(!watchPatterns(Object.keys(previews)).some(pattern => matchesGlob(doc.uri.path, pattern)), name);
+  }
+});
+
+test('the universal client keeps its 17 defaults and accepts explicit preview selections in user settings', async t => {
+  const { copyFileSync, mkdtempSync, rmSync, writeFileSync } = require('node:fs');
+  const { join } = require('node:path');
+  const { bundleLanguages } = await import('../../scripts/bundled-languages.mjs');
+  const stage = mkdtempSync(join(require('node:os').tmpdir(), 'one-code-client-'));
+  t.after(() => rmSync(stage, { recursive: true, force: true }));
+  const pkg = structuredClone(manifest);
+  const properties = pkg.contributes.configuration.properties;
+  const ids = Object.keys(packs).sort();
+  const custom = structuredClone(properties);
+  bundleLanguages(custom, ids, ['go', 'java']);
+  assert.deepEqual(custom['one-lsp.bundledLanguages'].default, ['go', 'java']);
+  bundleLanguages(properties, ids, ids);
+  const setting = properties['one-lsp.bundledLanguages'];
+  assert.equal(setting.scope, 'machine');
+  assert.deepEqual(setting.default, ids);
+  assert.deepEqual(setting.items.enum, [...ids, ...Object.keys(previews)]);
+  assert.equal(properties['one-lsp.navigationLanguages'], undefined);
+  writeFileSync(join(stage, 'package.json'), JSON.stringify(pkg));
+  for (const name of ['activation.js', 'i18n.js', 'package.nls.json']) {
+    copyFileSync(join(__dirname, '..', name), join(stage, name));
+  }
+  const bundled = require(join(stage, 'activation.js'));
+  const option = { workspaceValue: Object.keys(previews) };
+  const workspace = { isTrusted: true, getConfiguration: () => ({ inspect: key => key === 'bundledLanguages' ? option : undefined }) };
+  const enabled = () => bundled.enabledLanguages({ getExtension: assert.fail }, workspace);
+  assert.deepEqual(enabled(), Object.keys(packs));
+  for (const id of Object.keys(previews)) {
+    option.globalValue = [id, 'go', id, 'unknown'];
+    assert.deepEqual(enabled(), ['go', id]);
+  }
+  workspace.isTrusted = false;
+  assert.deepEqual(enabled(), []);
+  workspace.isTrusted = true;
+  option.globalValue = [];
+  assert.deepEqual(enabled(), []);
+});
+
+test('selecting a source build wakes every opted-in preview language without a download', async () => {
+  for (const [id, names] of Object.entries(previews)) {
+    const doc = document('plaintext', '/src/' + names.at(-1));
+    const { vscode, context, events, calls } = fixture(true, new Set(), [doc]);
+    vscode.workspace.getConfiguration = () => ({ inspect: key => key === 'navigationLanguages' ? {globalValue: [id]} : undefined });
+    vscode.window.showErrorMessage = assert.fail;
+    let file;
+    await activateWhenTrusted(vscode, context, (_, languages, selector, executable) => {
+      calls.push([languages, match(selector, doc), executable]);
+    }, async () => file, assert.fail);
+    assert.deepEqual(calls, []);
+    file = 'local-one-lsp';
+    events.emit('configuration', { affectsConfiguration: key => key === 'one-lsp.serverPath' });
+    await new Promise(setImmediate);
+    assert.deepEqual(calls, [[[id], 1, file]]);
+  }
+});
+
+test('preview files alone never provision the release, but a later released language can still start it', async () => {
+  const doc = document('plaintext', '/app.rb');
+  const { vscode, context, events, calls } = fixture(true, new Set(['go']), [doc]);
+  vscode.workspace.getConfiguration = () => ({ inspect: key => key === 'navigationLanguages' ? {globalValue: ['ruby']} : undefined });
+  vscode.window.showErrorMessage = assert.fail;
+  vscode.window.showInformationMessage = message => calls.push(message);
+  const install = async () => { calls.push('install'); return 'one-lsp'; };
+  await activateWhenTrusted(vscode, context, (_, languages) => calls.push(languages), async () => undefined, install);
+  events.emit('open', doc);
+  await new Promise(setImmediate);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0], /0\.28\.0.*source.*One Code: Select Installed Server/);
+  const go = document('go', '/app.go');
+  vscode.workspace.textDocuments.push(go);
+  events.emit('open', go);
+  await new Promise(setImmediate);
+  assert.deepEqual(calls.slice(1), ['install', ['go', 'ruby']]);
+});
 
 test('each declarative language pack starts independently and watches only its sources', async () => {
   for (const [id, files] of Object.entries(packs)) {

@@ -113,6 +113,8 @@ git pull --ff-only
 | [`dart`](extensions/dart) | `.dart`，含语法高亮和代码片段 |
 | [`groovy`](extensions/groovy) | `.groovy`、`.gvy`、`.gy`、`.gsh` 和 `Jenkinsfile`，Gradle 的 `.gradle` 文件单独计入构建索引 |
 
+**[可选导航预览](vscode-client/README.md#optional-navigation-preview)** 还可选择 `ruby r swift sql powershell perl elixir haskell julia clojure`。扩展固定下载的 One LSP 0.28.0 不支持这些语言。请用支持这些语言的 One LSP 源码编译服务端，并执行 **One Code: 关联已安装的服务端**。在受信任的工作区中，将需要的 ID 添加到用户设置中已有的 `one-lsp.bundledLanguages` 列表，然后重载窗口。这十种语言默认关闭，扩展未随附对应的语法和代码片段。
+
 在受信任的工作区对函数声明或引用按 **F2**，输入新名称，用 **Shift+Enter** 预览修改。同步编辑由 VS Code 应用。启用多种语言仍然只连接一个服务。生成代码、动态调用和复杂重载的覆盖有限，见[逐语言实测与限制](https://github.com/polymorphicat/one-lsp/blob/dev/docs/language-features.md)。
 
 默认按需加载。底栏的「按需加载 3/40」表示当前工作区的 40 份候选源码中有 3 份已处理。查找引用或全局符号时会继续补齐。要在启动时预加载全部源码，在 VS Code 中把 `one-lsp.indexMode` 设为 `preload` 并重新加载窗口。详情见 [One LSP 按需加载](https://github.com/polymorphicat/one-lsp/blob/dev/docs/on-demand-loading.md)。

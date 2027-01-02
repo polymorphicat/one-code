@@ -2,7 +2,7 @@
 
 [Installation](https://github.com/polymorphicat/one-code/tree/dev) · [Language coverage](https://github.com/polymorphicat/one-lsp/blob/dev/docs/language-features.md) · [Credits](https://github.com/polymorphicat/one-lsp/blob/dev/THIRD_PARTY.md)
 
-Install the same lightweight VSIX on Windows, macOS or Linux. **One Code** (`polymorphicat.one-code`) supports 17 languages and manages the shared One LSP server for x64 and arm64.
+Install the same lightweight VSIX on Windows, macOS or Linux. **One Code** (`polymorphicat.one-code`) enables 17 languages by default and manages the shared One LSP server for x64 and arm64.
 
 **Migrating from One LSP?** Remove older language packs, the separate One LSP Server extension and the old `polymorphicat.one-lsp` client before installing One Code. You can keep the server executable and the `one-lsp.*` settings.
 
@@ -19,6 +19,27 @@ For [optional ACP sessions](https://github.com/polymorphicat/one-code/blob/dev/a
 Open a supported file in a trusted workspace. Click **One Code** in the status bar to inspect the current document, index activity, server version, PID and memory. If you installed a server after opening a file, run **One Code: Show Status** to retry. Reload the window after changing a path or language setting.
 
 On Windows, macOS and Linux, trusted windows share one local service. Unsaved edits stay in their session. The service exits 30 seconds after the last workspace or snapshot disconnects. Turn off `one-lsp.shareWorkspaceIndex` for a private process. The interface follows the VS Code display language and supports English, 简体中文, Español, Português (Brasil), 日本語 and Deutsch.
+
+## Optional navigation preview
+
+The ten languages below are off by default. The One LSP 0.28.0 release archives lack these parsers. Build One LSP from a source revision that includes them and use **One Code: Select Installed Server** in a trusted workspace. The version number alone cannot distinguish that build from the release.
+
+The client connects to the existing shared process if one is running. An older service may report the same version as a preview build. If the status bar reports an unsupported preview file, let the old process exit after the last client disconnects, then open the project with the new build selected. For an isolated test, set `one-lsp.shareWorkspaceIndex` to `false` in user settings and reload the window. This starts a dedicated process for that window.
+
+Add the desired IDs to `one-lsp.bundledLanguages` in **user settings** and reload the window. Keep the existing IDs you still want, since this list replaces the defaults. When running the standalone client directly from source without the bundled editor assets, use `one-lsp.navigationLanguages` instead. Remove the IDs and reload to opt out. Files opened as plain text work by suffix. This preview adds no grammars or snippets.
+
+| Language ID / 语言 ID | File extensions / 文件扩展名 |
+| --- | --- |
+| `ruby` | `.rb` |
+| `r` | `.R`, `.r` |
+| `swift` | `.swift` |
+| `sql` | `.sql` |
+| `powershell` | `.ps1`, `.psm1` |
+| `perl` | `.pl`, `.pm` |
+| `elixir` | `.ex`, `.exs` |
+| `haskell` | `.hs` |
+| `julia` | `.jl` |
+| `clojure` | `.clj`, `.cljc` |
 
 ## Manage the shared server
 
@@ -47,6 +68,14 @@ Windows 默认使用 `%LOCALAPPDATA%\one-lsp\one-lsp.exe`，macOS 和 Linux 默�
 请先卸载独立语言扩展、One LSP Server 扩展和旧客户端（包括 `polymorphicat.one-lsp`）。新扩展的 ID 为 `polymorphicat.one-code`。更新扩展不会自动覆盖本机的服务端。用 `one-lsp.bundledLanguages` 选择语言。重载窗口后打开受信任项目中的源文件。点击底栏的 **One Code** 查看文件解析状态、索引进度、版本、PID 和内存占用。如果之前没有找到服务，安装后执行 **One Code: 显示状态** 重试。
 
 来自不同窗口的未保存编辑相互隔离。关闭最后一个工作区和只读快照连接 30 秒后，服务会退出。修改服务路径或语言选择后，请重载窗口。
+
+## 可选导航预览
+
+[上表](#optional-navigation-preview)中的十种语言默认关闭。One LSP 0.28.0 发布包没有对应的解析器。请用包含这些解析器的 One LSP 源码编译服务端，并在受信任的工作区执行 **One Code: 关联已安装的服务端**。源码编译的程序可能和发布包显示相同的版本号。
+
+已运行的共享服务可能仍是旧程序，即使它显示的版本号与预览版相同。若状态栏提示文件不受支持，可等所有客户端断开并让旧服务退出，再用选中的新程序打开工程。单独验证时也可将用户设置 `one-lsp.shareWorkspaceIndex` 临时设为 `false`，重载后该窗口会使用独立服务进程。
+
+在**用户设置**中将需要的 ID 加入 `one-lsp.bundledLanguages`，然后重载窗口。该列表会替换默认值，请保留仍需启用的语言 ID。直接从源码运行未打包语言资源的独立客户端时，请改用 `one-lsp.navigationLanguages`。移除对应 ID 并重载即可关闭。以纯文本打开的文件也可以按扩展名识别。预览功能未随附新的语法和代码片段。
 
 ## 管理共享服务端
 
