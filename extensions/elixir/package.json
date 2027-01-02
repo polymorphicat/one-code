@@ -1,0 +1,60 @@
+{
+  "name": "one-code-elixir",
+  "publisher": "polymorphicat",
+  "version": "0.29.0",
+  "displayName": "One Code · Elixir",
+  "description": "Elixir snippets and navigation with the shared One LSP service.",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/polymorphicat/one-code.git",
+    "directory": "extensions/elixir"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "polymorphicat.one-code"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "license": "MIT",
+  "contributes": {
+    "snippets": [
+      {
+        "language": "elixir",
+        "path": "./snippets.json"
+      }
+    ],
+    "languages": [
+      {
+        "id": "elixir",
+        "extensions": [
+          ".ex",
+          ".exs"
+        ],
+        "aliases": [
+          "Elixir",
+          "elixir"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "elixir",
+        "scopeName": "source.elixir.one-code",
+        "path": "./syntaxes/elixir.tmLanguage.json"
+      }
+    ]
+  }
+}

@@ -2,11 +2,11 @@
 
 [Installation](https://github.com/polymorphicat/one-code/tree/dev) · [Language coverage](https://github.com/polymorphicat/one-lsp/blob/dev/docs/language-features.md) · [Credits](https://github.com/polymorphicat/one-lsp/blob/dev/THIRD_PARTY.md)
 
-Install the same lightweight VSIX on Windows, macOS or Linux. **One Code** (`polymorphicat.one-code`) enables 17 languages by default and manages the shared One LSP server for x64 and arm64.
+Install the same lightweight VSIX on Windows, macOS or Linux. **One Code** (`polymorphicat.one-code`) enables navigation for 27 languages by default and manages the shared One LSP server for x64 and arm64.
 
 **Migrating from One LSP?** Remove older language packs, the separate One LSP Server extension and the old `polymorphicat.one-lsp` client before installing One Code. You can keep the server executable and the `one-lsp.*` settings.
 
-**Zig, Lua, Dart and Groovy** require One LSP 0.28.0 or later. The VSIX checks downloads against the six pinned 0.28.0 archives. If the status bar still shows an older server, run **One Code: Update Server** for the default installation or **One Code: Select Installed Server** for a separate installation.
+**Ruby, R, Swift, SQL, PowerShell, Perl, Elixir, Haskell, Julia and Clojure** are enabled by default with One LSP 0.29.0 or later. The VSIX checks downloads against the six pinned 0.29.0 archives. If the status bar still shows an older server, run **One Code: Update Server** for the default installation or **One Code: Select Installed Server** for a separate installation.
 
 For [optional ACP sessions](https://github.com/polymorphicat/one-code/blob/dev/acp/README.md), install a trusted adapter and set its absolute executable in `one-lsp.acpAgents` in user settings. Run **One Code: Ask ACP Agent** or right-click selected code. Agents can execute commands and share data with a provider under your account. No agent starts on file open.
 
@@ -20,26 +20,28 @@ Open a supported file in a trusted workspace. Click **One Code** in the status b
 
 On Windows, macOS and Linux, trusted windows share one local service. Unsaved edits stay in their session. The service exits 30 seconds after the last workspace or snapshot disconnects. Turn off `one-lsp.shareWorkspaceIndex` for a private process. The interface follows the VS Code display language and supports English, 简体中文, Español, Português (Brasil), 日本語 and Deutsch.
 
-## Optional navigation preview
+## Language coverage
 
-The ten languages below are off by default. The One LSP 0.28.0 release archives lack these parsers. Build One LSP from a source revision that includes them and use **One Code: Select Installed Server** in a trusted workspace. The version number alone cannot distinguish that build from the release.
+The standard VSIX enables navigation and includes snippets for all 27 languages. It supports `go java kotlin typescript javascript python c cpp rust csharp php shellscript scala zig lua dart groovy` and the ten languages below. These ten support navigation by file extension even in plain text. Use the corresponding editor language mode for snippets. See [support by language](https://github.com/polymorphicat/one-lsp/blob/main/docs/language-preview.md) for static navigation, syntax diagnostics and rename restrictions.
 
-The client connects to the existing shared process if one is running. An older service may report the same version as a preview build. If the status bar reports an unsupported preview file, let the old process exit after the last client disconnects, then open the project with the new build selected. For an isolated test, set `one-lsp.shareWorkspaceIndex` to `false` in user settings and reload the window. This starts a dedicated process for that window.
+One Code uses built-in VS Code grammars and editing configurations for Ruby, R, Swift, SQL, PowerShell, Perl, Julia and Clojure. It supplies basic Elixir and Haskell highlighting and editing configurations using the standard language IDs. The packaged grammars load installed `source.elixir` and `source.haskell` rules first.
 
-Add the desired IDs to `one-lsp.bundledLanguages` in **user settings** and reload the window. Keep the existing IDs you still want, since this list replaces the defaults. When running the standalone client directly from source without the bundled editor assets, use `one-lsp.navigationLanguages` instead. Remove the IDs and reload to opt out. Files opened as plain text work by suffix. This preview adds no grammars or snippets.
+To limit navigation, set `one-lsp.bundledLanguages` in **user settings** and reload. An explicit list replaces the defaults and survives upgrades. Use `[]` to disable navigation or reset the setting to inherit all 27 languages. Standalone clients running directly from source use `one-lsp.navigationLanguages`.
 
-| Language ID / 语言 ID | File extensions / 文件扩展名 |
-| --- | --- |
-| `ruby` | `.rb` |
-| `r` | `.R`, `.r` |
-| `swift` | `.swift` |
-| `sql` | `.sql` |
-| `powershell` | `.ps1`, `.psm1` |
-| `perl` | `.pl`, `.pm` |
-| `elixir` | `.ex`, `.exs` |
-| `haskell` | `.hs` |
-| `julia` | `.jl` |
-| `clojure` | `.clj`, `.cljc` |
+If an older shared service is still running after you select a newer server, let the old process exit after the last client disconnects. You can also set `one-lsp.shareWorkspaceIndex` to `false` and reload to start a dedicated process for this window.
+
+| Language ID / 语言 ID | File extensions / 文件扩展名 | Snippets / 代码片段 |
+| --- | --- | --- |
+| `ruby` | `.rb` | `rbclass`, `rbdef` |
+| `r` | `.R`, `.r` | `rfn`, `rsource` |
+| `swift` | `.swift` | `swfn`, `swstruct` |
+| `sql` | `.sql` | `sqlselect`, `sqltable` |
+| `powershell` | `.ps1`, `.psm1` | `psfn`, `psparam` |
+| `perl` | `.pl`, `.pm`, `.t` in `t/` and `xt/` | `plsub`, `pluse` |
+| `elixir` | `.ex`, `.exs` | `exdef`, `exmodule` |
+| `haskell` | `.hs` | `hsfn`, `hsmodule` |
+| `julia` | `.jl` | `jlfn`, `jlmodule` |
+| `clojure` | `.clj`, `.cljc` | `cljdefn`, `cljns` |
 
 ## Manage the shared server
 
@@ -61,7 +63,7 @@ Uninstall stops if another session is active or registration cleanup fails. The 
 
 ## 中文
 
-所有平台使用同一个轻量 One Code 扩展（`polymorphicat.one-code`）。首次在受信任的工作区打开支持的文件时，扩展会检查用户设置 `one-lsp.serverPath`、当前用户及系统的常见安装位置。路径配置失效时会停止，请修正或清除该设置。没有本机程序时，扩展默认询问是否从 GitHub Releases 下载对应架构的 ZIP，然后对照内置的 SHA-256 校验文件，检查版本并执行自测。
+所有平台使用同一个轻量 One Code 扩展（`polymorphicat.one-code`），默认启用 27 种语言的导航。首次在受信任的工作区打开支持的文件时，扩展会检查用户设置 `one-lsp.serverPath`、当前用户及系统的常见安装位置。路径配置失效时会停止，请修正或清除该设置。没有本机程序时，扩展默认询问是否从 GitHub Releases 下载对应架构的 ZIP，然后对照内置的 SHA-256 校验文件，检查版本并执行自测。
 
 Windows 默认使用 `%LOCALAPPDATA%\one-lsp\one-lsp.exe`，macOS 和 Linux 默认使用 `~/.local/share/one-lsp/one-lsp`。用户设置 `one-lsp.serverDownload` 可选 `ask`、`automatic` 或 `never`。本机已有程序可以离线使用。
 
@@ -69,13 +71,15 @@ Windows 默认使用 `%LOCALAPPDATA%\one-lsp\one-lsp.exe`，macOS 和 Linux 默�
 
 来自不同窗口的未保存编辑相互隔离。关闭最后一个工作区和只读快照连接 30 秒后，服务会退出。修改服务路径或语言选择后，请重载窗口。
 
-## 可选导航预览
+## 默认语言
 
-[上表](#optional-navigation-preview)中的十种语言默认关闭。One LSP 0.28.0 发布包没有对应的解析器。请用包含这些解析器的 One LSP 源码编译服务端，并在受信任的工作区执行 **One Code: 关联已安装的服务端**。源码编译的程序可能和发布包显示相同的版本号。
+[上表](#language-coverage)中的十种语言需要 One LSP 0.29.0 或更高版本，按文件扩展名识别，以纯文本打开也可导航。全部 27 种语言都提供代码片段，切换到相应的语言模式即可使用。上表中 Elixir 和 Haskell 随附基础高亮和编辑配置，沿用标准语言 ID，并优先加载已安装的语法规则。其余八种语言沿用 VS Code 内置语法和配置。
 
-已运行的共享服务可能仍是旧程序，即使它显示的版本号与预览版相同。若状态栏提示文件不受支持，可等所有客户端断开并让旧服务退出，再用选中的新程序打开工程。单独验证时也可将用户设置 `one-lsp.shareWorkspaceIndex` 临时设为 `false`，重载后该窗口会使用独立服务进程。
+[十种新增语言的能力范围](https://github.com/polymorphicat/one-lsp/blob/main/docs/language-preview.md)包含语法诊断、按语言区分的跳转和部分可唯一确定的导出符号重命名。
 
-在**用户设置**中将需要的 ID 加入 `one-lsp.bundledLanguages`，然后重载窗口。该列表会替换默认值，请保留仍需启用的语言 ID。直接从源码运行未打包语言资源的独立客户端时，请改用 `one-lsp.navigationLanguages`。移除对应 ID 并重载即可关闭。以纯文本打开的文件也可以按扩展名识别。预览功能未随附新的语法和代码片段。
+在**用户设置**中修改 `one-lsp.bundledLanguages` 后重载窗口即可自选语言。升级时会保留已设置的列表。空列表 `[]` 关闭导航，重置该设置即可恢复全部 27 种语言。直接从源码运行独立客户端时，请改用 `one-lsp.navigationLanguages`。
+
+若状态栏显示旧版本，请执行 **One Code: 更新服务端** 或 **One Code: 关联已安装的服务端**。若选用新版本后旧的共享服务仍在运行，可等所有客户端断开并让旧服务退出。也可将 `one-lsp.shareWorkspaceIndex` 设为 `false`，重载后该窗口会使用独立服务进程。
 
 ## 管理共享服务端
 

@@ -1,0 +1,39 @@
+{
+  "name": "one-code-perl",
+  "publisher": "polymorphicat",
+  "version": "0.29.0",
+  "displayName": "One Code · Perl",
+  "description": "Perl snippets and navigation with the shared One LSP service.",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/polymorphicat/one-code.git",
+    "directory": "extensions/perl"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "polymorphicat.one-code"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "license": "MIT",
+  "contributes": {
+    "snippets": [
+      {
+        "language": "perl",
+        "path": "./snippets.json"
+      }
+    ]
+  }
+}

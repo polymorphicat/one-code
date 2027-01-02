@@ -1,0 +1,20 @@
+{
+  "Elixir Define a function": {
+    "prefix": "exdef",
+    "body": [
+      "def ${1:transform}(${2:value}) do",
+      "  $2",
+      "end"
+    ],
+    "description": "Define a function"
+  },
+  "Elixir Define a module": {
+    "prefix": "exmodule",
+    "body": [
+      "defmodule ${1:Example} do",
+      "  $0",
+      "end"
+    ],
+    "description": "Define a module"
+  }
+}

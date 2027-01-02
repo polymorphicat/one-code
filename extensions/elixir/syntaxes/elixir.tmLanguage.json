@@ -1,0 +1,53 @@
+{
+  "name": "Elixir (One Code)",
+  "scopeName": "source.elixir.one-code",
+  "patterns": [
+    { "include": "source.elixir" },
+    { "name": "comment.line.number-sign.elixir", "match": "#.*$" },
+    {
+      "name": "string.quoted.triple.elixir",
+      "begin": "(\"\"\"|''')",
+      "end": "^\\s*\\1",
+      "patterns": [{ "include": "#contents" }]
+    },
+    {
+      "name": "string.quoted.double.elixir",
+      "begin": "\"", "end": "\"",
+      "patterns": [{ "include": "#contents" }]
+    },
+    {
+      "name": "string.quoted.single.elixir",
+      "begin": "'", "end": "'",
+      "patterns": [{ "include": "#contents" }]
+    },
+    { "name": "variable.other.attribute.elixir", "match": "@[\\p{L}_][\\w]*" },
+    { "name": "constant.other.symbol.elixir", "match": "(?<!:):[\\p{L}_][\\w]*[?!]?|\\b[\\p{L}_][\\w]*[?!]?(?=:\\s)" },
+    {
+      "match": "\\b(defmodule|defprotocol|defimpl)\\s+([\\p{Lu}][\\w]*(?:\\.[\\p{Lu}][\\w]*)*)",
+      "captures": {
+        "1": { "name": "storage.type.elixir" },
+        "2": { "name": "entity.name.type.elixir" }
+      }
+    },
+    {
+      "match": "\\b(defp?|defmacrop?|defguardp?|defdelegate)\\s+([\\p{Ll}_][\\w]*[?!]?)",
+      "captures": {
+        "1": { "name": "storage.type.elixir" },
+        "2": { "name": "entity.name.function.elixir" }
+      }
+    },
+    { "name": "keyword.control.elixir", "match": "\\b(?:after|alias|and|case|catch|cond|do|else|end|fn|for|if|import|in|not|or|quote|raise|receive|require|rescue|try|unless|unquote|use|when|with)\\b" },
+    { "name": "constant.language.elixir", "match": "\\b(?:true|false|nil)\\b" },
+    { "name": "constant.numeric.elixir", "match": "\\b(?:0x[\\da-fA-F_]+|0b[01_]+|0o[0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)\\b" },
+    { "name": "support.type.elixir", "match": "\\b\\p{Lu}\\w*(?:\\.\\p{Lu}\\w*)*" },
+    { "name": "keyword.operator.elixir", "match": "\\|>|->|<-|=>|[+*/=!<>|&^-]+" }
+  ],
+  "repository": {
+    "contents": {
+      "patterns": [
+        { "name": "constant.character.escape.elixir", "match": "\\\\." },
+        { "name": "meta.interpolation.elixir", "begin": "#\\{", "end": "\\}", "patterns": [{ "include": "$self" }] }
+      ]
+    }
+  }
+}

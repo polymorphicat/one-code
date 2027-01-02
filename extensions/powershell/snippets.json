@@ -1,0 +1,22 @@
+{
+  "PowerShell Define a function": {
+    "prefix": "psfn",
+    "body": [
+      "function ${1:Get-Label} {",
+      "\tparam([string]\\$${2:Name})",
+      "\treturn \\$$2",
+      "}"
+    ],
+    "description": "Define a function"
+  },
+  "PowerShell Declare a required parameter": {
+    "prefix": "psparam",
+    "body": [
+      "param(",
+      "\t[Parameter(Mandatory)]",
+      "\t[${1:string}]\\$${2:Name}",
+      ")"
+    ],
+    "description": "Declare a required parameter"
+  }
+}

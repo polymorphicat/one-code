@@ -1,0 +1,22 @@
+{
+  "Perl Define a subroutine": {
+    "prefix": "plsub",
+    "body": [
+      "sub ${1:format_name} {",
+      "\tmy (\\$${2:name}) = @_;",
+      "\treturn \\$$2;",
+      "}"
+    ],
+    "description": "Define a subroutine"
+  },
+  "Perl Enable strict checks": {
+    "prefix": "pluse",
+    "body": [
+      "use strict;",
+      "use warnings;",
+      "",
+      "$0"
+    ],
+    "description": "Enable strict checks"
+  }
+}

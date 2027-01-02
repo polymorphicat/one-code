@@ -1,0 +1,20 @@
+{
+  "Swift Define a function": {
+    "prefix": "swfn",
+    "body": [
+      "func ${1:transform}(_ ${2:value}: ${3:Int}) -> $3 {",
+      "\treturn $2",
+      "}"
+    ],
+    "description": "Define a function"
+  },
+  "Swift Define a struct": {
+    "prefix": "swstruct",
+    "body": [
+      "struct ${1:Example} {",
+      "\tlet ${2:name}: ${3:String}",
+      "}"
+    ],
+    "description": "Define a struct"
+  }
+}

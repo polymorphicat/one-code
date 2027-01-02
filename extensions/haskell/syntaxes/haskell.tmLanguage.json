@@ -1,0 +1,39 @@
+{
+  "name": "Haskell (One Code)",
+  "scopeName": "source.haskell.one-code",
+  "patterns": [
+    { "include": "source.haskell" },
+    { "name": "meta.preprocessor.haskell", "begin": "\\{-#", "end": "#-\\}" },
+    { "include": "#block" },
+    { "name": "comment.line.double-dash.haskell", "match": "--+(?![!#$%&*+./<=>?@\\\\^|~:-]).*$" },
+    {
+      "name": "string.quoted.double.haskell",
+      "begin": "\"", "end": "\"",
+      "patterns": [{ "name": "constant.character.escape.haskell", "match": "\\\\." }]
+    },
+    { "name": "constant.character.haskell", "match": "(?<![\\w'])'(?:\\\\(?:[A-Za-z0-9]+|.)|[^'\\\\])'" },
+    {
+      "match": "\\b(module|data|newtype|type|class)\\s+(\\p{Lu}[\\w']*(?:\\.\\p{Lu}[\\w']*)*)",
+      "captures": {
+        "1": { "name": "storage.type.haskell" },
+        "2": { "name": "entity.name.type.haskell" }
+      }
+    },
+    { "name": "keyword.control.haskell", "match": "\\b(?:as|case|class|data|default|deriving|do|else|family|forall|foreign|hiding|if|import|in|infix[lr]?|instance|let|module|newtype|of|qualified|then|type|where)(?![\\w'])" },
+    {
+      "match": "^([\\p{Ll}_][\\w']*)(?=\\s*(?:::|=|[\\p{L}_(\\[].*\\s=))",
+      "captures": { "1": { "name": "entity.name.function.haskell" } }
+    },
+    { "name": "constant.language.haskell", "match": "\\b(?:True|False|Nothing)(?![\\w'])" },
+    { "name": "constant.numeric.haskell", "match": "\\b(?:0[xX][\\da-fA-F]+|0[oO][0-7]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b" },
+    { "name": "support.type.haskell", "match": "\\b\\p{Lu}[\\w']*" },
+    { "name": "keyword.operator.haskell", "match": "[!#$%&*+./<=>?@\\\\^|~:-]+" }
+  ],
+  "repository": {
+    "block": {
+      "name": "comment.block.haskell",
+      "begin": "\\{-", "end": "-\\}",
+      "patterns": [{ "include": "#block" }]
+    }
+  }
+}

@@ -15,7 +15,10 @@ const vsix = language => 'one-code-' + language + '.vsix'
 test('source packaging validates selections before the gitlink or build', () => {
   const list = (...args) => execFileSync('./install.sh', ['--list-languages', ...args],
     { encoding: 'utf8' }).trim().split(' ')
-  assert.deepEqual(list(), defaults)
+  const navigation = JSON.parse(readFileSync('vscode-client/package.json')).contributes.configuration.properties['one-lsp.navigationLanguages']
+  assert.deepEqual(list(), navigation.default)
+  assert.deepEqual(list('--all'), navigation.items.enum)
+  assert.deepEqual(list('r', 'ruby', 'swift', 'r'), ['r', 'ruby', 'swift'])
   assert.deepEqual(list('--all').sort(), all)
   assert.deepEqual(list('c', 'cpp', 'csharp', 'cpp'), ['c', 'cpp', 'csharp'])
   for (const args of [['--all', 'go'], ['java', '--server-only'], ['c cpp'], ['../c'], ['*'], ['']]) {
@@ -34,11 +37,11 @@ test('source packaging validates selections before the gitlink or build', () => 
 })
 
 test('localized installer help leaves machine-readable language IDs unchanged', () => {
-  const translations = { en: 'One universal VSIX', zh_CN: '默认安装', es_MX: 'Un VSIX universal', 'pt-BR': 'Um VSIX universal', ja: '17 言語', de_AT: 'Ein universelles', xx: 'One universal VSIX' }
+  const translations = { en: 'One universal VSIX', zh_CN: '默认安装', es_MX: 'Un VSIX universal', 'pt-BR': 'Um VSIX universal', ja: '27 言語', de_AT: 'Ein universelles', xx: 'One universal VSIX' }
   for (const [tag, expected] of Object.entries(translations)) {
     const options = { encoding: 'utf8', env: { ...process.env, LC_ALL: '', LC_MESSAGES: tag } }
     assert.ok(execFileSync('./install.sh', ['--help'], options).includes(expected), tag)
-    assert.equal(execFileSync('./install.sh', ['--list-languages'], options).trim(), 'go java kotlin')
+    assert.equal(execFileSync('./install.sh', ['--list-languages'], options).trim(), execFileSync('./install.sh', ['--list-languages', '--all'], { encoding: 'utf8' }).trim())
   }
 })
 
@@ -166,10 +169,11 @@ test('the standalone Mac installer accepts old archives and preflights missing p
 
 test('Linux archives install all languages, selected languages or just the service', t => {
   const { dir, install, installed, archive, packs, corePath } = standalone(t, 'Linux', 'x86_64', 'linux-x64')
-  archive(all)
+  const legacy = 'go java kotlin typescript javascript python c cpp rust csharp php shellscript scala zig lua dart groovy'.split(' ')
+  archive(legacy)
   const [first, ...languages] = installed('--all')
   assert.equal(first, corePath)
-  assert.deepEqual(languages.sort(), packs(all).sort())
+  assert.deepEqual(languages.sort(), packs(legacy).sort())
   assert.deepEqual(installed('rust', 'scala'), [corePath, ...packs(['rust', 'scala'])])
   assert.deepEqual(installed('--server-only'), ['--server-only', corePath])
   writeFileSync(join(dir, vsix('go')), 'changed')

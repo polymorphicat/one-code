@@ -26,6 +26,16 @@ const packages = {
   lua: ['luafn','luamod'],
   dart: ['dartcls','dartmain'],
   groovy: ['gclass','gmethod'],
+  ruby: ['rbclass','rbdef'],
+  r: ['rfn','rsource'],
+  swift: ['swfn','swstruct'],
+  sql: ['sqlselect','sqltable'],
+  powershell: ['psfn','psparam'],
+  perl: ['plsub','pluse'],
+  elixir: ['exdef','exmodule'],
+  haskell: ['hsfn','hsmodule'],
+  julia: ['jlfn','jlmodule'],
+  clojure: ['cljdefn','cljns'],
 };
 
 test('one standalone extension and the scoped packages share one publisher', () => {
@@ -78,7 +88,7 @@ for (const [id, prefixes] of Object.entries(packages)) {
     for (const key of ['main', 'browser', 'scripts', 'activationEvents', 'dependencies']) {
       assert.equal(manifest[key], undefined, key);
     }
-    const syntax = ['scala','kotlin','zig','dart'].includes(id);
+    const syntax = ['scala','kotlin','zig','dart','elixir','haskell'].includes(id);
     assert.deepEqual(Object.keys(manifest.contributes).sort(),
       syntax ? ['grammars', 'languages', 'snippets'] : ['snippets']);
     const languages = ['javascript', 'typescript'].includes(id) ? [id, id + 'react'] : [id];
@@ -115,14 +125,16 @@ test('Kotlin and KTS use the pinned syntax package', () => {
   }
 });
 
-async function tokenize(t, dir, entry) {
+async function tokenize(t, dir, entry, external = {}) {
   await onig.loadWASM(readFileSync(new URL('onig.wasm', import.meta.resolve('vscode-oniguruma'))));
   const registry = new tm.Registry({
     onigLib: Promise.resolve({
       createOnigScanner: patterns => new onig.OnigScanner(patterns),
       createOnigString: text => new onig.OnigString(text),
     }),
-    loadGrammar: async () => tm.parseRawGrammar(readFileSync(dir + entry.path, 'utf8'), entry.path),
+    loadGrammar: async scope => scope === entry.scopeName
+      ? tm.parseRawGrammar(readFileSync(dir + entry.path, 'utf8'), entry.path)
+      : external[scope] ?? null,
   });
   t.after(() => registry.dispose());
   const grammar = await registry.loadGrammar(entry.scopeName);
@@ -187,5 +199,53 @@ for (const id of ['zig','dart']) {
       assert.equal(scopes('final v = "Hi $name";').get('$name'),'variable.other.readwrite.dart');
       assert.equal(scopes('final raw = r"$name";').get('$name'),'string.quoted.double.dart');
     }
+  });
+}
+
+for (const [id, extensions, marker] of [['elixir', ['.ex', '.exs'], '#'], ['haskell', ['.hs'], '--']]) {
+  test(id + ' uses a scoped fallback and loads installed grammar rules first', async t => {
+    const dir = 'extensions/' + id + '/';
+    const { languages: [language], grammars: [entry] } = read(dir + 'package.json').contributes;
+    assert.equal(language.id, id);
+    assert.deepEqual(language.extensions, extensions);
+    assert.deepEqual(Object.keys(language).sort(), ['aliases', 'configuration', 'extensions', 'id']);
+    const config = read(dir + language.configuration);
+    assert.equal(config.comments.lineComment, marker);
+    assert.match(id === 'elixir' ? 'def run do' : 'run = do', new RegExp(config.indentationRules.increaseIndentPattern));
+    assert.match(id === 'elixir' ? '  end' : '  in result', new RegExp(config.indentationRules.decreaseIndentPattern));
+    assert.equal(entry.language, id);
+    const external = 'source.' + id;
+    assert.equal(entry.scopeName, external + '.one-code');
+    const grammar = read(dir + entry.path);
+    assert.equal(grammar.scopeName, entry.scopeName);
+    assert.equal(grammar.patterns[0].include, external);
+
+    const scopes = await tokenize(t, dir, entry);
+    if (id === 'elixir') {
+      assert.equal(scopes('defmodule Demo.Palette do').get('Demo.Palette'), 'entity.name.type.elixir');
+      assert.equal(scopes('defp ready?(x) do').get('ready?'), 'entity.name.function.elixir');
+      const row = scopes('  "# literal #{x}" # note');
+      assert.equal(row.get('# literal '), 'string.quoted.double.elixir');
+      assert.equal(row.get('# note'), 'comment.line.number-sign.elixir');
+      assert.equal(scopes('  {:ok, 42}').get(':ok'), 'constant.other.symbol.elixir');
+      scopes('@doc """');
+      assert.equal(scopes('  # literal').get('  # literal'), 'string.quoted.triple.elixir');
+      scopes('  """');
+      assert.equal(scopes('end').get('end'), 'keyword.control.elixir');
+    } else {
+      assert.equal(scopes('module Demo.Palette where').get('Demo.Palette'), 'entity.name.type.haskell');
+      assert.equal(scopes("mix' :: Int -> Int").get("mix'"), 'entity.name.function.haskell');
+      const row = scopes('label = "-- literal" -- note');
+      assert.equal(row.get('-- literal'), 'string.quoted.double.haskell');
+      assert.equal(row.get('-- note'), 'comment.line.double-dash.haskell');
+      assert.equal(scopes("letter = 'x'").get("'x'"), 'constant.character.haskell');
+      scopes('{- outer {- inner -}');
+      assert.equal(scopes('still a comment').get('still a comment'), 'comment.block.haskell');
+      assert.equal(scopes('-} data Color = Red').get('Color'), 'entity.name.type.haskell');
+    }
+
+    const installed = { scopeName: external, patterns: [{ name: 'keyword.special.fixture', match: 'do' }] };
+    const coexist = await tokenize(t, dir, entry, { [external]: installed });
+    assert.equal(coexist('do').get('do'), 'keyword.special.fixture');
   });
 }

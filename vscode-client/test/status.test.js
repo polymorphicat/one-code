@@ -60,15 +60,15 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
     assert.equal(requests.length, 1);
     return requests.shift();
   };
-  const previews = [
+  const suffixFiles = [
     ['ruby', 'Ruby', 'main.rb'], ['r', 'R', 'fit.R', 'fit.r'], ['swift', 'Swift', 'main.swift'],
     ['sql', 'SQL', 'query.sql'], ['powershell', 'PowerShell', 'Run.ps1', 'Tools.psm1'],
-    ['perl', 'Perl', 'demo.pl', 'Demo.pm'], ['elixir', 'Elixir', 'app.ex', 'mix.exs'],
+    ['perl', 'Perl', 'demo.pl', 'Demo.pm', 't/lib/sample.t', 'xt/full.t'], ['elixir', 'Elixir', 'app.ex', 'mix.exs'],
     ['haskell', 'Haskell', 'Main.hs'], ['julia', 'Julia', 'demo.jl'], ['clojure', 'Clojure', 'app.clj', 'lib.cljc'],
   ];
   const status = createStatus(vscode, client, { Starting: 1, Running: 2, Stopped: 3 }, [
     'go', 'java', 'kotlin', 'typescript', 'javascript', 'python', 'rust', 'scala', 'cpp', 'zig', 'lua', 'dart', 'groovy',
-    ...previews.map(([id]) => id),
+    ...suffixFiles.map(([id]) => id),
   ], true);
   t.after(() => status.dispose());
   assert.match(item.text, /启动中/);
@@ -175,8 +175,7 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
     assert.match(item.text, /已解析/);
     assert(item.text.includes(expected), item.text);
   }
-  // A source build can report the same version as the published release.
-  // Use the server's per-document state to decide when to suggest a build.
+  // Unsupported suffixes need no server upgrade, even with a matching grammar.
   for (const [languageId, fileName] of [['ruby','Gemfile'], ['perl','test.t'], ['clojure','other.cljs']]) {
     const uri = { scheme: 'file', path: '/demo/' + fileName, toString: () => 'file:///demo/' + fileName };
     window.activeTextEditor = { document: { ...document, uri, fileName, languageId } };
@@ -187,13 +186,13 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
     assert.doesNotMatch(item.tooltip, /关联已安装的服务端|shareWorkspaceIndex/);
   }
   assert.deepEqual(warnings, []);
-  for (const [id, label, ...names] of previews) {
+  for (const [id, label, ...names] of suffixFiles) {
     for (const fileName of names) {
       const uri = { scheme: 'file', path: '/demo/' + fileName, toString: () => 'file:///demo/' + fileName };
       window.activeTextEditor = { document: { ...document, uri, fileName, languageId: 'plaintext' } };
       events.change();
       events.focus({ focused: true });
-      (await waitRequest())({ state: 'parsed', version: 2, serverVersion: '0.28.0',
+      (await waitRequest())({ state: 'parsed', version: 2, serverVersion: '0.29.0',
         indexMemory: { [id]: { files: 1, estimatedBytes: 2048 } } });
       await delay(0);
       assert.match(item.text, /已解析/);
@@ -202,10 +201,15 @@ test('status bar rejects stale replies, handles restarts and explains Go coexist
       window.activeTextEditor.document.languageId = id;
       events.change();
       events.focus({ focused: true });
+      (await waitRequest())({ state: 'unsupported', serverVersion: '0.29.0' });
+      await delay(0);
+      assert.doesNotMatch(item.tooltip, /更新服务端|shareWorkspaceIndex/);
+      events.change();
+      events.focus({ focused: true });
       (await waitRequest())({ state: 'unsupported', serverVersion: '0.28.0' });
       await delay(0);
-      assert.match(item.tooltip, /0\.28\.0 不支持此语言.*One Code: 关联已安装的服务端/);
-      assert.doesNotMatch(item.tooltip, /更新服务端/);
+      assert.match(item.tooltip, /需要 One LSP 0\.29\.0.*One Code: 关联已安装的服务端/);
+      assert.match(item.tooltip, /One Code: 更新服务端/);
     }
   }
   assert.equal(warnings.length, 1);

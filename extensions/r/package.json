@@ -1,0 +1,39 @@
+{
+  "name": "one-code-r",
+  "publisher": "polymorphicat",
+  "version": "0.29.0",
+  "displayName": "One Code · R",
+  "description": "R snippets and navigation with the shared One LSP service.",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/polymorphicat/one-code.git",
+    "directory": "extensions/r"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "polymorphicat.one-code"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "license": "MIT",
+  "contributes": {
+    "snippets": [
+      {
+        "language": "r",
+        "path": "./snippets.json"
+      }
+    ]
+  }
+}

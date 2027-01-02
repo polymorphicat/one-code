@@ -2,11 +2,11 @@
 
 [English](README.md) · [MIT](LICENSE) · [上游项目和授权](THIRD_PARTY.md)
 
-**开发预览版 · 扩展 0.28.0 · 服务端 0.28.0** 的命令、设置、状态栏和进度提示跟随每个 VS Code 窗口的显示语言。通过 **配置显示语言** 切换中文、英语、西班牙语、葡萄牙语、日语或德语。未支持的语言回退到英语。
+**开发预览版 · 扩展 0.29.0 · 服务端 0.29.0** 的命令、设置、状态栏和进度提示跟随每个 VS Code 窗口的显示语言。通过 **配置显示语言** 切换中文、英语、西班牙语、葡萄牙语、日语或德语。未支持的语言回退到英语。
 
-One Code 提供 Web 代码视图和 [One Code 扩展](vscode-client)。VS Code 只需安装一个跨平台轻量 VSIX，包含 17 种语言的编辑器资源。服务端优先复用本机安装，缺少时再下载。Windows、macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。最后一个工作区或只读快照断开 30 秒后，服务自动退出，下次使用时按需启动。
+One Code 提供 Web 代码视图和 [One Code 扩展](vscode-client)。VS Code 只需安装一个跨平台轻量 VSIX，默认启用 27 种语言的导航，并为每种语言提供代码片段。服务端优先复用本机安装，缺少时再下载。Windows、macOS 与 Linux 上，同一用户的受信任窗口和只读快照客户端共用主进程，各自保留独立会话。最后一个工作区或只读快照断开 30 秒后，服务自动退出，下次使用时按需启动。
 
-**Zig、Lua、Dart 和 Groovy** 需要 One LSP 0.28.0 或更高版本。扩展按平台下载 0.28.0，并校验包内固定的 SHA-256。如果状态栏仍显示旧版，请运行 **One Code: 更新服务端** 更新默认安装，或用 **One Code: 关联已安装的服务端** 选择其他安装。
+**Ruby、R、Swift、SQL、PowerShell、Perl、Elixir、Haskell、Julia 和 Clojure** 默认启用，需要 One LSP 0.29.0 或更高版本。扩展按平台下载 0.29.0，并校验包内固定的 SHA-256。如果状态栏仍显示旧版，请运行 **One Code: 更新服务端** 更新默认安装，或用 **One Code: 关联已安装的服务端** 选择其他安装。
 
 **智能体** · [通过 ACP 接入 Codex 或 Claude Code](acp/README.zh-CN.md)。在同一个扩展里手动启动适配器，发送问题或选区，逐次确认工具请求。
 
@@ -64,7 +64,7 @@ cd one-code
 
 | 操作 | 安装内容 |
 | --- | --- |
-| `./install.sh` | 一个跨平台轻量 VSIX，默认启用 17 种语言 |
+| `./install.sh` | 一个跨平台轻量 VSIX，默认启用 27 种语言 |
 | `./install.sh go java kotlin` | 同一个扩展，初始只启用上述三种语言 |
 | `./install.sh --server-only` | 直接安装或更新共享程序，无需 VS Code |
 
@@ -89,9 +89,9 @@ git pull --ff-only
 
 脚本先自检再替换服务。正在使用的服务重启后，各 VS Code 窗口会自动重连，恢复未保存内容和文件监听。服务未启动时会在首次使用时拉起。`service status` 显示 PID、服务版本、工作区与快照连接数。PID 可与底栏核对。只读客户端使用独立的快照会话，不共享编辑器缓冲区、索引和 SQLite。详见[全局服务与更新](https://github.com/polymorphicat/one-lsp/tree/dev#全局服务与更新)。
 
-## 内置语言资源
+## 默认语言和编辑器资源
 
-下列 ID 可用于 `one-lsp.bundledLanguages`。编辑器的静态高亮和代码片段始终可用。
+标准 VSIX 默认启用下表全部 27 种语言的导航。若只需其中几种，在**用户设置**中修改 `one-lsp.bundledLanguages`，然后重载窗口。升级时会保留已明确设置的列表，包括空列表 `[]`。重置该设置即可恢复默认值。调整导航列表后，编辑器的静态语法和代码片段仍可使用。
 
 | 语言 ID | 文件和功能 |
 | --- | --- |
@@ -112,8 +112,18 @@ git pull --ff-only
 | [`lua`](extensions/lua) | `.lua`，使用 VS Code 内置语法高亮 |
 | [`dart`](extensions/dart) | `.dart`，含语法高亮和代码片段 |
 | [`groovy`](extensions/groovy) | `.groovy`、`.gvy`、`.gy`、`.gsh` 和 `Jenkinsfile`，Gradle 的 `.gradle` 文件单独计入构建索引 |
+| [`ruby`](extensions/ruby) | Ruby，`.rb`，`rbclass`、`rbdef` |
+| [`r`](extensions/r) | R，`.R`、`.r`，`rfn`、`rsource` |
+| [`swift`](extensions/swift) | Swift，`.swift`，`swfn`、`swstruct` |
+| [`sql`](extensions/sql) | SQL，`.sql`，`sqlselect`、`sqltable` |
+| [`powershell`](extensions/powershell) | PowerShell，`.ps1`、`.psm1`，`psfn`、`psparam` |
+| [`perl`](extensions/perl) | Perl，`.pl`、`.pm` 以及 `t/` 和 `xt/` 下的 `.t`，`plsub`、`pluse` |
+| [`elixir`](extensions/elixir) | Elixir，`.ex`、`.exs`，`exdef`、`exmodule` |
+| [`haskell`](extensions/haskell) | Haskell，`.hs`，`hsfn`、`hsmodule` |
+| [`julia`](extensions/julia) | Julia，`.jl`，`jlfn`、`jlmodule` |
+| [`clojure`](extensions/clojure) | Clojure，`.clj`、`.cljc`，`cljdefn`、`cljns` |
 
-**[可选导航预览](vscode-client/README.md#optional-navigation-preview)** 还可选择 `ruby r swift sql powershell perl elixir haskell julia clojure`。扩展固定下载的 One LSP 0.28.0 不支持这些语言。请用支持这些语言的 One LSP 源码编译服务端，并执行 **One Code: 关联已安装的服务端**。在受信任的工作区中，将需要的 ID 添加到用户设置中已有的 `one-lsp.bundledLanguages` 列表，然后重载窗口。这十种语言默认关闭，扩展未随附对应的语法和代码片段。
+[新增的十种语言](vscode-client/README.md#language-coverage)按文件扩展名识别，以纯文本打开也可导航。Elixir 和 Haskell 随附基础语法高亮和编辑配置，其余八种沿用 VS Code 内置语法和配置。切换到对应的语言模式即可使用代码片段。
 
 在受信任的工作区对函数声明或引用按 **F2**，输入新名称，用 **Shift+Enter** 预览修改。同步编辑由 VS Code 应用。启用多种语言仍然只连接一个服务。生成代码、动态调用和复杂重载的覆盖有限，见[逐语言实测与限制](https://github.com/polymorphicat/one-lsp/blob/dev/docs/language-features.md)。
 

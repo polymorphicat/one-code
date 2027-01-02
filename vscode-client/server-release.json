@@ -1,11 +1,11 @@
 {
-  "version": "0.28.0",
+  "version": "0.29.0",
   "sha256": {
-    "darwin-arm64": "ddc56d85addcc68a119c6fab8d1ee5f240249ef1cf7b2a373a890e4fb8a9c8b8",
-    "darwin-x64": "9a4fdb11ac4088fb30213a7122fe4b9fac501fc071a1ff77b530a96723b2a04a",
-    "linux-arm64": "a3ae6cc2e024c9d56673006f548b62d3bed250c79d04726976c01517ce427000",
-    "linux-x64": "216a0804ea4d6dd3033383b4de0afc5f4a69348caf0e0a0ae053155dfdbfb8ed",
-    "win32-arm64": "2588c6c9f320da8f46a85c1b3f58b8b5e0ccac7c946cf69a23576f48e439a443",
-    "win32-x64": "ef4b718d6a7f320ae5457c94f575a1fa7aecb81d267a67c67913a1ac182beb8e"
+    "darwin-arm64": "936f66f9e59df5ecb00cfc0e49136eceb156780323b3fa4ed8b4c6675b9aca11",
+    "darwin-x64": "0b5d2c88f6ddbbff508dcd7460a413fab83bd14571bd48a6b58000c8f573aaa0",
+    "linux-arm64": "7d33e376fa38b8d17db1ca088af3de65013dc666eeb42f7842ea6227cc5da385",
+    "linux-x64": "dae86e4a47c4de204690bf0beec9619ad74c0fa3a9e9ff88b200b496a8b3028d",
+    "win32-arm64": "cff38b19b14b742c0b003b04f7847f3f82d710d06421403ad2476481f5505a2a",
+    "win32-x64": "288daa50f7b515bc3a31dfe4cafe1d482d6318226386ce9146287236df7ab91e"
   }
 }

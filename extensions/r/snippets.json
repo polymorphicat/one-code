@@ -1,0 +1,18 @@
+{
+  "R Define a function": {
+    "prefix": "rfn",
+    "body": [
+      "${1:transform} <- function(${2:value}) {",
+      "\t$2",
+      "}"
+    ],
+    "description": "Define a function"
+  },
+  "R Source an R file": {
+    "prefix": "rsource",
+    "body": [
+      "source(\"${1:helpers.R}\")"
+    ],
+    "description": "Source an R file"
+  }
+}

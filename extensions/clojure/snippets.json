@@ -1,0 +1,17 @@
+{
+  "Clojure Define a function": {
+    "prefix": "cljdefn",
+    "body": [
+      "(defn ${1:transform} [${2:value}]",
+      "  $2)"
+    ],
+    "description": "Define a function"
+  },
+  "Clojure Declare a namespace": {
+    "prefix": "cljns",
+    "body": [
+      "(ns ${1:example.core})"
+    ],
+    "description": "Declare a namespace"
+  }
+}

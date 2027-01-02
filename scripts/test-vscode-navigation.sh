@@ -37,7 +37,7 @@ const {languages}=require('./vendor/one-lsp/integration/test/navigation-cases');
 console.log(JSON.stringify({
   'update.mode':'none', 'telemetry.telemetryLevel':'off', 'extensions.autoUpdate':false,
   'extensions.autoCheckUpdates':false, 'git.enabled':false, 'one-lsp.shareWorkspaceIndex':false,
-  'one-lsp.navigationLanguages':process.env.ONE_LSP_TEST_ENABLED==='true'?languages:undefined,
+  'one-lsp.navigationLanguages':process.env.ONE_LSP_TEST_ENABLED==='true'?languages:[],
 }));
 NODE
   "$code" --user-data-dir="$profile" --extensions-dir="$work/extensions" --disable-gpu \

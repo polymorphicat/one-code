@@ -1,0 +1,59 @@
+{
+  "name": "one-code-haskell",
+  "publisher": "polymorphicat",
+  "version": "0.29.0",
+  "displayName": "One Code · Haskell",
+  "description": "Haskell snippets and navigation with the shared One LSP service.",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/polymorphicat/one-code.git",
+    "directory": "extensions/haskell"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "polymorphicat.one-code"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "license": "MIT",
+  "contributes": {
+    "snippets": [
+      {
+        "language": "haskell",
+        "path": "./snippets.json"
+      }
+    ],
+    "languages": [
+      {
+        "id": "haskell",
+        "extensions": [
+          ".hs"
+        ],
+        "aliases": [
+          "Haskell",
+          "haskell"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "haskell",
+        "scopeName": "source.haskell.one-code",
+        "path": "./syntaxes/haskell.tmLanguage.json"
+      }
+    ]
+  }
+}

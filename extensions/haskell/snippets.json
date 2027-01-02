@@ -1,0 +1,19 @@
+{
+  "Haskell Define a function with a type signature": {
+    "prefix": "hsfn",
+    "body": [
+      "${1:transform} :: ${2:Int} -> $2",
+      "$1 ${3:x} = $3"
+    ],
+    "description": "Define a function with a type signature"
+  },
+  "Haskell Declare a module": {
+    "prefix": "hsmodule",
+    "body": [
+      "module ${1:Example} where",
+      "",
+      "$0"
+    ],
+    "description": "Declare a module"
+  }
+}

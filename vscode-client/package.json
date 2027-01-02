@@ -8,7 +8,7 @@
     "url": "https://github.com/polymorphicat/one-code.git",
     "directory": "vscode-client"
   },
-  "version": "0.28.0",
+  "version": "0.29.0",
   "license": "MIT",
   "engines": {
     "vscode": "^1.82.0"
@@ -116,18 +116,21 @@
           "items": {
             "type": "string",
             "enum": [
-              "javascript", "python", "c", "cpp", "rust", "csharp", "php", "shellscript", "scala", "zig", "lua", "dart", "groovy",
+              "go", "java", "kotlin", "typescript", "javascript", "python", "c", "cpp", "rust", "csharp", "php", "shellscript", "scala", "zig", "lua", "dart", "groovy",
               "ruby", "r", "swift", "sql", "powershell", "perl", "elixir", "haskell", "julia", "clojure"
             ]
           },
           "uniqueItems": true,
-          "default": [],
+          "default": [
+            "go", "java", "kotlin", "typescript", "javascript", "python", "c", "cpp", "rust", "csharp", "php", "shellscript", "scala", "zig", "lua", "dart", "groovy",
+            "ruby", "r", "swift", "sql", "powershell", "perl", "elixir", "haskell", "julia", "clojure"
+          ],
           "description": "%config.navigationLanguages%"
         },
         "one-lsp.typescriptNavigation": {
           "type": "boolean",
           "scope": "machine",
-          "default": false,
+          "default": true,
           "description": "%config.typescriptNavigation%"
         },
         "one-lsp.autoDownloadSources": {

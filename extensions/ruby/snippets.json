@@ -1,0 +1,20 @@
+{
+  "Ruby Define a class": {
+    "prefix": "rbclass",
+    "body": [
+      "class ${1:Example}",
+      "\t$0",
+      "end"
+    ],
+    "description": "Define a class"
+  },
+  "Ruby Define a method": {
+    "prefix": "rbdef",
+    "body": [
+      "def ${1:format_name}(${2:name})",
+      "\t$2",
+      "end"
+    ],
+    "description": "Define a method"
+  }
+}

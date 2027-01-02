@@ -1,0 +1,22 @@
+{
+  "Julia Define a function": {
+    "prefix": "jlfn",
+    "body": [
+      "function ${1:transform}(${2:value})",
+      "    return $2",
+      "end"
+    ],
+    "description": "Define a function"
+  },
+  "Julia Define a module": {
+    "prefix": "jlmodule",
+    "body": [
+      "module ${1:Example}",
+      "",
+      "$0",
+      "",
+      "end"
+    ],
+    "description": "Define a module"
+  }
+}

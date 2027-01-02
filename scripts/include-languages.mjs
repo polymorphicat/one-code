@@ -14,9 +14,8 @@ const save = (file, data) => writeFileSync(join(stage, file), JSON.stringify(dat
 const manifest = json(join(stage, 'package.json'));
 const ids = readdirSync(join(source, 'extensions'), {withFileTypes:true})
   .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
-assert.equal(ids.length, 17);
-const enabled = selection ? selection.split(' ') : ids;
-assert(enabled.length && enabled.every(id => ids.includes(id)), 'Unknown language');
+assert.equal(ids.length, 27);
+const enabled = selection ? selection.split(' ') : undefined;
 const pins = json(join(stage,'server-release.json'));
 checkDownloadVersion(pins.version);
 assert.deepEqual(Object.keys(pins).sort(), ['sha256', 'version']);

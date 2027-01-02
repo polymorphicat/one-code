@@ -4,11 +4,11 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const { createHash } = require('node:crypto');
 const { createRequire } = require('node:module');
-const { join, resolve } = require('node:path');
+const { dirname, join, resolve } = require('node:path');
 const { test } = require('node:test');
 const { pathToFileURL } = require('node:url');
 
-test('one VSIX supports local discovery, verified download, updates and shared Kotlin navigation',
+test('one VSIX supports local discovery, verified download, updates and shared multilingual navigation',
   { timeout: 145000 }, async t => {
     const windows = process.platform === 'win32';
     const home = fs.mkdtempSync(join(windows ? require('node:os').tmpdir() : '/tmp', 'one-vsix-'));
@@ -35,7 +35,7 @@ test('one VSIX supports local discovery, verified download, updates and shared K
     const client = unpack(process.argv[2], 'client package');
     const use = createRequire(join(client, 'extension.js'));
     const { findServer, workspaceTransport } = use('./shared');
-    const { enabledLanguages } = use('./activation');
+    const { enabledLanguages, suffixSources } = use('./activation');
     const { installer, installServer } = use('./download');
     const { management } = use('./management');
     const translate = use('./i18n').translator('en');
@@ -95,8 +95,7 @@ test('one VSIX supports local discovery, verified download, updates and shared K
     const update = commands['one-lsp.updateServer'];
     const remove = commands['one-lsp.uninstallServer'];
     const languages = enabledLanguages(api.extensions, api.workspace);
-    assert.equal(languages.length, 17);
-    for (const id of ['zig','lua','dart','groovy']) assert(languages.includes(id));
+    assert.equal(languages.length, 27);
     assert.equal(await findServer(api), undefined);
     assert(!fs.existsSync(exe), 'command registration should not provision an executable');
     api.workspace.isTrusted = false;
@@ -159,21 +158,72 @@ test('one VSIX supports local discovery, verified download, updates and shared K
     const text = 'package demo\nfun caller() = answer()\n';
     fs.writeFileSync(source, text);
     fs.writeFileSync(target, 'package demo\nfun answer() = 42\n');
-    const preview = [
-      ['zig', 'pub fn twice(x: i32) i32 { return x * 2; }', 'const m = @import("helper.zig");\npub fn answer() i32 { return m.twice(21); }'],
-      ['lua', 'local M = {}\nfunction M.twice(x) return x * 2 end\nreturn M', 'local m = require("helper")\nlocal answer = m.twice(21)'],
-      ['dart', 'int twice(int x) => x * 2;', "import 'helper.dart';\nint answer() => twice(21);"],
-      ['groovy', 'package sample\nclass Numbers { static int twice(int x) { return x * 2 } }',
-        'package sample\nclass Caller { int answer() { return Numbers.twice(21) } }'],
+    // Cross-file definitions in every default language. Also exercise the
+    // suffix selectors with plain text in the second workspace session.
+    fs.writeFileSync(join(root, 'go.mod'), 'module example.org/demo\n\ngo 1.23\n');
+    const examples = [
+      ['go', 'paint.go', 'package demo\nfunc Shade(n int) int { return n + 1 }',
+        'brush.go', 'package demo\nfunc Paint() int { return Shade(2) }', 'Shade'],
+      ['java', 'Color.java', 'package demo;\nclass Color { static int hue() { return 7; } }',
+        'Brush.java', 'package demo;\nclass Brush { int paint() { return Color.hue(); } }', 'hue'],
+      ['typescript', 'palette.ts', 'export function mix(n: number) { return n + 1 }',
+        'draw.ts', 'import {mix} from "./palette";\nexport const tone = mix(2)', 'mix'],
+      ['javascript', 'label.js', 'export function label() { return "one" }',
+        'view.js', 'import {label} from "./label.js";\nconst text = label()', 'label'],
+      ['python', 'pkg/helpers.py', 'def greet():\n    return "one"\n',
+        'pkg/main.py', 'from .helpers import greet\nprint(greet())', 'greet'],
+      ['c', 'hello.h', '#pragma once\nint hello(void);',
+        'main.c', '#include "hello.h"\nint main(void){ return hello(); }', 'hello'],
+      ['cpp', 'include/demo/math.hpp', 'namespace calc { inline int add(int a,int b){return a+b;} }',
+        'main.cpp', '#include <demo/math.hpp>\nint main(){ return calc::add(1,2); }', 'add'],
+      ['rust', 'src/tools.rs', 'pub fn ping() {}',
+        'src/main.rs', 'mod tools;\nfn main(){ tools::ping(); }', 'ping'],
+      ['csharp', 'Math/Tools.cs', 'namespace Demo.Core { public class Tools { public static int Add(int x) => x+1; } }',
+        'Entry.cs', 'using Demo.Core;\nnamespace Other; class Entry { int Run() => Tools.Add(1); }', 'Add'],
+      ['php', 'lib/api.php', '<?php namespace Demo;\nfunction greet() { return "hello"; }',
+        'app.php', '<?php use function Demo\\greet;\necho greet();', 'greet'],
+      ['shellscript', 'lib.sh', 'hello() { echo "$1"; }\n',
+        'run.sh', '#!/bin/bash\nsource ./lib.sh\nhello world', 'hello'],
+      ['scala', 'Palette.scala', 'package demo\nobject Palette { def shade(n: Int): Int = n + 1 }',
+        'Paint.scala', 'package demo\nobject Paint { def draw(): Int = Palette.shade(2) }', 'shade'],
+      ['zig', 'helper.zig', 'pub fn twice(x: i32) i32 { return x * 2; }',
+        'caller.zig', 'const m = @import("helper.zig");\npub fn answer() i32 { return m.twice(21); }', 'twice'],
+      ['lua', 'helper.lua', 'local M = {}\nfunction M.twice(x) return x * 2 end\nreturn M',
+        'caller.lua', 'local m = require("helper")\nlocal answer = m.twice(21)', 'twice'],
+      ['dart', 'helper.dart', 'int twice(int x) => x * 2;',
+        'caller.dart', "import 'helper.dart';\nint answer() => twice(21);", 'twice'],
+      ['groovy', 'helper.groovy', 'package sample\nclass Numbers { static int twice(int x) { return x * 2 } }',
+        'caller.groovy', 'package sample\nclass Caller { int answer() { return Numbers.twice(21) } }', 'twice'],
+      ['ruby', 'lib/ink.rb', 'module Ink\n  def self.tint(n)\n    n + 1\n  end\nend',
+        'canvas.rb', "require_relative 'lib/ink'\nputs Ink.tint(2)", 'tint'],
+      ['r', 'lib/ink.r', 'tone.mix <- function(n) n + 1',
+        'canvas.R', "source('lib/ink.r')\nresult <- tone.mix(2)", 'tone.mix'],
+      ['swift', 'Sources/Ink/Color.swift', 'public func tint(_ n: Int) -> Int { n + 1 }',
+        'Sources/App/Canvas.swift', 'import Ink\nfunc paint() -> Int { Ink.tint(2) }', 'tint'],
+      ['sql', 'schema.sql', 'CREATE TABLE art.hues (code INTEGER);',
+        'report.sql', 'SELECT a.code FROM art.hues AS a;', 'hues'],
+      ['powershell', 'lib/ink.ps1', 'function Set-Tone($n) { $n + 1 }',
+        'canvas.ps1', '. "$PSScriptRoot/lib/ink.ps1"\nSet-Tone 2', 'Set-Tone'],
+      ['perl', 'lib/Art/Ink.pm', 'package Art::Ink;\nsub tint { return 4; }\n1;',
+        'canvas.pl', 'use Art::Ink;\nmy $v = Art::Ink::tint();', 'tint'],
+      ['elixir', 'lib/ink.ex', 'defmodule Ink do\n  def tint(n), do: n + 1\nend',
+        'canvas.exs', 'IO.puts(Ink.tint(2))', 'tint'],
+      ['haskell', 'Ink.hs', 'module Ink where\ntint n = n + 1',
+        'Main.hs', 'module Main where\nimport Ink (tint)\nmain = print (tint 2)', 'tint'],
+      ['julia', 'lib/ink.jl', 'module Ink\nfunction tint(n)\n    n + 1\nend\nend',
+        'canvas.jl', 'include("lib/ink.jl")\nresult = Ink.tint(2)', 'tint'],
+      ['clojure', 'src/art/ink.clj', '(ns art.ink)\n(defn tint [n] (inc n))',
+        'src/art/canvas.clj', '(ns art.canvas (:require [art.ink :refer [tint]]))\n(def result (tint 2))', 'tint'],
     ];
-    if (manifest.version === '0.28.0') {
-      for (const [id, declaration, caller] of preview) {
-        fs.writeFileSync(join(root, 'helper.' + id), declaration);
-        fs.writeFileSync(join(root, 'caller.' + id), caller);
+    assert.deepEqual(['kotlin', ...examples.map(row => row[0])].sort(), [...languages].sort());
+    for (const [, file, declaration, from, caller] of examples) {
+      for (const [path, contents] of [[file, declaration], [from, caller]]) {
+        fs.mkdirSync(dirname(join(root, path)), { recursive: true });
+        fs.writeFileSync(join(root, path), contents);
       }
     }
     const uri = pathToFileURL(source).href;
-    async function open(executable) {
+    async function open(executable, plainText = false) {
       const { reader, writer } = await workspaceTransport(executable, new AbortController().signal, translate)();
       const rpc = createMessageConnection(new StreamMessageReader(reader), new StreamMessageWriter(writer));
       connections.push({ rpc, reader });
@@ -187,19 +237,20 @@ test('one VSIX supports local discovery, verified download, updates and shared K
       const found = await rpc.sendRequest('textDocument/definition',
         { textDocument: { uri }, position: { line: 1, character: 16 } });
       assert.deepEqual(found.map(d => [d.uri, d.range.start.line]), [[pathToFileURL(target).href, 1]]);
-      if (manifest.version === '0.28.0') {
-        for (const [id, decl, caller] of preview) {
-          const uri = pathToFileURL(join(root, 'caller.' + id)).href;
-          await rpc.sendNotification('textDocument/didOpen', { textDocument: { uri, text: caller, version: 1, languageId: id } });
-          const position = { line: 1, character: caller.split('\n')[1].indexOf('twice') };
-          const result = await rpc.sendRequest('textDocument/definition', { textDocument: { uri }, position });
-          const target = pathToFileURL(join(root, 'helper.' + id)).href;
-          assert.deepEqual(result.map(d => [d.uri, d.range.start.line]), [[target, decl.slice(0, decl.indexOf('twice')).split('\n').length - 1]]);
-        }
+      for (const [id, file, declaration, from, caller, symbol] of examples) {
+        const uri = pathToFileURL(join(root, from)).href;
+        const languageId = plainText && Object.hasOwn(suffixSources, id) ? 'plaintext' : id;
+        await rpc.sendNotification('textDocument/didOpen', { textDocument: { uri, text: caller, version: 1, languageId } });
+        const prefix = caller.slice(0, caller.lastIndexOf(symbol)).split('\n');
+        const position = { line: prefix.length - 1, character: prefix.at(-1).length };
+        const result = await rpc.sendRequest('textDocument/definition', { textDocument: { uri }, position });
+        const expected = pathToFileURL(join(root, file)).href;
+        const line = declaration.slice(0, declaration.indexOf(symbol)).split('\n').length - 1;
+        assert.deepEqual(result.map(d => [d.uri, d.range.start.line]), [[expected, line]], id);
       }
       return init.serverInfo.pid;
     }
-    const [a, b] = await Promise.all([open(external), open(exe)]);
+    const [a, b] = await Promise.all([open(external), open(exe, true)]);
     assert.equal(a, b);
     assert.equal(status().workspaceSessions, 2);
     assert.equal(status().pid, a);
